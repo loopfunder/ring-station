@@ -20,6 +20,21 @@ function renderMesh(data, material, options) {
   return mesh;
 }
 
+// Trace the four edges of each exposed cell face, omitting triangle diagonals.
+function panelLines(mesh, material) {
+  const vertices = mesh.geometry.getAttribute('position').array;
+  const lines = [];
+  for (let face = 0; face < vertices.length; face += 18) {
+    for (const corner of [0, 3, 3, 6, 6, 15, 15, 0]) {
+      const i = face + corner;
+      lines.push(vertices[i], vertices[i + 1], vertices[i + 2]);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+  return new THREE.LineSegments(geometry, material);
+}
+
 function orbitGuide(modules) {
   const positions = [];
   const line = (a, b) => positions.push(...a, ...b);
@@ -61,6 +76,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
   scene.add(fill);
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.15 });
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = 1;
+  material.polygonOffsetUnits = 1;
+  const ink = new THREE.LineBasicMaterial({ color: '#233b34', transparent: true, opacity: .38 });
   const overview = new THREE.Group();
   const pickables = [];
   for (const [id, { data }] of modules) {
@@ -92,7 +111,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
     lastWidth = width;
     lastHeight = height;
     renderer.setSize(width, height, false);
-    const vertical = (selected ? 12.7 : 174) / Math.min(1, aspect);
+    const vertical = (selected ? 10.7 : 174) / Math.min(1, aspect);
     camera.left = -vertical * aspect;
     camera.right = vertical * aspect;
     camera.bottom = -vertical;
@@ -170,11 +189,12 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
         overview.visible = !id;
         if (selection) {
           scene.remove(selection);
-          selection.geometry.dispose();
+          selection.traverse((part) => part.geometry.dispose());
           selection = null;
         }
         if (id) {
           selection = renderMesh(modules.get(id).data, material, { cutaway });
+          selection.add(panelLines(selection, ink));
           scene.add(selection);
         }
         if (moved) aim(id);

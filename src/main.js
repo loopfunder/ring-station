@@ -1,148 +1,304 @@
-import { BERTHS } from './station.js';
+import { BERTHS, moduleId } from './station.js';
 import { authorLine, isRenderableModule, registryEntries } from './geometry.js';
 
+import { drawModule } from './drawing.js';
+
 const byId = (id) => document.getElementById(id);
-const list = byId('modules');
-const progress = byId('progress');
-const description = byId('scene-description');
-const detail = byId('detail');
-const graphicsStatus = byId('graphics-status');
-const rotate = byId('rotate');
-const cutaway = byId('cutaway');
+const models = new Map();
+const links = new Map();
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const palette = matchMedia('(prefers-color-scheme: dark)');
+const title = byId('scene-title');
+const inspect = byId('inspect');
 const overview = byId('overview');
-const cameraControls = ['rotate', 'cutaway', 'left', 'right', 'closer', 'farther'].map(byId);
-const modelFiles = new Map();
-const rows = new Map();
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let scene = null;
 let selected = null;
+let scene;
+let ready = false;
+let graphics = 'loading';
 let rotating = !motion.matches;
-let showingCutaway = false;
-let registryUnavailable = false;
-let missingFiles = 0;
+let cutaway = false;
+let angle = -.94;
+let zoom = 1;
+let registryFailed = false;
+let missing = 0;
+let total = 0;
+
+function setTheme(theme) {
+  if (theme) document.documentElement.dataset.theme = theme;
+  const dark = theme ? theme === 'dark' : palette.matches;
+  const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  byId('theme').setAttribute('aria-label', label);
+  byId('theme').title = label;
+}
+let savedTheme;
+try { savedTheme = localStorage.getItem('ring-station-theme'); } catch {}
+setTheme(['light', 'dark'].includes(savedTheme) ? savedTheme : null);
+byId('theme').hidden = false;
+byId('theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === 'dark' : palette.matches;
+  const next = dark ? 'light' : 'dark';
+  setTheme(next);
+  try { localStorage.setItem('ring-station-theme', next); } catch {}
+});
+palette.addEventListener('change', () => setTheme(document.documentElement.dataset.theme));
 
 async function loadJson(path) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-cache' });
-  if (!response.ok) throw new Error(`Unable to load ${path}`);
+  if (!response.ok) throw new Error('Module data unavailable');
   return response.json();
 }
 
-function createRow(entry) {
-  const node = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = `#${entry.id}`;
+function span(className, text) {
+  const element = document.createElement('span');
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
 
-  const id = document.createElement('span');
-  id.className = 'module-id';
-  id.textContent = entry.id;
-  const title = document.createElement('span');
-  title.className = 'module-title';
-  title.textContent = entry.title;
-  const credit = document.createElement('span');
-  credit.className = 'module-author';
-  credit.textContent = authorLine(entry.author);
-  title.append(credit);
-  const arrow = document.createElement('span');
-  arrow.className = 'module-arrow';
-  arrow.textContent = '↗';
+function drawDeck(canvas, data, dark = false) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const width = canvas.width / data.floor.length;
+  const height = canvas.height / data.floor[0].length;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const [slice, row] of data.floor.entries()) {
+    for (let lane = 0; lane < row.length; lane++) {
+      const deck = row[lane] === '#';
+      ctx.fillStyle = deck ? (dark ? '#e9c987' : '#476149') : (dark ? '#4e6051' : '#cad2bd');
+      ctx.fillRect(slice * width + 1, lane * height + 1, width - 2, height - 2);
+    }
+  }
+}
+
+function drawRing(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 14;
+  for (let n = 0; n < BERTHS; n++) {
+    const start = n * 2 * Math.PI / BERTHS - Math.PI / 2;
+    ctx.strokeStyle = models.has(moduleId(n + 1)) ? '#e9c987' : '#617763';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width / 2, canvas.height / 2, 158, 98, 0, start, start + Math.PI / 30 - .018);
+    ctx.stroke();
+  }
+}
+
+function createRow({ entry, data }) {
+  const link = document.createElement('a');
+  link.href = '#' + entry.id;
+  const thumb = document.createElement('canvas');
+  thumb.className = 'thumb';
+  thumb.width = 144;
+  thumb.height = 84;
+  thumb.setAttribute('aria-hidden', 'true');
+  drawDeck(thumb, data);
+  const text = document.createElement('span');
+  text.append(span('module-id', entry.id.toUpperCase()), span('module-title', entry.title),
+    span('module-author', authorLine(entry.author)), span('row-stats', entry.routeCells + '-cell route · ' + entry.shapes + ' shapes'));
+  const arrow = span('module-arrow', '↗');
   arrow.setAttribute('aria-hidden', 'true');
-  link.append(id, title, arrow);
-  node.append(link);
-  list.append(node);
-  rows.set(entry.id, link);
+  link.append(thumb, text, arrow);
+  const li = document.createElement('li');
+  li.append(link);
+  byId('modules').append(li);
+  links.set(entry.id, link);
+}
+
+function occupancy(entries) {
+  const ids = new Set(entries.map(entry => entry.id));
+  for (let i = 1; i <= BERTHS; i++) {
+    const tick = document.createElement('i');
+    if (ids.has(moduleId(i))) tick.className = 'built';
+    byId('berths').append(tick);
+  }
+  byId('built').textContent = registryFailed ? '—' : String(total);
+  byId('percent').textContent = registryFailed ? '' : Math.round(100 * total / BERTHS) + '%';
+}
+
+function setStat(id, value, cells) {
+  const node = byId(id);
+  node.textContent = String(value);
+  if (cells) {
+    const unit = document.createElement('small');
+    unit.textContent = ' cells';
+    node.append(unit);
+  }
 }
 
 function update() {
+  if (!ready) return;
   const hash = location.hash.slice(1);
-  const entry = modelFiles.get(hash)?.entry;
-  const next = entry?.id ?? null;
-  if (next !== selected) showingCutaway = false;
-  selected = next;
-  for (const [id, link] of rows) {
-    if (id === selected) link.setAttribute('aria-current', 'true');
+  const first = models.keys().next().value;
+  const id = hash && hash !== 'atlas' ? hash : first;
+  const item = models.get(id);
+  if (selected !== item?.entry.id) {
+    cutaway = false;
+    angle = -.94;
+    zoom = 1;
+  }
+  selected = item?.entry.id;
+  for (const [key, link] of links) {
+    if (key === selected) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
-
-  const count = modelFiles.size;
-  byId('scene-title').textContent = entry ? entry.title : 'Station overview';
-  progress.textContent = registryUnavailable ? 'Module manifest unavailable' :
-    entry ? `Berth ${entry.id.toUpperCase()} · 6° sector` : `${count} / ${BERTHS} berths built`;
-  description.textContent = entry ?
-    `${entry.title}, ${authorLine(entry.author).toLowerCase()}. Its two flanges are joined by a ${entry.routeCells}-cell corridor. ${showingCutaway ? 'Cutaway highlights the walkable deck.' : 'Cutaway reveals the deck when 3D graphics are available.'}` :
-    `The ring has 60 evenly spaced berths. Fine lines mark vacant positions. Select a built module to examine it.${hash ? ' That berth is unavailable.' : ''}`;
-  overview.hidden = !hash;
-  rotate.hidden = Boolean(entry);
-  rotate.textContent = rotating ? 'Pause rotation' : 'Resume rotation';
-  cutaway.hidden = !entry;
-  cutaway.setAttribute('aria-pressed', String(showingCutaway));
-  detail.hidden = !entry;
-  if (entry) {
-    byId('detail-title').textContent = entry.title;
+  const invalid = hash && !['atlas', 'station'].includes(hash) && !item;
+  title.textContent = item ? item.entry.title : registryFailed ? 'Manifest unavailable' :
+    invalid ? 'Berth unavailable' : total ? 'Whole station' : 'Waiting for the first module';
+  document.title = item && hash === selected ? item.entry.title + ' · Ring Station' : 'Ring Station · Loopfunder Help build';
+  byId('berth-label').textContent = selected ? 'Berth ' + selected.toUpperCase() + ' / 6° sector' : 'Station overview';
+  byId('detail').hidden = !item;
+  byId('manual-link').hidden = true;
+  byId('copy').textContent = 'Copy link';
+  byId('copy-status').textContent = '';
+  overview.hidden = !first;
+  overview.href = item ? '#station' : '#' + first;
+  overview.textContent = item ? 'Whole ring ↗' : 'Inspect module ↗';
+  byId('scene-description').textContent = item ?
+    item.entry.title + ', ' + authorLine(item.entry.author) + '. A ' + item.entry.routeCells +
+    '-cell passage joins its two ends.' + (cutaway ? ' Cutaway reveals its walkable floor.' : '') :
+    'The ring has sixty berths. Built sectors contain contributed modules. Outlines mark vacant berths.';
+  if (item) {
+    const { entry } = item;
     byId('detail-author').textContent = authorLine(entry.author);
-    byId('stat-route').textContent = `${entry.routeCells} cells`;
-    byId('stat-floor').textContent = `${entry.floorCells} cells`;
-    byId('stat-solid').textContent = `${entry.solidCells} cells`;
-    byId('stat-shapes').textContent = String(entry.shapes);
+    byId('module-file').href = './' + entry.file;
+    setStat('stat-route', entry.routeCells, true);
+    setStat('stat-floor', entry.floorCells, true);
+    setStat('stat-solid', entry.solidCells, true);
+    setStat('stat-shapes', entry.shapes, false);
   }
-  const empty = byId('empty');
-  empty.hidden = count > 0 && missingFiles === 0 && !registryUnavailable;
-  empty.textContent = registryUnavailable ? 'The module manifest could not be loaded.' :
-    missingFiles ? `${missingFiles} module files could not be loaded.` : 'No modules have been added yet.';
-  scene?.show(selected, showingCutaway, rotating, (id) => { location.hash = id; });
+  byId('rotate').hidden = Boolean(item);
+  byId('rotate').textContent = rotating ? 'Pause rotation' : 'Resume rotation';
+  byId('cutaway').hidden = !item;
+  byId('cutaway').setAttribute('aria-pressed', String(cutaway));
+  byId('controls').hidden = !first || (!item && graphics !== 'ready');
+  byId('world').hidden = graphics !== 'ready';
+  byId('plan').hidden = graphics === 'ready' || registryFailed;
+  if (!byId('plan').hidden) {
+    if (item) drawModule(byId('plan'), item.data, { cutaway, angle, zoom });
+    else drawRing(byId('plan'));
+    byId('plan').setAttribute('aria-label', item ? (cutaway ? 'Cutaway drawing of ' : 'Hull drawing of ') + item.entry.title : total + ' occupied berths around the ring');
+  }
+  byId('view-mode').textContent = graphics === 'ready' ? (cutaway ? 'Cutaway · walkable deck' : '3D view · drag to turn') :
+    registryFailed ? 'No geometry available' : item ? (cutaway ? 'Cutaway drawing' : 'Axonometric drawing') : 'Berth map';
+  byId('graphics-status').hidden = graphics !== 'unavailable' || !first;
+  byId('graphics-status').textContent = 'Showing a technical drawing because WebGL is unavailable on this device.';
+  scene?.show(selected ?? null, cutaway, rotating, (picked) => { location.hash = picked; });
 }
+
+function focusInspector() {
+  byId('atlas').scrollIntoView({ block: 'start' });
+  title.focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', () => {
+  update();
+  if (ready && location.hash && location.hash !== '#atlas') focusInspector();
+});
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (link?.hash && link.hash === location.hash && models.has(link.hash.slice(1))) focusInspector();
+});
 
 function stopRotation() {
-  if (!rotating) return;
   rotating = false;
-  rotate.textContent = 'Resume rotation';
+  byId('rotate').textContent = 'Resume rotation';
   scene?.setRotation(false);
 }
-
-window.addEventListener('hashchange', update);
 motion.addEventListener('change', (event) => { if (event.matches) stopRotation(); });
-rotate.addEventListener('click', () => { rotating = !rotating; update(); });
-cutaway.addEventListener('click', () => { showingCutaway = !showingCutaway; update(); });
-byId('left').addEventListener('click', () => { stopRotation(); scene?.turn(-1); });
-byId('right').addEventListener('click', () => { stopRotation(); scene?.turn(1); });
-byId('closer').addEventListener('click', () => { stopRotation(); scene?.zoom(0.8); });
-byId('farther').addEventListener('click', () => { stopRotation(); scene?.zoom(1.25); });
+byId('rotate').addEventListener('click', () => { rotating = !rotating; update(); });
+byId('cutaway').addEventListener('click', () => { cutaway = !cutaway; update(); });
+function turn(direction) {
+  stopRotation();
+  if (graphics === 'ready') scene.turn(direction);
+  else { angle += direction * Math.PI / 12; update(); }
+}
+function magnify(factor) {
+  stopRotation();
+  if (graphics === 'ready') scene.zoom(factor);
+  else { zoom = Math.max(.65, Math.min(2.5, zoom / factor)); update(); }
+}
+byId('left').addEventListener('click', () => turn(-1));
+byId('right').addEventListener('click', () => turn(1));
+byId('closer').addEventListener('click', () => magnify(.8));
+byId('farther').addEventListener('click', () => magnify(1.25));
+byId('copy').addEventListener('click', async () => {
+  const id = selected;
+  if (!id) return;
+  const url = new URL(location.href);
+  url.hash = id;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (selected !== id) return;
+    byId('copy').textContent = 'Copied';
+    byId('copy-status').textContent = 'Module link copied.';
+  } catch {
+    if (selected !== id) return;
+    const field = byId('manual-link');
+    field.hidden = false;
+    field.value = url.href;
+    field.focus();
+    field.select();
+    byId('copy-status').textContent = 'The module link is selected for copying.';
+  }
+});
 
 async function init() {
+  let entries = [];
   try {
-    const entries = registryEntries(await loadJson('modules/index.json'));
+    const index = await loadJson('./modules/index.json');
+    if (!Array.isArray(index?.modules)) throw new Error('Invalid manifest');
+    entries = registryEntries(index);
+    total = entries.length;
     const loaded = await Promise.all(entries.map(async (entry) => {
       try {
         const data = await loadJson(entry.file);
         if (isRenderableModule(data, entry.id)) return { entry, data };
-      } catch {
-        // Keep valid modules inspectable when one file is unavailable.
-      }
+      } catch {}
       return null;
     }));
     for (const item of loaded) {
-      if (!item) { missingFiles++; continue; }
-      modelFiles.set(item.entry.id, item);
-      createRow(item.entry);
+      if (item) { models.set(item.entry.id, item); createRow(item); }
+      else missing++;
     }
-  } catch {
-    registryUnavailable = true;
-  }
+  } catch { registryFailed = true; }
+  occupancy(entries);
+  ready = true;
+  document.querySelector('nav[aria-label="Built modules"]').setAttribute('aria-busy', 'false');
+  byId('progress').textContent = registryFailed ? 'Manifest unavailable' :
+    models.size + (models.size === 1 ? ' module' : ' modules') + ' loaded';
+  byId('progress').dataset.ready = String(!registryFailed && !missing);
+  const empty = byId('empty');
+  empty.hidden = !registryFailed && !missing && total > 0;
+  empty.textContent = registryFailed ? 'The module manifest could not load. Reload the page to try again.' :
+    missing ? missing + (missing === 1 ? ' module file is' : ' module files are') + ' unavailable. Reload to try again.' :
+    'The ring is waiting for its first module. Choose a berth on Help build to start the station.';
+  const first = models.keys().next().value;
+  if (first) {
+    inspect.href = '#' + first;
+    const { entry, data } = models.get(first);
+    const deck = document.createElement('canvas');
+    deck.width = 144;
+    deck.height = 84;
+    deck.className = 'inspect-deck';
+    deck.setAttribute('aria-hidden', 'true');
+    drawDeck(deck, data, true);
+    const arrow = span('inspect-arrow', '↓');
+    arrow.setAttribute('aria-hidden', 'true');
+    inspect.replaceChildren(deck, document.createTextNode('Inspect ' + entry.title), arrow);
+  } else inspect.textContent = 'View station atlas ↓';
   update();
-
+  if (location.hash && location.hash !== '#atlas') focusInspector();
+  if (!models.size) return;
   try {
     const { startScene } = await import('./scene.js');
-    scene = startScene(byId('world'), modelFiles, { onInteract: stopRotation, onGraphicsChange: setGraphicsAvailable });
-    update();
-  } catch {
-    setGraphicsAvailable(false);
-  }
-}
-
-function setGraphicsAvailable(available) {
-  graphicsStatus.hidden = available;
-  graphicsStatus.textContent = '3D graphics are unavailable here. Open a module in the manifest to read its details.';
-  for (const control of cameraControls) control.disabled = !available;
-  byId('world').classList.toggle('unavailable', !available);
+    scene = startScene(byId('world'), models, { onInteract: stopRotation, onGraphicsChange(available) {
+      graphics = available ? 'ready' : 'unavailable';
+      update();
+    } });
+    graphics = 'ready';
+  } catch { graphics = 'unavailable'; }
+  update();
 }
 
 init();
