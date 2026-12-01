@@ -1,0 +1,29 @@
+{
+  "id": "m016",
+  "title": "Nacre Specimen Library",
+  "floor": [
+    "...#...",
+    "...#...",
+    "...##..",
+    "....##.",
+    "....###",
+    "....###",
+    "....##.",
+    "....##.",
+    "...###.",
+    "..###..",
+    "..###..",
+    "...#..."
+  ],
+  "shapes": [
+    { "at": [1, 2, 0], "size": [7, 1, 3], "material": "ice" },
+    { "at": [2, 1, 0], "size": [5, 1, 3], "material": "cobalt" },
+    { "at": [3, 0, 0], "size": [3, 1, 2], "material": "graphite" },
+    { "at": [3, 3, 0], "size": [5, 1, 2], "material": "ice" },
+    { "at": [7, 1, 0], "size": [2, 1, 2], "material": "cobalt" },
+    { "at": [8, 2, 0], "size": [1, 1, 2], "material": "ice" },
+    { "at": [4, 3, 2], "size": [3, 2, 1], "material": "cobalt" },
+    { "at": [5, 4, 3], "size": [1, 2, 1], "material": "amber" },
+    { "at": [9, 1, 0], "size": [2, 1, 2], "material": "copper" }
+  ]
+}
