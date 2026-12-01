@@ -1,0 +1,34 @@
+{
+  "slug": "ring-station",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (modules)",
+  "slots": [
+    {
+      "pattern": "^modules/(?<item>m(?:00[1-9]|0[1-5][0-9]|060))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 32768,
+      "description": "One station module at modules/m001.json through modules/m060.json. See docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "vendor/**",
+    "index.html",
+    "modules/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-MODULES",
+    "NOTICE",
+    ".gitignore"
+  ]
+}

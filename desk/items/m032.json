@@ -1,0 +1,15 @@
+{
+  "item_id": "m032",
+  "title": "Rescue Dispatch",
+  "brief": "Design a rescue dispatch for berth m032. Design a deeper detour. Shifting two lanes from the center and returning adds four steps. Shape the roof and frame so the change in direction reads in the cutaway. Use docs/FORMAT.md and add only modules/m032.json.",
+  "acceptance": "Connect both flanges and all floor cells with open two-cell headroom. The shortest flange route must have at least 16 floor cells. Use 1 to 24 non-overlapping shapes totaling at least 24 solid cells. Keep solids inside the envelope and joined by faces to the fixed flanges. The floor and solid layout must differ from every merged module up to the documented symmetries. Run node tools/desk-check/local.mjs modules/m032.json.",
+  "points": 30,
+  "slot_path": "modules/m032.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "maxShapes": 24,
+    "minSolidCells": 24,
+    "minRouteCells": 16
+  }
+}

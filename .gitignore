@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the module list is built when the site is deployed (or locally: npm run registry)
+modules/index.json
+.env
+.env.*
+# local agent tooling
+.claude/
+# Local handoff inputs and proof files
+/IDEA.json
+/SPEC.md
+/witnesses/
+/.desk-gate-*/
+/.desk-module-*/
+/.registry-git-*/
+/.module-test-*/
+
+.playwright-mcp/

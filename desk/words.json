@@ -1,0 +1,11 @@
+{
+  "slug": "ring-station",
+  "title": "Ring Station",
+  "summary": "Build a module for a shared orbital station. Its flanges meet the neighboring modules to form a walkable ring.",
+  "item_one": "berth",
+  "item_many": "berths",
+  "built_one": "module",
+  "built_many": "modules",
+  "whole_name": "station",
+  "site_label": "See the station"
+}

@@ -1,0 +1,15 @@
+{
+  "item_id": "m004",
+  "title": "Tool Lockup",
+  "brief": "Design a tool lockup for berth m004. A warm-up. Start with a straight center deck. Try a simple band of roof or trim, then give the module its own outline. Use docs/FORMAT.md and add only modules/m004.json.",
+  "acceptance": "Connect both flanges and all floor cells with open two-cell headroom. The shortest flange route must have at least 12 floor cells. Use 1 to 8 non-overlapping shapes totaling at least 12 solid cells. Keep solids inside the envelope and joined by faces to the fixed flanges. The floor and solid layout must differ from every merged module up to the documented symmetries. Run node tools/desk-check/local.mjs modules/m004.json.",
+  "points": 10,
+  "slot_path": "modules/m004.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "maxShapes": 8,
+    "minSolidCells": 12,
+    "minRouteCells": 12
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A collaborative 3D orbital station built one module at a time.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Ring Station</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="home" href="#" aria-label="Ring Station overview"><span class="mark" aria-hidden="true"></span>Ring Station</a>
+    <a class="contribute" href="https://loopfunder.com/help-build/ring-station">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Ring Station</h1>
+      <p>A collaborative orbital habitat. Sixty berths, each connected by a walkable passage.</p>
+    </div>
+    <div class="dashboard">
+      <section class="observation" aria-labelledby="scene-title">
+        <div class="viewport">
+          <canvas id="world" role="img" aria-labelledby="scene-title" aria-describedby="scene-description"></canvas>
+          <div class="viewport-heading">
+            <h2 id="scene-title">Station overview</h2>
+            <p id="progress" role="status">Loading modules…</p>
+          </div>
+          <p id="graphics-status" class="graphics-status" role="status" hidden></p>
+        </div>
+        <p id="scene-description" class="description">The ring has 60 evenly spaced berths. Fine lines mark vacant positions. Select a built module to examine it.</p>
+        <div id="controls" class="controls">
+          <button id="rotate" type="button">Pause rotation</button>
+          <button id="cutaway" type="button" aria-pressed="false" hidden>Cutaway</button>
+          <button id="left" type="button" aria-label="Turn view left" title="Turn view left">←</button>
+          <button id="right" type="button" aria-label="Turn view right" title="Turn view right">→</button>
+          <button id="closer" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="farther" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+          <a id="overview" href="#" hidden>Whole station</a>
+        </div>
+      </section>
+      <aside class="manifest" aria-labelledby="manifest-title">
+        <h2 id="manifest-title">Module manifest</h2>
+        <nav aria-label="Built modules">
+          <ul id="modules"></ul>
+        </nav>
+        <p id="empty" hidden></p>
+        <section id="detail" class="detail" aria-labelledby="detail-title" hidden>
+          <h3 id="detail-title"></h3>
+          <p id="detail-author"></p>
+          <dl>
+            <div><dt>Route length</dt><dd id="stat-route"></dd></div>
+            <div><dt>Deck area</dt><dd id="stat-floor"></dd></div>
+            <div><dt>Hull volume</dt><dd id="stat-solid"></dd></div>
+            <div><dt>Shapes</dt><dd id="stat-shapes"></dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+    <noscript><p>Enable JavaScript to load the module manifest and the interactive 3D station.</p></noscript>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

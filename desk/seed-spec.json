@@ -1,0 +1,5 @@
+{
+  "m001": { "maxShapes": 12, "minSolidCells": 12, "minRouteCells": 12 },
+  "m002": { "maxShapes": 12, "minSolidCells": 18, "minRouteCells": 14 },
+  "m003": { "maxShapes": 24, "minSolidCells": 24, "minRouteCells": 16 }
+}
