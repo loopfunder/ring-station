@@ -146,7 +146,7 @@ test('only the desk passes the removal gate and the removal checker reads no sub
   const path = 'modules/m001.json';
   const params = {
     project, nameStatus: 'D\0' + path + '\0',
-    pr: { authorId: String(project.desk_bot_id), headRepo: 'loopfunder/ring-station', baseRepo: 'loopfunder/ring-station', headRef: 'desk/remove-m001' },
+    pr: { authorId: String(project.desk_bot_id), headRepo: 'loopfunder/ring-station', baseRepo: 'loopfunder/ring-station', headRef: 'desk/remove-m001-deadbeef' },
     git: { existsOnBase: (p) => p === path, entryAt: () => null, read: () => assert.fail('read on removal') },
   };
   assert.equal(evaluateGate({ ...params, pr: { ...params.pr, authorId: '42' } }).ok, false);

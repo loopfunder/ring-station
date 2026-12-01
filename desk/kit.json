@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "modules",
+  "index": "modules/index.json",
+  "checker": "module.mjs",
+  "stage": "module",
+  "registry": "build-modules-index.mjs",
+  "seedIds": [
+    "m001",
+    "m002",
+    "m003"
+  ],
+  "specs": false,
+  "pages": [
+    "index.html",
+    "src",
+    "vendor",
+    "modules",
+    "LICENSE",
+    "LICENSE-MODULES",
+    "NOTICE"
+  ]
+}
