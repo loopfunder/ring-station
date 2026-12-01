@@ -5,7 +5,7 @@ import { meshModule, stationPoint } from './geometry.js';
 
 import { createDockModel } from './dock-model.js';
 import { dockView } from './dock-views.js';
-import { reflectionField } from './dock-light.js';
+import { dockLamps, reflectionField } from './dock-light.js';
 
 function renderMesh(data, material, options) {
   const { positions, colors } = meshModule(data, options);
@@ -81,7 +81,8 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
   orbit.maxPolarAngle = Math.PI - 0.18;
   orbit.addEventListener('start', onInteract);
 
-  scene.add(new THREE.HemisphereLight('#d7e9ff', '#827575', .95));
+  const sky = new THREE.HemisphereLight('#d7e9ff', '#827575', .95);
+  scene.add(sky);
   const key = new THREE.DirectionalLight('#ffe8ca', 3.1);
   key.position.set(100, 200, -120);
   key.shadow.mapSize.set(1024,1024);
@@ -155,7 +156,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
       orbit.target.copy(world(frame.target));
       camera.position.copy(world(frame.eye));
       key.target.position.copy(world([0, 2, 0]));
-      key.position.copy(world([-17, 19, 11]));
+      key.position.copy(world([-19, 13, 4]));
       fill.target.position.copy(key.target.position);
       fill.position.copy(world([12, 8, 4]));
       rim.target.position.copy(key.target.position);
@@ -173,6 +174,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
       camera.position.set(205, 252, 34);
     }
     key.castShadow = id === 'm060';
+    sky.intensity = key.castShadow ? .55 : .95;
+    key.color.set(key.castShadow ? '#ffdab4' : '#ffe8ca');
+    fill.intensity = key.castShadow ? .85 : 1.45;
+    scene.environmentIntensity = key.castShadow ? .52 : .67;
     if (!key.castShadow) {
       key.target.position.set(0,0,0);
       key.position.set(100,200,-120);
@@ -248,6 +253,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
         if (id === 'm060') {
           if (!dockCache.has(cutaway)) {
             const model = createDockModel(modules.get(id).data, {cutaway, onTextureReady: () => { dirty = true; }});
+            if (!cutaway) dockLamps(model);
             model.userData.dock = true;
             dockCache.set(cutaway, model);
           }
@@ -287,6 +293,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
       orbit.update();
     },
     zoom(factor) {
+      dirty = true;
       camera.zoom = THREE.MathUtils.clamp(camera.zoom / factor, orbit.minZoom, orbit.maxZoom);
       camera.updateProjectionMatrix();
       orbit.update();

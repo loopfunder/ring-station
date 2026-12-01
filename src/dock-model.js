@@ -26,8 +26,14 @@ const finishes = {
 function kit() {
   const materials = Object.fromEntries(Object.entries(finishes).map(([id, [color, metalness, roughness, emissive]]) =>
     [id, new T.MeshStandardMaterial({color, metalness, roughness, ...(emissive && {emissive, emissiveIntensity: 2.2})})]));
+  const profile = new T.Shape();
+  profile.moveTo(-.46,-.46); profile.lineTo(.46,-.46);
+  profile.lineTo(.46,.46); profile.lineTo(-.46,.46); profile.closePath();
+  const box = new T.ExtrudeGeometry(profile,{depth:.92,bevelEnabled:true,
+    bevelSize:.04,bevelThickness:.04,bevelSegments:1,steps:1});
+  box.translate(0,0,-.46);
   const shapes = {
-    box: new T.BoxGeometry(1, 1, 1), tube: new T.CylinderGeometry(1, 1, 1, 14),
+    box, tube: new T.CylinderGeometry(1, 1, 1, 14),
     ball: new T.SphereGeometry(1, 12, 8),
   };
   return {materials, shapes};
@@ -128,6 +134,16 @@ function crane(p, shape, index) {
     const [y,z] = boom(k/8);
     p.pipe('steel',[x-.39,y+.72,z],[x+.39,y+.72,z],.065);
   }
+  for(const side of [-1,1]){
+    const offset=x+side*.75;
+    for(let i=0;i<6;i++){
+      const z=z0+.48+i*.95;
+      p.box('black',offset,base-.57,z,.11,.62,.83);
+      for(let k=0;k<4;k++) p.box('steel',offset+side*.060,base-.76+k*.13,z,.06,.044,.70);
+    }
+    p.pipe('brass',[offset,base-.94,z0],[offset,base-.94,z1-1.57],.060);
+    p.pipe('light',[offset,base-.13,z0],[offset,base-.13,z1-1.57],.042);
+  }
   p.box('black',x,base+.26,z0,.98,.53,1.15);
   p.pipe('brass',[x-.63,base+.45,z0],[x+.63,base+.45,z0],.36);
   p.box('orange',x,base+.38,z0-1.48,1.10,.72,1.38);
@@ -135,6 +151,20 @@ function crane(p, shape, index) {
   p.box('orange',x,top+.32,z1,.94,.65,.74);
   p.pipe('black',[x-.52,top+.18,z1],[x+.52,top+.18,z1],.25);
   p.box('work',x,top+.43,z1+.385,.45,.12,.035);
+  // Grooved sheave, axle cap, mounting bolts and a striped travelling block.
+  for(const side of [-1,1]){
+    const a=x+side*.47, b=x+side*.55;
+    p.pipe('rubber',[a,top+.18,z1],[b,top+.18,z1],.295);
+    p.pipe('steel',[b,top+.18,z1],[b+side*.032,top+.18,z1],.225);
+    p.pipe('brass',[b+side*.032,top+.18,z1],[b+side*.070,top+.18,z1],.095);
+    for(let k=0;k<6;k++){
+      const a=k*Math.PI/3;
+      p.ball('black',b+side*.040,top+.18+Math.sin(a)*.157,z1+Math.cos(a)*.157,.026,.037,.037);
+    }
+    const y=base+.45;
+    p.pipe('steel',[x+side*.6,y,z0],[x+side*.7,y,z0],.30);
+    p.pipe('black',[x+side*.70,y,z0],[x+side*.74,y,z0],.19);
+  }
   // A cable-stayed kingpost rises over the main carriage. The two flanking
   // jibs use a lower saddle so their silhouettes separate in profile.
   const mast = base + (index === 1 ? 4.46 : 1.63);
@@ -149,6 +179,7 @@ function crane(p, shape, index) {
   const load = index===1 ? 2.32 : top-2.4;
   for(const dx of [-.17,.17]) p.pipe('steel',[x+dx,top+.12,z1],[x+dx,load,z1],.024);
   p.box('orange',x,load,z1,.61,.31,.42);
+  for(let k=0;k<3;k++) p.beam('black',[x-.23+k*.16,load-.11,z1+.221],[x-.14+k*.16,load+.1,z1+.221],.067,.03);
   p.pipe('black',[x,load-.05,z1],[x,load-.43,z1],.08);
   if(index===1) {
     for(const dx of [-.80,.80]) p.pipe('steel',[x,load-.35,z1],[x+dx,load-1.12,z1],.027);
@@ -220,6 +251,22 @@ function infrastructure(p, data) {
       p.box('lamp',x+end*.33,1.3,z-side*.27,.04,1.68,.095);
       for(const y of [.32,2.23]) p.box('brass',x+end*.34,y,z,.04,.10,.79);
     }
+    // Segmented pressure collar. Both side posts carry the ring down to the sill;
+    // the floor between them stays open for the authored passage.
+    const arch=(angle,rise,face)=>[x+end*face,1.23+rise*Math.sin(angle),rise*Math.cos(angle)];
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/10,b=(j+1)*Math.PI/10;
+      p.beam('black',arch(a,1.52,.40),arch(b,1.52,.40),.40,.34);
+      p.beam(j===1||j===8?'orange':'steel',arch(a+.014,1.54,.60),arch(b-.014,1.54,.60),.17,.25);
+      p.beam('light',arch(a+.026,1.74,.50),arch(b-.026,1.74,.50),.17,.17);
+      const bolt=arch((a+b)/2,1.56,.70);
+      p.ball('rubber',...bolt,.031,.062,.062);
+    }
+    for(const side of [-1,1]){
+      p.box('steel',x+end*.43,.59,side*1.52,.40,1.22,.30);
+      p.box('black',x+end*.64,.59,side*1.52,.09,.78,.17);
+      p.box('lamp',x+end*.70,.65,side*1.52,.024,.49,.045);
+    }
     p.box('blue',x,3.53,0,.53,.93,3.83);
     for(let i=0;i<6;i++) p.box(i%2?'black':'orange',x+end*.28,3.54,-.94+i*.39,.06,.20,.31);
   }
@@ -260,8 +307,8 @@ export function createDockModel(data, {cutaway=false, onTextureReady}={}) {
     group.add(unit);
   }
   stencil(group,['M 060','TERMINATOR   /   LIFT OPERATIONS'],'#d4d0b9','#1e3035',-2.58,4.87,4.95,2.47,.81);
-  stencil(group,['06','TRANSIT LOCK'],'#202e34','#ebdec0',7.935,3.63,0,2.6,.88,Math.PI/2);
-  stencil(group,['CARGO','LIFT 02'],'#a35a20','#fff1c8',along(5.5),.60,across(7)+1.80,1.18,.55);
+  stencil(group,['60','TRANSIT LOCK'],'#202e34','#ebdec0',7.935,3.63,0,2.6,.88,Math.PI/2);
+  stencil(group,['CARGO','LIFT 02'],'#a35a20','#fff1c8',along(5.5),.67,across(7)+1.846,1.15,.47);
   const parts=assembly(group,library);
   infrastructure(parts,data);
   parts.finish();
