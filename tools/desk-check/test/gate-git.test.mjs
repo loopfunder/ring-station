@@ -8,6 +8,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, readFileSync, exist
 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeWitness } from '../make-witnesses.mjs';
 
 const GATE = join(dirname(fileURLToPath(import.meta.url)), '..', 'gate.mjs');
 const MODULE = join(dirname(fileURLToPath(import.meta.url)), '..', 'module.mjs');
@@ -253,18 +254,19 @@ test('real git: two deleted files, a deleted non-slot file, and a delete plus an
 });
 
 test('real git: an added module passes end to end exactly as before, with the desk facts present or absent', { skip: gitSkip }, () => {
-  const module = readFileSync(join(ROOT, 'modules', 'm002.json'), 'utf8');
+  const item = JSON.parse(readFileSync(join(ROOT, 'desk', 'items', 'm004.json'), 'utf8'));
+  const module = JSON.stringify(makeWitness(item, 0));
   for (const facts of [{}, deskEnv(), { PR_AUTHOR_ID: 'junk', PR_HEAD_REPO: 'mallory/fork', PR_BASE_REPO: '', PR_HEAD_REF: 'main' }]) {
-    const ctx = makeRepo((repo) => writeFileSync(join(repo, 'modules', 'm002.json'), module), withBot);
+    const ctx = makeRepo((repo) => writeFileSync(join(repo, 'modules', 'm004.json'), module), withBot);
     try {
-      const r = runGate(ctx, 'm002', facts);
+      const r = runGate(ctx, 'm004', facts);
       assert.equal(r.status, 0, r.stdout + r.stderr);
-      assert.match(r.stdout, /^GATE OK: modules\/m002\.json -> m002/m);
+      assert.match(r.stdout, /^GATE OK: modules\/m004\.json -> m004/m);
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.module.status, 0, rest.module.stdout);
       assert.equal(rest.final.status, 0, rest.final.stdout);
-      assert.match(rest.final.stdout, /^ACCEPTED: m002$/m);
+      assert.match(rest.final.stdout, /^ACCEPTED: m004$/m);
       // and the title rule still applies
       const bad = runGate(ctx, 'm003', facts);
       assert.notEqual(bad.status, 0);
