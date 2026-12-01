@@ -3,6 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BERTHS, SLICES, LANES, moduleId } from './station.js';
 import { meshModule, stationPoint } from './geometry.js';
 
+import { createDockModel } from './dock-model.js';
+import { dockView } from './dock-views.js';
+import { reflectionField } from './dock-light.js';
+
 function renderMesh(data, material, options) {
   const { positions, colors } = meshModule(data, options);
   const rgb = new Float32Array(colors.length * 3);
@@ -52,14 +56,24 @@ function orbitGuide(modules) {
   return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#45698a' }));
 }
 
-export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
+export function startScene(canvas, modules, { onInteract, onGraphicsChange, studio = false }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
+  scene.environment = reflectionField();
+  scene.environmentIntensity = .67;
   const camera = new THREE.OrthographicCamera(-200, 200, 200, -200, 0.1, 1600);
   const orbit = new OrbitControls(camera, canvas);
   orbit.enablePan = false;
-  orbit.enableDamping = true;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  orbit.enableDamping = !reducedMotion.matches;
+  reducedMotion.addEventListener('change', () => {
+    orbit.enableDamping = !reducedMotion.matches;
+    if (reducedMotion.matches) orbit.autoRotate = false;
+  });
   orbit.minZoom = 0.7;
   orbit.maxZoom = 3.8;
   orbit.autoRotateSpeed = 0.32;
@@ -67,13 +81,19 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
   orbit.maxPolarAngle = Math.PI - 0.18;
   orbit.addEventListener('start', onInteract);
 
-  scene.add(new THREE.HemisphereLight('#d9efff', '#647aa0', 2));
-  const key = new THREE.DirectionalLight('#fff1df', 2.3);
+  scene.add(new THREE.HemisphereLight('#d7e9ff', '#827575', .95));
+  const key = new THREE.DirectionalLight('#ffe8ca', 3.1);
   key.position.set(100, 200, -120);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight('#8cb8ef', 0.7);
+  key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:.1, far:90 });
+  key.shadow.normalBias = .032;
+  key.shadow.bias = -.00015;
+  scene.add(key, key.target);
+  const fill = new THREE.DirectionalLight('#96ccff', 1.45);
   fill.position.set(-120, 65, 100);
-  scene.add(fill);
+  scene.add(fill, fill.target);
+  const rim = new THREE.DirectionalLight('#ffb67d', 1.65);
+  scene.add(rim, rim.target);
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.15 });
   material.polygonOffset = true;
@@ -94,6 +114,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
   overview.add(orbitGuide(modules));
   scene.add(overview);
 
+  let viewName = 'exterior';
+  const dockCache = new Map();
+  let dirty = true;
+  orbit.addEventListener('change', () => { dirty = true; });
   let selected = null;
   let cutaway = false;
   let selection;
@@ -111,7 +135,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
     lastWidth = width;
     lastHeight = height;
     renderer.setSize(width, height, false);
-    const vertical = (selected ? 10.7 : 174) / Math.min(1, aspect);
+    const vertical = selected === 'm060'
+      ? dockView(viewName, aspect).halfHeight * (studio ? 1 : 1.1)
+      : (selected ? 10.7 : 174) / Math.min(1, aspect);
+    dirty = true;
     camera.left = -vertical * aspect;
     camera.right = vertical * aspect;
     camera.bottom = -vertical;
@@ -121,7 +148,19 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
 
   function aim(id) {
     camera.zoom = 1;
-    if (id) {
+    if (id === 'm060') {
+      const frame = dockView(viewName, 1);
+      selection.updateMatrixWorld(true);
+      const world = point => selection.localToWorld(new THREE.Vector3(...point));
+      orbit.target.copy(world(frame.target));
+      camera.position.copy(world(frame.eye));
+      key.target.position.copy(world([0, 2, 0]));
+      key.position.copy(world([-17, 19, 11]));
+      fill.target.position.copy(key.target.position);
+      fill.position.copy(world([12, 8, 4]));
+      rim.target.position.copy(key.target.position);
+      rim.position.copy(world([5, 12, -16]));
+    } else if (id) {
       const berth = Number(id.slice(1));
       const [x, , z] = stationPoint(berth, SLICES / 2, LANES / 2, 0);
       const radial = new THREE.Vector3(x, 0, z).normalize();
@@ -132,6 +171,15 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
     } else {
       orbit.target.set(0, 0, 0);
       camera.position.set(205, 252, 34);
+    }
+    key.castShadow = id === 'm060';
+    if (!key.castShadow) {
+      key.target.position.set(0,0,0);
+      key.position.set(100,200,-120);
+      fill.target.position.set(0,0,0);
+      fill.position.set(-120,65,100);
+      rim.target.position.set(0,0,0);
+      rim.position.set(-60,80,-100);
     }
     orbit.update();
     fit();
@@ -175,24 +223,37 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
     if (lastWidth !== canvas.clientWidth || lastHeight !== canvas.clientHeight) fit();
     orbit.update(Math.min((now - lastFrame) / 1000, 0.1));
     lastFrame = now;
-    renderer.render(scene, camera);
+    if (dirty) {
+      renderer.render(scene, camera);
+      dirty = false;
+    }
   });
 
   return {
     show(id, reveal, rotate, onPick) {
       pickModule = onPick;
+      dirty = true;
       if (!initialized || selected !== id || cutaway !== reveal) {
         const moved = !initialized || selected !== id;
         initialized = true;
         selected = id;
+        if (moved) viewName = 'exterior';
         cutaway = reveal;
         overview.visible = !id;
         if (selection) {
           scene.remove(selection);
-          selection.traverse((part) => part.geometry.dispose());
+          if (!selection.userData.dock) selection.traverse(part => part.geometry?.dispose());
           selection = null;
         }
-        if (id) {
+        if (id === 'm060') {
+          if (!dockCache.has(cutaway)) {
+            const model = createDockModel(modules.get(id).data, {cutaway, onTextureReady: () => { dirty = true; }});
+            model.userData.dock = true;
+            dockCache.set(cutaway, model);
+          }
+          selection = dockCache.get(cutaway);
+          scene.add(selection);
+        } else if (id) {
           selection = renderMesh(modules.get(id).data, material, { cutaway });
           selection.add(panelLines(selection, ink));
           scene.add(selection);
@@ -200,6 +261,23 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange }) {
         if (moved) aim(id);
       }
       orbit.autoRotate = rotate && !id;
+    },
+    inspectView(name) {
+      if (selected !== 'm060') return;
+      viewName = name;
+      // Flush any residual drag before restoring a precise inspection pose.
+      const damping = orbit.enableDamping;
+      orbit.enableDamping = false;
+      orbit.update();
+      aim(selected);
+      orbit.enableDamping = damping;
+    },
+    tilt(direction) {
+      const offset = camera.position.clone().sub(orbit.target);
+      const polar = new THREE.Spherical().setFromVector3(offset);
+      polar.phi = THREE.MathUtils.clamp(polar.phi + direction * Math.PI / 18, orbit.minPolarAngle, orbit.maxPolarAngle);
+      camera.position.copy(orbit.target).add(offset.setFromSpherical(polar));
+      orbit.update();
     },
     setRotation(rotate) { orbit.autoRotate = rotate && !selected; },
     turn(direction) {
