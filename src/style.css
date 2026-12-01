@@ -192,3 +192,56 @@ footer { border-top: 1px solid var(--line); margin-top: 44px; }
 #slot-grid summary { cursor: pointer; }
 #slot-grid ul { padding-left: 18px; margin: 8px 0; }
 #slot-grid a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-size: 13px; }
+
+/* The locator and inspector share the station's drafting colours. */
+.masthead { background: #20382e; color: #f7f4e3; border-bottom: 3px solid #a98b57; }
+.mast-inner { min-height: 56px; }
+.masthead :is(.imprint,.theme,.contribute span) { color: #dfebda; }
+.theme:hover { background: #334a40; }
+.hero { grid-template-columns: 1.35fr 1fr; padding-block: 21px; }
+h1 { font-size: clamp(54px,5vw,76px); margin: 3px 0 5px; }
+.lede { max-width: 49ch; font-size: 17px; }
+.inspect { padding: 0; background: transparent; color: var(--green); text-decoration: underline; margin-top: 5px; }
+.inspect-deck { background: #26392f; padding: 3px; width: 34px; height: 22px; }
+.orbit-register { display: grid; grid-template-columns: minmax(90px, .75fr) 1fr; gap: 20px; align-items: center; padding: 10px 26px 10px 12px; background: #233c33; color: #f4efda; border: 1px solid #546a59; }
+#locator { width: 100%; height: auto; max-height: 154px; object-fit: contain; }
+.orbit-register .label { color: #d5dfc9; }
+.sector-scale { font: 500 clamp(20px,2.1vw,31px)/1.3 var(--serif); margin-top: 3px; }
+.occupancy { margin-top: 16px; }
+.meter-label, .meter-label b { color: #edf2df; }
+.berths i { background: #566c60; }
+.berths i.built { background: #e9bd7f; }
+.atlas { padding-top: 12px; }
+.atlas-heading h2 { font-size: 30px; }
+.dashboard { grid-template-columns: minmax(0,1.85fr) minmax(290px,1fr); gap: 22px; }
+.observation, .manifest { border-radius: 2px; }
+.view-head { padding-block: 14px; }
+.view-head h3 { font-size: clamp(27px,2.6vw,40px); }
+#detail-author { font-size: 14px; font-weight: 550; color: var(--green); margin-top: 5px; }
+.mode-bar { display: flex; gap: 5px; padding: 0 14px; background: #253c33; border-bottom: 1px solid #647669; }
+.mode-bar button { background: none; color: #e4ebdb; border: 0; border-bottom: 3px solid transparent; padding: 0 12px; height: 44px; font-weight: 600; font-size: 13px; }
+.mode-bar button[aria-pressed=true] { border-bottom-color: #e7bc7b; color: #ffdaa1; }
+.viewport { height: clamp(290px,26vw,390px); }
+#plan, #walk-plan { position: absolute; width: min(72%,430px); height: auto; inset: 48% auto auto 50%; transform: translate(-50%,-50%); }
+#walk-status { font: 12px var(--mono); padding: 0 8px; }
+.controls button:disabled { opacity: .5; cursor: default; }
+.concept { padding: 14px 18px; border-top: 1px solid var(--line); }
+.concept img { aspect-ratio: 2.35; }
+.credit-line { justify-content: flex-end; }
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; padding-block: 12px; gap: 5px; }
+  h1 { font-size: 50px; }
+  .lede { font-size: 15px; line-height: 1.4; }
+  .inspect { font-size: 13px; margin-top: 0; }
+  .orbit-register { grid-template-columns: 72px 1fr; gap: 12px; padding: 3px 13px 3px 3px; }
+  .orbit-register > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+  .orbit-register .label { font-size: 8px; }
+  .sector-scale { font: 10px var(--mono); }
+  .occupancy { grid-column: 1 / -1; margin-top: 5px; }
+  .berths { margin-top: 4px; height: 6px; gap: 1px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .atlas-heading h2 { font-size: 25px; }
+  .view-head { padding: 12px; }
+  .view-head h3 { font-size: 27px; }
+  .viewport { height: 250px; }
+}

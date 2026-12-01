@@ -2,6 +2,7 @@ import { BERTHS, moduleId } from './station.js';
 import { authorLine, isRenderableModule, registryEntries } from './geometry.js';
 
 import { openBerths, describeModule } from './catalogue.js';
+import { deckRoute } from './deck-route.js';
 import { drawModule } from './drawing.js';
 
 const byId = (id) => document.getElementById(id);
@@ -13,6 +14,9 @@ const title = byId('scene-title');
 const inspect = byId('inspect');
 const overview = byId('overview');
 let selected = null;
+let walking = false;
+let route = [];
+let step = 0;
 let scene;
 let ready = false;
 let graphics = 'loading';
@@ -70,6 +74,65 @@ function drawDeck(canvas, data, dark = false) {
       ctx.fillRect(slice * width + 1, lane * height + 1, width - 2, height - 2);
     }
   }
+}
+
+function drawLocator() {
+  const canvas = byId('locator');
+  canvas.setAttribute('aria-label', selected ? 'Station plan with berth ' + selected.toUpperCase() + ' selected' : 'Station berth plan');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const mid = canvas.width / 2;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#738579';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(mid, 5); ctx.lineTo(mid, 251);
+  ctx.moveTo(5, mid); ctx.lineTo(251, mid);
+  ctx.stroke();
+  for (let i = 0; i < BERTHS; i++) {
+    const id = moduleId(i + 1);
+    const start = i * Math.PI / 30 - Math.PI / 2;
+    ctx.lineWidth = id === selected ? 30 : 19;
+    ctx.strokeStyle = id === selected ? '#ffc678' : models.has(id) ? '#caf0ca' : '#678577';
+    ctx.beginPath();
+    ctx.arc(mid, mid, 92, start + .012, start + Math.PI / 30 - .012);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 32px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillRect(mid - 47, mid - 22, 94, 44);
+  ctx.fillStyle = '#243c34';
+  ctx.fillText(selected?.toUpperCase() || 'RING', mid, mid + 10);
+}
+
+function updateWalk(item) {
+  const canvas = byId('walk-plan');
+  byId('mode-bar').hidden = !item;
+  byId('walk-mode').disabled = !route.length;
+  byId('walk-mode').setAttribute('aria-pressed', String(walking));
+  byId('hull-mode').setAttribute('aria-pressed', String(!walking));
+  canvas.hidden = byId('walk-controls').hidden = !walking;
+  if (!walking) return;
+  const [slice, lane] = route[step];
+  const status = 'Cell ' + (step + 1) + ' of ' + route.length;
+  byId('walk-status').textContent = status;
+  canvas.setAttribute('aria-label', status + ', slice ' + slice + ', lane ' + lane);
+  byId('previous-cell').disabled = step === 0;
+  byId('next-cell').disabled = step === route.length - 1;
+  drawDeck(canvas, item.data, true);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const unit = canvas.width / item.data.floor.length;
+  ctx.beginPath();
+  for (const [s, r] of route) ctx.lineTo((s + .5) * unit, (r + .5) * unit);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#72512e';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc((slice + .5) * unit, (lane + .5) * unit, unit * .3, 0, Math.PI * 2);
+  ctx.fillStyle = '#143d37';
+  ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
 }
 
 function drawRing(canvas) {
@@ -135,11 +198,17 @@ function update() {
   const id = hash && hash !== 'atlas' ? hash : first;
   const item = models.get(id);
   if (selected !== item?.entry.id) {
+    walking = false;
+    step = 0;
+    route = item ? deckRoute(item.data.floor) : [];
     cutaway = false;
     angle = -.94;
     zoom = 1;
   }
   selected = item?.entry.id;
+  byId('detail-author').hidden = !item;
+  drawLocator();
+  updateWalk(item);
   for (const [key, link] of links) {
     if (key === selected) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
@@ -176,17 +245,17 @@ function update() {
   byId('rotate').textContent = rotating ? 'Pause rotation' : 'Resume rotation';
   byId('cutaway').hidden = !item;
   byId('cutaway').setAttribute('aria-pressed', String(cutaway));
-  byId('controls').hidden = !first || (!item && graphics !== 'ready');
-  byId('world').hidden = graphics !== 'ready';
-  byId('plan').hidden = graphics === 'ready' || registryFailed;
+  byId('controls').hidden = walking || !first || (!item && graphics !== 'ready');
+  byId('world').hidden = walking || graphics !== 'ready';
+  byId('plan').hidden = walking || graphics === 'ready' || registryFailed;
   if (!byId('plan').hidden) {
     if (item) drawModule(byId('plan'), item.data, { cutaway, angle, zoom });
     else drawRing(byId('plan'));
     byId('plan').setAttribute('aria-label', item ? (cutaway ? 'Cutaway drawing of ' : 'Hull drawing of ') + item.entry.title : total + ' occupied berths around the ring');
   }
-  byId('view-mode').textContent = graphics === 'ready' ? (cutaway ? 'Cutaway · walkable deck' : '3D view · drag to turn') :
+  byId('view-mode').textContent = walking ? 'Deck plan · flange to flange' : graphics === 'ready' ? (cutaway ? 'Cutaway · walkable deck' : '3D view · drag to turn') :
     registryFailed ? 'No geometry available' : item ? (cutaway ? 'Cutaway drawing' : 'Axonometric drawing') : 'Berth map';
-  byId('graphics-status').hidden = graphics !== 'unavailable' || !first;
+  byId('graphics-status').hidden = walking || graphics !== 'unavailable' || !first;
   byId('graphics-status').textContent = 'Showing a technical drawing because WebGL is unavailable on this device.';
   scene?.show(selected ?? null, cutaway, rotating, (picked) => { location.hash = picked; });
 }
@@ -201,6 +270,7 @@ window.addEventListener('hashchange', () => {
 });
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a');
+  if (link === inspect && walking) { walking = false; update(); }
   if (link?.hash && link.hash === location.hash && models.has(link.hash.slice(1))) focusInspector();
 });
 
@@ -222,6 +292,10 @@ function magnify(factor) {
   if (graphics === 'ready') scene.zoom(factor);
   else { zoom = Math.max(.65, Math.min(2.5, zoom / factor)); update(); }
 }
+byId('walk-mode').addEventListener('click', () => { walking = true; update(); });
+byId('hull-mode').addEventListener('click', () => { walking = false; update(); });
+byId('previous-cell').addEventListener('click', () => { step--; updateWalk(models.get(selected)); });
+byId('next-cell').addEventListener('click', () => { step++; updateWalk(models.get(selected)); });
 byId('left').addEventListener('click', () => turn(-1));
 byId('right').addEventListener('click', () => turn(1));
 byId('closer').addEventListener('click', () => magnify(.8));

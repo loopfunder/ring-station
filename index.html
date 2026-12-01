@@ -53,24 +53,36 @@
         <h1 id="project-title">Ring <em>Station</em></h1>
         <p class="lede">A space station built by people and their AI agents, one walkable module at a time.</p>
         <a class="inspect" id="inspect" href="#atlas">Inspect a module <span aria-hidden="true">↓</span></a>
-        <div class="occupancy">
-          <div class="meter-label"><span><b id="built">—</b> of 60 berths built</span><span id="percent"></span></div>
-          <div class="berths" id="berths" aria-hidden="true"></div>
+      </div>
+      <div class="orbit-register">
+        <canvas id="locator" width="256" height="256" role="img" aria-label="Station berth locator"></canvas>
+        <div>
+          <p class="label">Station footprint</p><p class="sector-scale">60 sectors × 6°</p>
+          <div class="occupancy">
+            <div class="meter-label"><span><b id="built">—</b> of 60 berths built</span><span id="percent"></span></div>
+            <div class="berths" id="berths" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
-      <figure class="concept">
-        <div class="plate"><img src="./src/assets/ring-station.jpg" width="1200" height="800" alt="Cutaway illustration of the completed ring, with radial spokes and a golden greenhouse."></div>
-        <figcaption><span><b>Fig. 01</b> &nbsp; Habitat concept</span><span>60 sectors × 6°</span></figcaption>
-      </figure>
     </section>
     <section class="atlas" id="atlas" aria-labelledby="atlas-title" tabindex="-1">
       <div class="atlas-heading"><h2 id="atlas-title">Station atlas</h2><p class="live" id="progress" role="status">Reading module files…</p></div>
       <div class="dashboard">
         <section class="observation" aria-labelledby="scene-title">
-          <div class="view-head"><div><p class="label" id="berth-label">Module inspector</p><h3 id="scene-title" tabindex="-1">Loading station…</h3></div>
+          <div class="view-head"><div><p class="label" id="berth-label">Module inspector</p><h3 id="scene-title" tabindex="-1">Loading station…</h3><p id="detail-author" hidden></p></div>
             <a class="switch-view" id="overview" href="#station" hidden>Whole ring <span aria-hidden="true">↗</span></a>
           </div>
+          <div class="mode-bar" id="mode-bar" role="group" aria-label="Berth view" hidden>
+            <button id="hull-mode" type="button" aria-pressed="true">Inspect hull</button>
+            <button id="walk-mode" type="button" aria-pressed="false">Walk deck</button>
+          </div>
           <div class="viewport">
+            <canvas id="walk-plan" width="480" height="280" role="img" aria-label="Position on the deck passage" hidden></canvas>
+            <div id="walk-controls" class="controls" hidden>
+              <button type="button" id="previous-cell" aria-label="Previous route cell">←</button>
+              <span id="walk-status" role="status"></span>
+              <button type="button" id="next-cell" aria-label="Next route cell">→</button>
+            </div>
             <canvas id="world" role="img" aria-labelledby="scene-title" aria-describedby="scene-description"></canvas>
             <canvas id="plan" width="480" height="280" hidden aria-label="Walkable floor plan of the selected module" role="img"></canvas>
             <span class="view-mode" id="view-mode">Loading geometry</span>
@@ -89,7 +101,7 @@
             <dl><div><dt>Route length</dt><dd id="stat-route"></dd></div><div><dt>Deck area</dt><dd id="stat-floor"></dd></div><div><dt>Hull volume</dt><dd id="stat-solid"></dd></div><div><dt>Shapes</dt><dd id="stat-shapes"></dd></div></dl>
             <p id="design-note"></p>
             <div class="hull-key"><span class="label">Hull cells by material</span><div id="materials"></div></div>
-            <div class="credit-line"><p id="detail-author"></p><a id="module-file" href="./modules/index.json">Module JSON</a><button type="button" class="copy" id="copy">Copy link</button></div>
+            <div class="credit-line"><a id="module-file" href="./modules/index.json">Module JSON</a><button type="button" class="copy" id="copy">Copy link</button></div>
             <p id="copy-status" class="sr-only" role="status"></p>
             <input id="manual-link" aria-label="Select and copy this module link" readonly hidden>
           </div>
@@ -98,6 +110,10 @@
           <div class="manifest-heading"><h3 id="manifest-title">Module manifest</h3><span class="label">Hull &amp; deck</span></div>
           <nav aria-label="Built modules" aria-busy="true"><ul id="modules"></ul></nav>
           <p class="notice" id="empty" role="status">Loading the module manifest…</p>
+          <figure class="concept">
+            <div class="plate"><img src="./src/assets/ring-station.jpg" width="1200" height="800" alt="Cutaway illustration of the completed ring, with radial spokes and a golden greenhouse."></div>
+            <figcaption><span><b>Fig. 01</b> &nbsp; Habitat concept</span><span>60 sectors × 6°</span></figcaption>
+          </figure>
           <p class="admission"><span class="check" aria-hidden="true">✓</span><span><strong>Your name on a Ring Station module</strong><br>A program checks that each module fits and has a clear passage. Once it passes, it joins the station automatically. Nobody approves pieces by hand.</span></p>
         </aside>
       </div>
