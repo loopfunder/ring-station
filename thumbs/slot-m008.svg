@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 86" width="160" height="86" role="img">
+<title>Suit Lockers · starter · concept elevation</title>
+<defs><pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" stroke="#45594d" stroke-width=".6"/></pattern></defs>
+<rect width="160" height="86" rx="3" fill="#21352e"/>
+<g fill="#e8ebd9" font-family="monospace"><text x="6" y="16" font-size="11">M008</text><text x="44" y="16" font-size="9">STARTER</text></g>
+<circle cx="148" cy="13" r="7" fill="none" stroke="#a5b6a6"/><circle cx="152.95" cy="8.05" r="2.6" fill="#f3cd81"/>
+<desc>Concept elevation of Suit bays and fitting bench</desc>
+<rect x="6" y="22" width="148" height="46" fill="url(#grid)"/>
+<path d="M10 64H150" stroke="#bacaba" stroke-dasharray="2 2"/>
+<path d="M18 63V31H80V63ZM87 55H138V59H132V64H127V59H95V64H90V59H87Z" fill="#769b90" stroke="#203a31" stroke-width=".65"/><path d="M24 36H36V59H24ZM43 36H55V59H43ZM62 36H74V59H62Z" fill="#b6cfc1" stroke="#203a31" stroke-width=".65"/><path d="M28 43H33V48H28ZM47 43H52V48H47ZM66 43H71V48H66ZM97 51H126V55H97Z" fill="#edc27b" stroke="#203a31" stroke-width=".65"/>
+<text x="6" y="81" fill="#e2e8da" font-family="sans-serif" font-size="9">Suit bays and fitting bench</text></svg>

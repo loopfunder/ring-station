@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 86" width="160" height="86" role="img">
+<title>Traffic Exchange · showcase · concept elevation</title>
+<defs><pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" stroke="#45594d" stroke-width=".6"/></pattern></defs>
+<rect width="160" height="86" rx="3" fill="#21352e"/>
+<g fill="#e8ebd9" font-family="monospace"><text x="6" y="16" font-size="11">M028</text><text x="44" y="16" font-size="9">SHOWCASE</text></g>
+<circle cx="148" cy="13" r="7" fill="none" stroke="#a5b6a6"/><circle cx="149.81" cy="19.76" r="2.6" fill="#f3cd81"/>
+<desc>Concept elevation of Dispatch and transfer aprons</desc>
+<rect x="6" y="22" width="148" height="46" fill="url(#grid)"/>
+<path d="M10 64H150" stroke="#bacaba" stroke-dasharray="2 2"/>
+<path d="M15 64V57H47V52H65V47H94V54H115V59H144V64Z" fill="#769b90" stroke="#203a31" stroke-width=".65"/><path d="M62 51V37H68V29H92V35H99V51ZM108 55H128V58H108Z" fill="#b6cfc1" stroke="#203a31" stroke-width=".65"/><path d="M71 33H87V38H71ZM69 42H92V46H69ZM21 53H42V57H21Z" fill="#edc27b" stroke="#203a31" stroke-width=".65"/>
+<text x="6" y="81" fill="#e2e8da" font-family="sans-serif" font-size="9">Dispatch and transfer aprons</text></svg>

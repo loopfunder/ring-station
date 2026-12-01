@@ -1,15 +1,38 @@
 {
   "item_id": "m007",
   "title": "Cargo Kiosk",
-  "brief": "Design a cargo kiosk for berth m007. A warm-up. Start with a straight center deck. Try a simple band of roof or trim, then give the module its own outline. Use docs/FORMAT.md and add only modules/m007.json.",
-  "acceptance": "Connect both flanges and all floor cells with open two-cell headroom. The shortest flange route must have at least 12 floor cells. Use 1 to 8 non-overlapping shapes totaling at least 12 solid cells. Keep solids inside the envelope and joined by faces to the fixed flanges. The floor and solid layout must differ from every merged module up to the documented symmetries. Run node tools/desk-check/local.mjs modules/m007.json.",
-  "points": 10,
+  "brief": "Draw a freight counter with a thick receiving end and a narrower shelf for collection. Widen the aisle at the receiving end so a crate can wait clear of through traffic. This starter berth needs a 12-cell or longer through route and at least 3 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m007.json.",
+  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 12 cells long. Add at least 5 floor cells beyond that length. Fit 1 to 8 boxes inside the envelope. Fill at least 32 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 3 lanes and 2 heights with solids. Give the solid structure at least 3 different nonempty cross-sections along the berth. Allow at least 12% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m007.json.",
+  "points": 1,
   "slot_path": "modules/m007.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "maxShapes": 8,
-    "minSolidCells": 12,
-    "minRouteCells": 12
+    "minSolidCells": 32,
+    "minRouteCells": 12,
+    "minSideCells": 5,
+    "minSections": 3,
+    "minLanes": 3,
+    "minLevels": 2,
+    "minDistance": 12
+  },
+  "detail": {
+    "summary": "Draw a freight counter with a thick receiving end and a narrower shelf for collection. Widen the aisle at the receiving end so a crate can wait clear of through traffic.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Sketch one service pocket, fit the supporting boxes and check the section changes."
+    },
+    "preview": "thumbs/slot-m007.svg",
+    "needs": [
+      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
+      "Keep the shortest through route at least 12 cells long. Add at least 5 floor cells beyond that length.",
+      "Fit 1 to 8 boxes inside the envelope. Fill at least 32 solid cells without overlaps.",
+      "Attach every solid group to a flange by shared faces. Occupy at least 3 lanes and 2 heights with solids.",
+      "Give the solid structure at least 3 different nonempty cross-sections along the berth.",
+      "Allow at least 12% layout distance across reflections, or the other berth’s minimum if higher."
+    ]
   }
 }

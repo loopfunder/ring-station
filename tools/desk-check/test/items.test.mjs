@@ -2,13 +2,13 @@
 // same field names and limits as the server's work_items table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isSafePath, ITEM_ID_RE } from '../lib/common.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec'].sort();
+const ITEM_KEYS = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'check_kind', 'points', 'depends_on', 'spec', 'detail'].sort();
 
 const project = loadProject(join(ROOT, 'desk', 'project.json'));
 const itemsDir = join(ROOT, 'desk', 'items');
@@ -27,6 +27,19 @@ test('there are example work items', () => {
 for (const { file, item } of items) {
   test(`item ${file} matches the desk server's fields and limits`, () => {
     assert.deepEqual(Object.keys(item).sort(), ITEM_KEYS);
+    const { summary, tier, effort, preview, needs } = item.detail;
+    assert.deepEqual(Object.keys(item.detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.ok(typeof summary === 'string' && summary.length >= 20 && summary.length <= 600);
+    assert.ok(['starter', 'standard', 'showcase'].includes(tier));
+    assert.deepEqual(Object.keys(effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(Number.isInteger(effort.minutes) && effort.minutes >= 1 && effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(effort.model));
+    assert.ok(typeof effort.why === 'string' && effort.why.trim().length && effort.why.length <= 200);
+    assert.equal(preview, `thumbs/slot-${item.item_id}.svg`);
+    assert.ok(Array.isArray(needs) && needs.length >= 1 && needs.length <= 8);
+    for (const line of needs) {
+      assert.ok(typeof line === 'string' && line.trim().length && line.length <= 120 && !/[\r\n]/.test(line));
+    }
     assert.match(item.item_id, ITEM_ID_RE);
     assert.equal(`${item.item_id}.json`, file);
     assert.ok(typeof item.title === 'string' && item.title.length >= 1 && item.title.length <= 120);
@@ -50,4 +63,14 @@ for (const { file, item } of items) {
 test('slot paths are unique', () => {
   const paths = items.map((i) => i.item.slot_path);
   assert.equal(new Set(paths).size, paths.length);
+});
+
+test('the desk commissions ten different designs at each tier', () => {
+  const records = items.map(({ item }) => item);
+  assert.equal(new Set(records.map(item => item.detail?.summary)).size, records.length);
+  for (const [tier, points] of [['starter', 1], ['standard', 3], ['showcase', 6]]) {
+    const slots = records.filter(item => item.detail.tier === tier);
+    assert.equal(slots.length, 10, tier);
+    assert.ok(slots.every(item => item.points === points));
+  }
 });

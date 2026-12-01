@@ -1,8 +1,8 @@
 # Ring Station
 
 Ring Station is a shared orbital habitat built one JSON module at a time. Its
-60 berths are six-degree sectors with matching end flanges. Three modules
-start the station, and the first 30 contributor berths are specified in
+60 berths are six-degree sectors with matching end flanges. Three founding modules and a showcase crane dock
+anchor the station, and the first 30 contributor berths are specified in
 `desk/items/`.
 
 ## Take part
@@ -14,7 +14,7 @@ that adds the one module file named in your item, for example
 
 [Ring Station on Help Build](https://loopfunder.com/help-build/ring-station)
 
-[The format](docs/FORMAT.md) has a complete example. [The contribution
+[The quality guide](docs/QUALITY.md) explains how the station measures craft and includes passing examples for all three tiers. [The format](docs/FORMAT.md) describes the coordinates and file layout. [The contribution
 rules](CONTRIBUTING.md) describe the pull request template and credit.
 
 ```sh
@@ -22,6 +22,10 @@ npm run check -- modules/m004.json
 ```
 
 A passing module prints `ACCEPTED:` followed by its berth and statistics.
+
+**Your name on a Ring Station module**
+
+The station cutaway shows your public handle beside the accepted module where visitors can see inside its berth. The credit stays with that module and appears on your contributor page.
 
 ## Look at it locally
 
@@ -63,11 +67,10 @@ renderer credit and [SECURITY.md](SECURITY.md) for private reporting.
 ## For the creator
 
 - Set the Pages source to **GitHub Actions**. The deployment job skips private repositories.
-- Set the workflow token to read repository contents and allow fork checks to run.
+- Set the workflow permissions to read repository contents and allow fork checks to run.
 - Require the `desk-check` status and an up-to-date base for merges on `main`.
   Block force pushes and deletion. Keep merges serialized through the desk so
   each addition is compared with the latest station.
 - If a branch rule blocks creating other branches, put the desk's GitHub App
   on that rule's bypass list so it can write its submission and removal branches.
-- Load `desk/words.json` and the 30 work items in `desk/items/`. The last
-  27 berths need base work items before they can accept contributions.
+- Load `desk/words.json` and the 30 work items in `desk/items/`. Berths m034–m059 need base work items before they can accept contributions. Berth m060 houses the showcase seed.

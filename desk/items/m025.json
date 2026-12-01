@@ -1,15 +1,38 @@
 {
   "item_id": "m025",
   "title": "Long Range Array",
-  "brief": "Design a long range array for berth m025. Design a deeper detour. Shifting two lanes from the center and returning adds four steps. Shape the roof and frame so the change in direction reads in the cutaway. Use docs/FORMAT.md and add only modules/m025.json.",
-  "acceptance": "Connect both flanges and all floor cells with open two-cell headroom. The shortest flange route must have at least 16 floor cells. Use 1 to 24 non-overlapping shapes totaling at least 24 solid cells. Keep solids inside the envelope and joined by faces to the fixed flanges. The floor and solid layout must differ from every merged module up to the documented symmetries. Run node tools/desk-check/local.mjs modules/m025.json.",
-  "points": 30,
+  "brief": "Taper a tall receiver backbone into a sequence of shorter collector arms. The offset inspection route should reach a service platform beneath the array without cutting through the mast. This showcase berth needs a 16-cell or longer through route and at least 6 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m025.json.",
+  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 16 cells long. Add at least 12 floor cells beyond that length. Fit 1 to 24 boxes inside the envelope. Fill at least 64 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 5 lanes and 4 heights with solids. Give the solid structure at least 6 different nonempty cross-sections along the berth. Allow at least 20% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m025.json.",
+  "points": 6,
   "slot_path": "modules/m025.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "maxShapes": 24,
-    "minSolidCells": 24,
-    "minRouteCells": 16
+    "minSolidCells": 64,
+    "minRouteCells": 16,
+    "minSideCells": 12,
+    "minSections": 6,
+    "minLanes": 5,
+    "minLevels": 4,
+    "minDistance": 20
+  },
+  "detail": {
+    "summary": "Taper a tall receiver backbone into a sequence of shorter collector arms. The offset inspection route should reach a service platform beneath the array without cutting through the mast.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Iterate on the deck, four-level supports and changing profiles while comparing the layout with occupied berths."
+    },
+    "preview": "thumbs/slot-m025.svg",
+    "needs": [
+      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
+      "Keep the shortest through route at least 16 cells long. Add at least 12 floor cells beyond that length.",
+      "Fit 1 to 24 boxes inside the envelope. Fill at least 64 solid cells without overlaps.",
+      "Attach every solid group to a flange by shared faces. Occupy at least 5 lanes and 4 heights with solids.",
+      "Give the solid structure at least 6 different nonempty cross-sections along the berth.",
+      "Allow at least 20% layout distance across reflections, or the other berth’s minimum if higher."
+    ]
   }
 }

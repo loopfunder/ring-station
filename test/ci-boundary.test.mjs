@@ -31,7 +31,10 @@ function fixture(t) {
     }));
   };
   const node = (...args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 5000 });
-  const check = (existing = modules) => node('tools/desk-check/module.mjs', '--gate', gateFile, '--existing', existing, '--out', directory);
+  const references = join(directory, 'references');
+  mkdirSync(references);
+  writeFileSync(join(references, 'm001.json'), seed('m001'));
+  const check = (existing = references) => node('tools/desk-check/module.mjs', '--gate', gateFile, '--existing', existing, '--out', directory);
   const final = (stage = 'module') => node('tools/desk-check/final.mjs', '--out', directory, '--stage', stage);
   return { directory, gateFile, upload, check, final, node };
 }
@@ -51,7 +54,7 @@ test('real project configuration routes a single addition from gate through the 
   files.upload(result.bytes, { item_id: result.itemId, path: result.path });
   const checked = files.check();
   assert.equal(checked.status, 0, checked.stderr + checked.stdout);
-  assert.match(checked.stdout, /^ACCEPTED: m004 \(1 shape, 12 solid cells, 14 floor cells, 12-cell route\)/m);
+  assert.match(checked.stdout, /^ACCEPTED: m004 \(6 shapes, 55 solid cells, 23 floor cells, 12-cell route\)/m);
   assert.equal(files.final().status, 0);
   assert.equal(files.final('gate').status, 1);
 });
@@ -132,6 +135,7 @@ test('base specs with missing limits or a mismatched path fail closed', (t) => {
   const item = makeItems()[0];
   for (const [change, reason] of [
     [{ spec: { maxShapes: 100, minSolidCells: 12, minRouteCells: 12 } }, /invalid base spec/],
+    [{ spec: { maxShapes: 8, minSolidCells: 12, minRouteCells: 12 } }, /invalid base spec/],
     [{ spec: {} }, /invalid base spec/],
     [{ slot_path: 'modules/m005.json' }, /mismatched id or slot path/],
   ]) {

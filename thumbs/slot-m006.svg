@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 86" width="160" height="86" role="img">
+<title>Crew Nook · starter · concept elevation</title>
+<defs><pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" stroke="#45594d" stroke-width=".6"/></pattern></defs>
+<rect width="160" height="86" rx="3" fill="#21352e"/>
+<g fill="#e8ebd9" font-family="monospace"><text x="6" y="16" font-size="11">M006</text><text x="44" y="16" font-size="9">STARTER</text></g>
+<circle cx="148" cy="13" r="7" fill="none" stroke="#a5b6a6"/><circle cx="151.81" cy="7.13" r="2.6" fill="#f3cd81"/>
+<desc>Concept elevation of Recessed crew seating</desc>
+<rect x="6" y="22" width="148" height="46" fill="url(#grid)"/>
+<path d="M10 64H150" stroke="#bacaba" stroke-dasharray="2 2"/>
+<path d="M24 63V35H34V56H65V63ZM85 63V56H120V36H130V63Z" fill="#769b90" stroke="#203a31" stroke-width=".65"/><path d="M34 54V43H41V51H61V56H34ZM94 56V51H115V44H120V56Z" fill="#b6cfc1" stroke="#203a31" stroke-width=".65"/><path d="M66 48H88V52H80V63H75V52H66Z" fill="#edc27b" stroke="#203a31" stroke-width=".65"/>
+<text x="6" y="81" fill="#e2e8da" font-family="sans-serif" font-size="9">Recessed crew seating</text></svg>

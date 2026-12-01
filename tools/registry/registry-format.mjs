@@ -22,10 +22,12 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkModule, loadSpec } from '../desk-check/module.mjs';
+import { checkModule, catalogueSpec } from '../desk-check/module.mjs';
+import { loadItems, writePlates } from '../make-thumbs.mjs';
 import { isModuleId } from '../../src/station.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const seedIds = JSON.parse(readFileSync(join(ROOT, 'desk/kit.json'))).seedIds;
 export { handleFrom, parseLog } from './history.mjs';
 export function authorFrom(record) {
   return credit(record, loadProject(join(ROOT, 'desk/project.json')).desk_bot_id);
@@ -38,10 +40,10 @@ export function buildModulesIndex(entries) {
   for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = e.file.replace(/\.json$/, '');
     try {
-      const result = checkModule(e.text, { expectedId: id, spec: loadSpec(id) });
+      const result = checkModule(e.text, { expectedId: id, spec: catalogueSpec(e.text, id) });
       if (!result.ok) throw new Error(result.reason);
       const { title } = JSON.parse(e.text);
-      const seedAuthor = /^m00[1-3]$/.test(id) ? 'loopfunder' : null;
+      const seedAuthor = seedIds.includes(id) ? 'loopfunder' : null;
       modules.push({ id, title, author: authorFrom(e) ?? seedAuthor, file: `modules/${e.file}`, ...result.stats });
     } catch (error) {
       skipped.push({ file: e.file, reason: error.message });
@@ -65,6 +67,14 @@ export function main() {
   const entries = files.map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8'), ...(useHistory ? addedBy(file) : {}) }));
   const { index, skipped } = buildModulesIndex(entries);
   for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
+  if (skipped.length) throw new Error('Module index contains unchecked records');
+  const items = loadItems();
+  const tiers = new Map(items.map(item => [item.item_id, item.detail.tier]));
+  const seedTiers = { m001: 'starter', m002: 'standard', m003: 'archive', m060: 'showcase' };
+  for (const entry of index.modules) entry.tier = tiers.get(entry.id) ?? seedTiers[entry.id];
+  const built = new Set(index.modules.map(entry => entry.id));
+  index.open = items.filter(item => !built.has(item.item_id)).map(({ item_id: id, title, detail }) => ({ id, title, ...detail }));
+  writePlates(entries.map(entry => JSON.parse(entry.text)), items, { check: process.argv.includes('--check') });
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

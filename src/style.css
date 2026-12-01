@@ -167,3 +167,28 @@ footer { border-top: 1px solid var(--line); margin-top: 44px; }
 .credit-line p { margin-right: auto; }
 #module-file { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: 12px; }
 .berths:empty { background: repeating-linear-gradient(90deg,var(--line) 0 3px,transparent 3px 6px); opacity: .6; }
+
+.manifest .thumb { width: 100%; height: auto; padding: 0; background: #21352e; }
+.manifest li a { grid-template-columns: minmax(86px, 27%) 1fr auto; }
+#design-note { padding: 1px 16px 12px; font-size: 14px; line-height: 1.55; }
+.hull-key { margin: 0 16px 16px; }
+#materials { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 5px; }
+.material { font: 12px var(--mono); color: var(--muted); }
+.material::before { content: ''; display: inline-block; width: .7em; height: .7em; margin-right: 4px; background: var(--swatch); border: 1px solid #78827b; }
+.alloy { --swatch: #c8d5e2; } .graphite { --swatch: #455570; } .cobalt { --swatch: #5485db; } .ice { --swatch: #79e1f0; }
+.amber { --swatch: #f2b661; } .copper { --swatch: #bb7562; } .jade { --swatch: #73c2a1; } .iris { --swatch: #a48de0; }
+.workshop { border-top: 1px solid var(--ink); margin-top: 38px; padding-top: 22px; }
+#open-count { color: var(--muted); font: 12px var(--mono); }
+#slot-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); align-items: start; gap: 18px; }
+#slot-grid article { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+#slot-grid img { display: block; width: 100%; height: 120px; background: #21352e; object-fit: contain; padding: 8px; }
+#slot-grid article > div { padding: 16px; }
+#slot-grid h3 { font: 500 24px/1.2 var(--serif); margin: 3px 0 10px; }
+#slot-grid article p, #slot-grid details { font-size: 14px; line-height: 1.55; }
+#slot-grid p.label, #slot-grid p.budget { font: 11px var(--mono); color: var(--muted); }
+#slot-grid .budget { margin: 14px 0; }
+#slot-grid details { border-top: 1px solid var(--line); padding: 8px 0; }
+#slot-grid details p { color: var(--muted); }
+#slot-grid summary { cursor: pointer; }
+#slot-grid ul { padding-left: 18px; margin: 8px 0; }
+#slot-grid a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-size: 13px; }

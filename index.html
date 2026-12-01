@@ -87,18 +87,24 @@
           <p id="graphics-status" class="graphics-status" role="status" hidden></p>
           <div class="detail" id="detail" hidden>
             <dl><div><dt>Route length</dt><dd id="stat-route"></dd></div><div><dt>Deck area</dt><dd id="stat-floor"></dd></div><div><dt>Hull volume</dt><dd id="stat-solid"></dd></div><div><dt>Shapes</dt><dd id="stat-shapes"></dd></div></dl>
+            <p id="design-note"></p>
+            <div class="hull-key"><span class="label">Hull cells by material</span><div id="materials"></div></div>
             <div class="credit-line"><p id="detail-author"></p><a id="module-file" href="./modules/index.json">Module JSON</a><button type="button" class="copy" id="copy">Copy link</button></div>
             <p id="copy-status" class="sr-only" role="status"></p>
             <input id="manual-link" aria-label="Select and copy this module link" readonly hidden>
           </div>
         </section>
         <aside class="manifest" aria-labelledby="manifest-title">
-          <div class="manifest-heading"><h3 id="manifest-title">Module manifest</h3><span class="label">Deck plans</span></div>
+          <div class="manifest-heading"><h3 id="manifest-title">Module manifest</h3><span class="label">Hull &amp; deck</span></div>
           <nav aria-label="Built modules" aria-busy="true"><ul id="modules"></ul></nav>
           <p class="notice" id="empty" role="status">Loading the module manifest…</p>
-          <p class="admission"><span class="check" aria-hidden="true">✓</span><span>A program checks that each module fits and has a clear passage. Once it passes, it joins the station automatically. Nobody approves pieces by hand.</span></p>
+          <p class="admission"><span class="check" aria-hidden="true">✓</span><span><strong>Your name on a Ring Station module</strong><br>A program checks that each module fits and has a clear passage. Once it passes, it joins the station automatically. Nobody approves pieces by hand.</span></p>
         </aside>
       </div>
+    </section>
+    <section id="open-list" class="workshop" aria-labelledby="open-title" hidden>
+      <div class="atlas-heading"><h2 id="open-title">Open berths</h2><span id="open-count"></span></div>
+      <div id="slot-grid"></div>
     </section>
     <noscript><p>Enable JavaScript to inspect the module files and explore the station in 3D.</p></noscript>
   </main>

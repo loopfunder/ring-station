@@ -1,6 +1,7 @@
 import { BERTHS, moduleId } from './station.js';
 import { authorLine, isRenderableModule, registryEntries } from './geometry.js';
 
+import { openBerths, describeModule } from './catalogue.js';
 import { drawModule } from './drawing.js';
 
 const byId = (id) => document.getElementById(id);
@@ -85,15 +86,15 @@ function drawRing(canvas) {
   }
 }
 
-function createRow({ entry, data }) {
+function createRow({ entry }) {
   const link = document.createElement('a');
   link.href = '#' + entry.id;
-  const thumb = document.createElement('canvas');
+  const thumb = document.createElement('img');
   thumb.className = 'thumb';
-  thumb.width = 144;
-  thumb.height = 84;
-  thumb.setAttribute('aria-hidden', 'true');
-  drawDeck(thumb, data);
+  thumb.src = './thumbs/' + entry.id + '.svg';
+  thumb.alt = '';
+  thumb.width = 160;
+  thumb.height = 86;
   const text = document.createElement('span');
   text.append(span('module-id', entry.id.toUpperCase()), span('module-title', entry.title),
     span('module-author', authorLine(entry.author)), span('row-stats', entry.routeCells + '-cell route · ' + entry.shapes + ' shapes'));
@@ -161,6 +162,9 @@ function update() {
     'The ring has sixty berths. Built sectors contain contributed modules. Outlines mark vacant berths.';
   if (item) {
     const { entry } = item;
+    const { note, palette } = describeModule(item.data, entry);
+    byId('design-note').textContent = note;
+    byId('materials').replaceChildren(...palette.map(([name, cells]) => span('material ' + name, name + ' · ' + cells)));
     byId('detail-author').textContent = authorLine(entry.author);
     byId('module-file').href = './' + entry.file;
     setStat('stat-route', entry.routeCells, true);
@@ -249,6 +253,12 @@ async function init() {
     const index = await loadJson('./modules/index.json');
     if (!Array.isArray(index?.modules)) throw new Error('Invalid manifest');
     entries = registryEntries(index);
+    const tiers = new Map(index.modules.map(row => [row.id, row.tier]));
+    entries.sort((a, b) => Number(tiers.get(b.id) === 'showcase') - Number(tiers.get(a.id) === 'showcase'));
+    const slots = Array.isArray(index.open) ? index.open : [];
+    openBerths(byId('slot-grid'), slots, document.querySelector('.contribute').href);
+    byId('open-count').textContent = slots.length + ' available';
+    byId('open-list').hidden = !slots.length;
     total = entries.length;
     const loaded = await Promise.all(entries.map(async (entry) => {
       try {

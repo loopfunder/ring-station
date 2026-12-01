@@ -1,15 +1,38 @@
 {
   "item_id": "m014",
   "title": "Weather Relay",
-  "brief": "Design a weather relay for berth m014. Route the deck one lane away from the center and back. Leave a gap in the original center line so the bend is real. Build a recognizable silhouette around it. Use docs/FORMAT.md and add only modules/m014.json.",
-  "acceptance": "Connect both flanges and all floor cells with open two-cell headroom. The shortest flange route must have at least 14 floor cells. Use 1 to 12 non-overlapping shapes totaling at least 18 solid cells. Keep solids inside the envelope and joined by faces to the fixed flanges. The floor and solid layout must differ from every merged module up to the documented symmetries. Run node tools/desk-check/local.mjs modules/m014.json.",
-  "points": 20,
+  "brief": "Run the deck around a receiver mast and extend a shorter sensor arm across the turn. From outside, the stepped array marks the berth where incoming observations reach the ring. This standard berth needs a 14-cell or longer through route and at least 4 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m014.json.",
+  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length. Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids. Give the solid structure at least 4 different nonempty cross-sections along the berth. Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m014.json.",
+  "points": 3,
   "slot_path": "modules/m014.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
     "maxShapes": 12,
-    "minSolidCells": 18,
-    "minRouteCells": 14
+    "minSolidCells": 48,
+    "minRouteCells": 14,
+    "minSideCells": 8,
+    "minSections": 4,
+    "minLanes": 4,
+    "minLevels": 3,
+    "minDistance": 16
+  },
+  "detail": {
+    "summary": "Run the deck around a receiver mast and extend a shorter sensor arm across the turn. From outside, the stepped array marks the berth where incoming observations reach the ring.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 15,
+      "model": "standard",
+      "why": "Plan a real deck detour, then fit a three-level structure without shortening the route."
+    },
+    "preview": "thumbs/slot-m014.svg",
+    "needs": [
+      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
+      "Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length.",
+      "Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps.",
+      "Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids.",
+      "Give the solid structure at least 4 different nonempty cross-sections along the berth.",
+      "Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher."
+    ]
   }
 }

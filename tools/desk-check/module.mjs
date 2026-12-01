@@ -37,9 +37,12 @@ function fieldError(value, fields, label) {
   return null;
 }
 
-function validSpec(spec) {
-  return record(spec) && Object.keys(spec).length === 3 &&
-    Object.entries(REFS).every(([key, [min, max]]) =>
+const CRAFT = { minSideCells: [1, 60], minSections: [1, 10], minLanes: [1, 7], minLevels: [1, 4], minDistance: [1, 100] };
+
+function validSpec(spec, historical = false) {
+  const limits = historical ? REFS : { ...REFS, ...CRAFT };
+  return record(spec) && Object.keys(spec).length === Object.keys(limits).length &&
+    Object.entries(limits).every(([key, [min, max]]) =>
       Object.hasOwn(spec, key) && Number.isSafeInteger(spec[key]) && spec[key] >= min && spec[key] <= max);
 }
 
@@ -168,7 +171,7 @@ function unsupportedCell(solid, count) {
   return [Math.floor(cell / (LANES * HEIGHT)), Math.floor(cell / HEIGHT) % LANES, cell % HEIGHT];
 }
 
-function fingerprint(deck, solid) {
+function orientations(deck, solid) {
   const alternatives = [];
   for (const reverse of [false, true]) {
     for (const mirror of [false, true]) {
@@ -185,15 +188,55 @@ function fingerprint(deck, solid) {
     }
   }
   // The 420-bit canonical string is compared directly, without hash collisions.
-  return alternatives.sort()[0];
+  return alternatives.sort();
 }
+
+// Compare all reflected candidate grids to each peer's canonical grid. The
+// denominator excludes shared empty space, so sparse roofs cannot appear close
+// merely because both leave most of the berth empty.
+function compareLayouts(views, existing, minimum) {
+  for (const peer of existing) {
+    if (views[0] === peer.fingerprint) return reject(`geometry is a copy of ${safeText(peer.id, 8)}; create a different deck or solid layout`);
+    const required = Math.max(minimum, peer.minDistance ?? 0);
+    if (!required) continue;
+    let closest = 100;
+    for (const view of views) {
+      let changed = 0, occupied = 0;
+      for (let i = 0; i < view.length; i++) {
+        if (view[i] !== peer.fingerprint[i]) changed++;
+        if (view[i] === '1' || peer.fingerprint[i] === '1') occupied++;
+      }
+      closest = Math.min(closest, 100 * changed / occupied);
+    }
+    if (closest < required) return reject(`near ${peer.id}: layout distance ${closest.toFixed(2)}%, this berth pair needs at least ${required}%. Move the deck or reshape the hull`);
+  }
+  return null;
+}
+
+function hullMeasures(solid, sideCells) {
+  const lanes = new Set(), levels = new Set(), sections = new Set();
+  for (let s = 1; s < SLICES - 1; s++) {
+    let section = 0;
+    for (let r = 0; r < LANES; r++) {
+      for (let h = 0; h < HEIGHT; h++) {
+        if (!solid[solidIndex(s, r, h)]) continue;
+        section |= 1 << (r * HEIGHT + h);
+        lanes.add(r);
+        levels.add(h);
+      }
+    }
+    if (section) sections.add(section);
+  }
+  return { minSideCells: sideCells, minSections: sections.size, minLanes: lanes.size, minLevels: levels.size };
+}
+const labels = { minSideCells: 'side deck cells', minSections: 'distinct hull sections', minLanes: 'occupied hull lanes', minLevels: 'occupied hull levels' };
 
 export function checkModule(text, { expectedId, spec, existing = [] } = {}) {
   if (typeof text !== 'string') return reject('file must be UTF-8 JSON text');
   if (text.length > MAX_BYTES || Buffer.byteLength(text, 'utf8') > MAX_BYTES) {
     return reject(`file is too large to verify; maximum ${MAX_BYTES} bytes`);
   }
-  if (!validSpec(spec)) return reject('no valid base spec for this berth; choose an available work item');
+  if (!validSpec(spec) && !validSpec(spec, true)) return reject('no valid base spec for this berth; choose an available work item');
   let data;
   try {
     data = parseStrictJson(text, { maxDepth: 4, maxLength: MAX_BYTES, integersOnly: true });
@@ -225,12 +268,19 @@ export function checkModule(text, { expectedId, spec, existing = [] } = {}) {
   if (unsupported) return reject(`solid at [${unsupported.join(', ')}] is unsupported; attach shapes by faces to a flange or another attached shape`);
 
   if (!Array.isArray(existing) || existing.length > BERTHS) return reject('base comparison is too large to verify');
-  const key = fingerprint(floor.deck, shapes.solid);
-  const copy = existing.find((item) => item.fingerprint === key);
-  if (copy) return reject(`geometry is a copy of ${safeText(copy.id, 8)}; create a different deck or solid layout`);
+  const views = orientations(floor.deck, shapes.solid);
+  const collision = compareLayouts(views, existing, spec.minDistance ?? 0);
+  if (collision) return collision;
+  const measures = hullMeasures(shapes.solid, floor.count - route.length);
+  for (const [key, amount] of Object.entries(measures)) {
+    const label = amount === 1 ? labels[key].slice(0, -1) : labels[key];
+    if (amount < spec[key]) return reject(`${amount} ${label}, this berth needs at least ${spec[key]} (add ${spec[key] - amount})`);
+  }
   return {
     ok: true,
-    fingerprint: key,
+    fingerprint: views[0],
+    orientations: views,
+    measures,
     stats: { shapes: data.shapes.length, solidCells: shapes.count, floorCells: floor.count, routeCells: route.length },
   };
 }
@@ -244,7 +294,7 @@ export function readModuleText(file, max = MAX_BYTES) {
 
 export function loadSpec(id, root = ROOT) {
   if (!isModuleId(id)) throw new Error('invalid berth id; use m001 through m060');
-  const seed = Number(id.slice(1)) <= 3;
+  const seed = isReserved(id);
   const file = seed ? 'seed-spec.json' : `items/${id}.json`;
   let item;
   try {
@@ -259,6 +309,19 @@ export function loadSpec(id, root = ROOT) {
   const spec = seed ? item?.[id] : item?.spec;
   if (!validSpec(spec)) throw new Error(`invalid base spec for ${id}`);
   return spec;
+}
+
+const isReserved = id => Number(id.slice(1)) <= 3 || id === 'm060';
+
+// The registry and base-reference reader alone may recheck exact historical
+// bytes under their original limits. A fresh addition always uses loadSpec.
+export function catalogueSpec(text, id, root = ROOT) {
+  const current = loadSpec(id, root);
+  const archive = parseStrictJson(readModuleText(join(root, 'desk', 'legacy.json'), MAX_BYTES));
+  const record = archive[id];
+  if (!record || createHash('sha256').update(text).digest('hex') !== record.sha256) return current;
+  if (!validSpec(record.spec, true)) throw new Error(`invalid historical spec for ${id}`);
+  return record.spec;
 }
 
 function loadExisting(dir, { root, skipId }) {
@@ -276,23 +339,22 @@ function loadExisting(dir, { root, skipId }) {
       if (error.code === 'ENOENT') continue;
       throw new Error(`base module ${id} could not be read (${error.message})`);
     }
-    const result = checkModule(text, { expectedId: id, spec: loadSpec(id, root) });
+    const spec = catalogueSpec(text, id, root);
+    const result = checkModule(text, { expectedId: id, spec });
     if (!result.ok) throw new Error(`base module ${id} is invalid (${result.reason})`);
-    existing.push({ id, fingerprint: result.fingerprint });
+    existing.push({ id, fingerprint: result.fingerprint, minDistance: spec.minDistance ?? 0 });
   }
   return existing;
 }
 
-export function evaluateModule(text, { id, root = ROOT, dir = join(root, 'modules'), local = false }) {
+export function evaluateModule(text, { id, root = ROOT, dir = join(root, 'modules'), local = false, catalogue = false }) {
   try {
-    const spec = loadSpec(id, root);
-    if (!local && Number(id.slice(1)) <= 3) return reject('creator seed berths are reserved; choose an open work item');
+    const spec = catalogue ? catalogueSpec(text, id, root) : loadSpec(id, root);
+    if (!local && isReserved(id)) return reject('creator seed berths are reserved; choose an open work item');
     const result = checkModule(text, { expectedId: id, spec });
     if (!result.ok) return result;
     const existing = loadExisting(dir, { root, skipId: local ? id : undefined });
-    const same = existing.find((item) => item.fingerprint === result.fingerprint);
-    if (same) return reject(`geometry is a copy of ${same.id}; create a different deck or solid layout`);
-    return result;
+    return compareLayouts(result.orientations, existing, spec.minDistance ?? 0) ?? result;
   } catch (error) {
     return reject(error.message);
   }

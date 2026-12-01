@@ -2,15 +2,12 @@
 
 Contribute one file, at the exact `slot_path` of your open work item. For
 example, `desk/items/m004.json` assigns `modules/m004.json` and a pull request
-titled `m004`. The ring has 60 berths from `m001` to `m060`. Creator seeds
-occupy the first three. Those three berths stay reserved if a seed is removed. The checker reads a berth's limits from the base
+titled `m004`. The ring has 60 berths from `m001` to `m060`. The three founding modules and the showcase at m060 occupy reserved berths. These four berths stay reserved if cleared. The checker reads a berth's limits from the base
 `desk/items/<id>.json` or `desk/seed-spec.json` for a seed.
 
-## Complete example
+## Format illustration
 
-This warm-up module uses a six-slice canopy attached to the first flange.
-Its deck stays at the center and adds two side spaces. Design your own
-layout before submission, since the same geometry can be accepted only once.
+This former warm-up illustrates the file layout. Its one canopy fills 12 solid cells and has only one cross-section. A starter needs 32 solid cells and three sections. [Quality limits and passing designs](QUALITY.md)
 
 ```json
 {
@@ -98,9 +95,9 @@ URLs, markup, assets, scripts or arbitrary material values.
 
 | Berths | Points | Max shapes | Min solid cells | Min shortest route |
 | --- | ---: | ---: | ---: | ---: |
-| `m004`–`m013` | 10 | 8 | 12 | 12 |
-| `m014`–`m023` | 20 | 12 | 18 | 14 |
-| `m024`–`m033` | 30 | 24 | 24 | 16 |
+| `m004`–`m013` | 1 | 8 | 32 | 12 |
+| `m014`–`m023` | 3 | 12 | 48 | 14 |
+| `m024`–`m033` | 6 | 24 | 64 | 16 |
 
 ## Check and preview
 
@@ -122,5 +119,4 @@ cannot lengthen the shortest route, and a shortcut can undo a detour. Place
 a first solid at height 2 next to a flange lintel, or connect to the flange
 side at its matching lane and height. Build outward from that solid so
 everything attaches by faces. Use a restrained material palette and vary
-the silhouette. The three starter modules show a broad concourse, a
-greenhouse deck and a stepped array.
+the silhouette. The teaching modules show a broad concourse, an offset garden and a crane dock. The archived Farwatch Array retains its founding geometry.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 86" width="160" height="86" role="img">
+<title>Battery Alcove · starter · concept elevation</title>
+<defs><pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" stroke="#45594d" stroke-width=".6"/></pattern></defs>
+<rect width="160" height="86" rx="3" fill="#21352e"/>
+<g fill="#e8ebd9" font-family="monospace"><text x="6" y="16" font-size="11">M013</text><text x="44" y="16" font-size="9">STARTER</text></g>
+<circle cx="148" cy="13" r="7" fill="none" stroke="#a5b6a6"/><circle cx="154.76" cy="11.19" r="2.6" fill="#f3cd81"/>
+<desc>Concept elevation of Cell bank and return rail</desc>
+<rect x="6" y="22" width="148" height="46" fill="url(#grid)"/>
+<path d="M10 64H150" stroke="#bacaba" stroke-dasharray="2 2"/>
+<path d="M17 64V57H94V53H116V48H138V54H120V59H99V64Z" fill="#769b90" stroke="#203a31" stroke-width=".65"/><path d="M24 55V34H42V55ZM47 55V30H65V55ZM70 55V34H88V55Z" fill="#b6cfc1" stroke="#203a31" stroke-width=".65"/><path d="M30 33V29H36V33ZM53 29V25H59V29ZM76 33V29H82V33Z" fill="#edc27b" stroke="#203a31" stroke-width=".65"/>
+<text x="6" y="81" fill="#e2e8da" font-family="sans-serif" font-size="9">Cell bank and return rail</text></svg>

@@ -207,7 +207,9 @@ test('boundary files reject cleanly on the real bounded byte reader and parser',
   const dir = mkdtempSync(join(root, '.boundary-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, 'm004.json');
-  const text = JSON.stringify(moduleAt());
+  const text = JSON.stringify(makeWitness(makeItems()[0], 0));
+  const empty = join(dir, 'modules');
+  mkdirSync(empty);
   for (const [bytes, reason] of [
     [Buffer.alloc(0), /empty/], [Buffer.from([0xc3]), /UTF-8/], [Buffer.from([0xef,0xbb,0xbf]), /byte order/],
     [Buffer.from([0]), /NUL/], [Buffer.alloc(1024*1024,32), /too large/],
@@ -217,7 +219,7 @@ test('boundary files reject cleanly on the real bounded byte reader and parser',
   }
   for (const [input, expected] of [[text.padEnd(32768),true], ['['.repeat(16000)+']'.repeat(16000),false]]) {
     writeFileSync(file, input);
-    const run = spawnSync(process.execPath, ['tools/desk-check/module.mjs',file], { cwd:root, timeout:20000, encoding:'utf8' });
+    const run = spawnSync(process.execPath, ['tools/desk-check/module.mjs',file,'--existing',empty], { cwd:root, timeout:20000, encoding:'utf8' });
     assert.ifError(run.error);
     assert.equal(run.status, expected ? 0 : 1, run.stdout + run.stderr);
     assert.match(run.stdout, expected ? /ACCEPTED/ : /nesting/);
@@ -236,7 +238,7 @@ test('a vacant creator berth still requires a contributor work item for a CI add
   t.after(() => rmSync(dir, { recursive:true, force:true }));
   const seed = readFileSync(join(root, 'modules/m001.json'), 'utf8');
   assert.match(evaluateModule(seed, { id:'m001', dir }).reason, /creator seed/);
-  assert.ok(evaluateModule(seed, { id:'m001', local:true }).ok);
+  assert.ok(evaluateModule(seed, { id:'m001', local:true, dir }).ok);
 });
 
 test('local CLI checks the owner executable bit like the contribution gate', t => {
@@ -247,7 +249,7 @@ test('local CLI checks the owner executable bit like the contribution gate', t =
   }
   mkdirSync(join(dir,'modules'));
   const path = join(dir,'modules/m004.json');
-  writeFileSync(path, JSON.stringify(moduleAt()));
+  writeFileSync(path, JSON.stringify(makeWitness(makeItems()[0], 0)));
   const run = () => spawnSync(process.execPath, [join(dir,'tools/desk-check/local.mjs'),path], { encoding:'utf8', timeout:5000 });
   chmodSync(path,0o644);
   assert.equal(run().status, 0);
@@ -313,27 +315,22 @@ test('a full-byte, full-shape berth with 32 padded base modules finishes within 
   mkdirSync(existing);
   // Use in-tree witness generation, so this also runs in a fresh checkout
   // where ignored witness files have never been produced.
-  const floor = deckRows(5,2,9);
-  const shapes = [box([1,0,2],[10,7,2])];
-  for (let s=1; s<=10; s++) {
-    for (const run of floor[s].matchAll(/\.+/g)) shapes.push(box([s,run.index,0],[1,run[0].length,2]));
+  const m = makeWitness(makeItems()[20], 0);
+  while (m.shapes.length < 24) {
+    const part = m.shapes.find(shape => shape.size.some(width => width > 1));
+    const axis = part.size.findIndex(width => width > 1);
+    const end = structuredClone(part);
+    end.at[axis] += --part.size[axis];
+    end.size[axis] = 1;
+    m.shapes.push(end);
   }
-  while (shapes.length < 24) {
-    const p = shapes.find(shape => shape.size[0] > 1);
-    const another = structuredClone(p);
-    p.size[0]--;
-    another.at[0] += p.size[0];
-    another.size[0] = 1;
-    shapes.push(another);
-  }
-  const m = { ...moduleAt(floor, shapes), id:'m024' };
   const bytes = Buffer.from(JSON.stringify(m).padEnd(32768));
   const independent = judge(m,m.id,tiers[2]);
-  assert.equal(independent.solidCells,252);
+  assert.ok(independent.solidCells >= 64);
   assert.equal(independent.shapes,24);
   for (const id of ['m001','m002','m003']) {
     const seed = readFileSync(join(root,'modules',id+'.json'),'utf8');
-    writeFileSync(join(existing,id+'.json'),seed.padEnd(32768));
+    writeFileSync(join(existing,id+'.json'),seed);
   }
   for (const [i,item] of makeItems().entries()) {
     if (item.item_id === m.id) continue;
