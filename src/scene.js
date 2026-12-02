@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BERTHS, SLICES, LANES, moduleId } from './station.js';
 import { meshModule, stationPoint } from './geometry.js';
 
+import { createHull, hullFinishes } from './hull-render.js';
 import { createDockModel } from './dock-model.js';
 import { dockView } from './dock-views.js';
 import { dockLamps, reflectionField } from './dock-light.js';
@@ -22,21 +23,6 @@ function renderMesh(data, material, options) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.userData.id = data.id;
   return mesh;
-}
-
-// Trace the four edges of each exposed cell face, omitting triangle diagonals.
-function panelLines(mesh, material) {
-  const vertices = mesh.geometry.getAttribute('position').array;
-  const lines = [];
-  for (let face = 0; face < vertices.length; face += 18) {
-    for (const corner of [0, 3, 3, 6, 6, 15, 15, 0]) {
-      const i = face + corner;
-      lines.push(vertices[i], vertices[i + 1], vertices[i + 2]);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-  return new THREE.LineSegments(geometry, material);
 }
 
 function orbitGuide(modules) {
@@ -96,10 +82,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
   scene.add(rim, rim.target);
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.15 });
-  material.polygonOffset = true;
-  material.polygonOffsetFactor = 1;
-  material.polygonOffsetUnits = 1;
-  const ink = new THREE.LineBasicMaterial({ color: '#233b34', transparent: true, opacity: .38 });
+  let finishes;
   const overview = new THREE.Group();
   const pickables = [];
   let displayed = null;
@@ -183,15 +166,24 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
       orbit.target.set(x, 1.7, z);
       camera.position.copy(orbit.target).addScaledVector(radial, 19).addScaledVector(tangent, 10);
       camera.position.y += 24;
+      for (const light of [key, fill, rim]) light.target.position.copy(orbit.target);
+      const lightAt = (light, r, t, height) => {
+        light.position.copy(orbit.target).addScaledVector(radial,r).addScaledVector(tangent,t);
+        light.position.y += height;
+      };
+      lightAt(key, 8, 18, 15);
+      lightAt(fill, 13, -12, 8);
+      lightAt(rim, -15, -8, 12);
     } else {
       orbit.target.set(0, 0, 0);
       camera.position.set(205, 252, 34);
     }
-    key.castShadow = id === 'm060';
-    sky.intensity = key.castShadow ? .55 : .95;
-    key.color.set(key.castShadow ? '#ffdab4' : '#ffe8ca');
-    fill.intensity = key.castShadow ? .85 : 1.45;
-    scene.environmentIntensity = key.castShadow ? .52 : .67;
+    const dock = id === 'm060';
+    key.castShadow = Boolean(id);
+    sky.intensity = dock ? .55 : id ? .44 : .95;
+    key.color.set(dock ? '#ffdab4' : '#ffe8ca');
+    fill.intensity = dock ? .85 : id ? .62 : 1.45;
+    scene.environmentIntensity = dock ? .52 : id ? .76 : .67;
     if (!key.castShadow) {
       key.target.position.set(0,0,0);
       key.position.set(100,200,-120);
@@ -288,8 +280,14 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
           selection = dockCache.get(cutaway);
           scene.add(selection);
         } else if (id) {
-          selection = renderMesh(modules.get(id).data, material, { cutaway });
-          selection.add(panelLines(selection, ink));
+          if (!finishes) {
+            const atlas = new THREE.TextureLoader().load(new URL('./assets/dock-panels.webp', import.meta.url).href,
+              () => { dirty = true; });
+            atlas.colorSpace = THREE.SRGBColorSpace;
+            atlas.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+            finishes = hullFinishes(atlas);
+          }
+          selection = createHull(modules.get(id).data, finishes, { cutaway });
           scene.add(selection);
         }
         if (moved) aim(id);
