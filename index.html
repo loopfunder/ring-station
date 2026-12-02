@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="Explore a shared orbital habitat, one checked module at a time.">
   <meta name="twitter:image" content="./src/assets/ring-station.jpg">
   <meta name="twitter:image:alt" content="An illustrated orbital ring with a greenhouse berth.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://loopfunder.com/js/world-presence.js 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self' https://loopfunder.com/api/desk; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Ring Station · Loopfunder Help build</title>
   <link rel="icon" href="./src/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
@@ -76,6 +76,10 @@
             <button id="hull-mode" type="button" aria-pressed="true">Inspect hull</button>
             <button id="walk-mode" type="button" aria-pressed="false">Walk deck</button>
           </div>
+          <div class="station-tools">
+            <a id="replay" href="?replay=1#atlas">Replay</a>
+            <span id="people-tools"><button id="people" type="button" aria-pressed="false">Show visitors</button> <span id="people-count"></span></span>
+          </div>
           <div class="viewport">
             <canvas id="walk-plan" width="480" height="280" role="img" aria-label="Position on the deck passage" hidden></canvas>
             <div id="walk-controls" class="controls" hidden>
@@ -85,6 +89,7 @@
             </div>
             <canvas id="world" role="img" aria-labelledby="scene-title" aria-describedby="scene-description"></canvas>
             <canvas id="plan" width="480" height="280" hidden aria-label="Walkable floor plan of the selected module" role="img"></canvas>
+            <svg id="orbit-map" viewBox="0 0 480 280" preserveAspectRatio="none" role="group" aria-label="Station berths" hidden></svg>
             <span class="view-mode" id="view-mode">Loading geometry</span>
             <div class="controls" id="controls" hidden>
               <button id="rotate" type="button">Pause rotation</button>
@@ -94,6 +99,16 @@
               <button id="farther" type="button" aria-label="Zoom out" title="Zoom out">−</button>
               <button id="closer" type="button" aria-label="Zoom in" title="Zoom in">+</button>
             </div>
+          </div>
+          <p id="map-caption" class="map-caption"></p>
+          <div id="slot-card" hidden></div>
+          <div id="replay-panel" hidden>
+            <p id="replay-event"></p><p id="history-note"></p>
+            <label>Replay position <input id="scrubber" type="range" min="0" value="0" step="1"></label>
+            <div class="station-tools"><button id="play" type="button">Play</button>
+              <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+              <button id="back-live" type="button">Return to live</button></div>
+            <p><a href="./shots/ring-history.webm">Watch the recorded station build</a></p>
           </div>
           <p id="scene-description" class="description sr-only"></p>
           <p id="graphics-status" class="graphics-status" role="status" hidden></p>
@@ -107,6 +122,10 @@
           </div>
         </section>
         <aside class="manifest" aria-labelledby="manifest-title">
+          <section id="live-panel" aria-labelledby="happening-title">
+            <h3 id="happening-title">Happening now</h3><ul id="activity-list"></ul>
+            <p id="activity-status" class="sr-only" role="status" aria-live="polite"></p>
+          </section>
           <div class="manifest-heading"><h3 id="manifest-title">Module manifest</h3><span class="label">Hull &amp; deck</span></div>
           <nav aria-label="Built modules" aria-busy="true"><ul id="modules"></ul></nav>
           <p class="notice" id="empty" role="status">Loading the module manifest…</p>

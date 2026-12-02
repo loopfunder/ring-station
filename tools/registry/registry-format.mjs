@@ -60,6 +60,14 @@ export function addedBy(file, cwd = ROOT) {
   return addedCredit("modules/" + file, cwd);
 }
 
+// Published briefs remain available when a removal arrives before Pages rebuilds.
+export function publicBriefs(items = loadItems()) {
+  return items.map(({ item_id: id, title, detail }) => {
+    const { summary, tier, effort, preview, needs } = detail;
+    return { id, title, summary, tier, effort, preview, needs };
+  });
+}
+
 export function main() {
   const dir = join(ROOT, 'modules');
   const files = readdirSync(dir).filter((f) => f.endsWith('.json') && isModuleId(f.slice(0, -5)));
@@ -73,6 +81,7 @@ export function main() {
   const seedTiers = { m001: 'starter', m002: 'standard', m003: 'archive', m060: 'showcase' };
   for (const entry of index.modules) entry.tier = tiers.get(entry.id) ?? seedTiers[entry.id];
   const built = new Set(index.modules.map(entry => entry.id));
+  index.briefs = publicBriefs(items);
   index.open = items.filter(item => !built.has(item.item_id)).map(({ item_id: id, title, detail }) => ({ id, title, ...detail }));
   writePlates(entries.map(entry => JSON.parse(entry.text)), items, { check: process.argv.includes('--check') });
   const next = serialize(index);

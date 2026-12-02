@@ -56,7 +56,7 @@ function orbitGuide(modules) {
   return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#45698a' }));
 }
 
-export function startScene(canvas, modules, { onInteract, onGraphicsChange, studio = false }) {
+export function startScene(canvas, modules, { onInteract, onGraphicsChange, onProject, reduced = matchMedia('(prefers-reduced-motion: reduce)'), studio = false }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -68,11 +68,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
   const camera = new THREE.OrthographicCamera(-200, 200, 200, -200, 0.1, 1600);
   const orbit = new OrbitControls(camera, canvas);
   orbit.enablePan = false;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  orbit.enableDamping = !reducedMotion.matches;
-  reducedMotion.addEventListener('change', () => {
-    orbit.enableDamping = !reducedMotion.matches;
-    if (reducedMotion.matches) orbit.autoRotate = false;
+  orbit.enableDamping = !reduced.matches;
+  reduced.addEventListener('change', () => {
+    orbit.enableDamping = !reduced.matches;
+    if (reduced.matches) orbit.autoRotate = false;
   });
   orbit.minZoom = 0.7;
   orbit.maxZoom = 3.8;
@@ -103,16 +102,31 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
   const ink = new THREE.LineBasicMaterial({ color: '#233b34', transparent: true, opacity: .38 });
   const overview = new THREE.Group();
   const pickables = [];
-  for (const [id, { data }] of modules) {
-    const berth = Number(id.slice(1));
-    const mesh = renderMesh(data, material, {
-      joinedA: modules.has(moduleId((berth + BERTHS - 2) % BERTHS + 1)),
-      joinedB: modules.has(moduleId(berth % BERTHS + 1)),
-    });
-    overview.add(mesh);
-    pickables.push(mesh);
+  let displayed = null;
+  function setModules(next, arrivalTime = () => null) {
+    if (displayed && displayed.size === next.size && [...next].every(([id,item]) => displayed.get(id) === item)) return;
+    for (const part of [...overview.children]) {
+      overview.remove(part);
+      part.geometry.dispose();
+      if (part.isLineSegments) part.material.dispose();
+    }
+    if (selected && displayed.get(selected) !== next.get(selected)) initialized = false;
+    dirty = true;
+    displayed = new Map(next);
+    modules = next;
+    pickables.length = 0;
+    for (const [id, { data }] of modules) {
+      const berth = Number(id.slice(1));
+      const mesh = renderMesh(data, material, {
+        joinedA: modules.has(moduleId((berth + BERTHS - 2) % BERTHS + 1)),
+        joinedB: modules.has(moduleId(berth % BERTHS + 1)),
+      });
+      mesh.userData.arrived = arrivalTime(id);
+      overview.add(mesh);
+      pickables.push(mesh);
+    }
+    overview.add(orbitGuide(modules));
   }
-  overview.add(orbitGuide(modules));
   scene.add(overview);
 
   let viewName = 'exterior';
@@ -222,19 +236,33 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, stud
     onGraphicsChange(true);
   });
 
+  const vertex = new THREE.Vector3();
+  const project = point => {
+    vertex.fromArray(point).project(camera);
+    return [(vertex.x+1)*240,(1-vertex.y)*140];
+  };
   let lastFrame = 0;
   renderer.setAnimationLoop((now) => {
-    if (lost) return;
+    if (lost || document.hidden) return;
     if (lastWidth !== canvas.clientWidth || lastHeight !== canvas.clientHeight) fit();
     orbit.update(Math.min((now - lastFrame) / 1000, 0.1));
     lastFrame = now;
-    if (dirty) {
-      renderer.render(scene, camera);
-      dirty = false;
+    for (const mesh of pickables) {
+      if (!mesh.userData.arrived) continue;
+      dirty = true;
+      const remaining = reduced.matches ? 0 : Math.max(0,1-(Date.now()-mesh.userData.arrived)/1400);
+      mesh.position.y = 12*remaining**2;
+      if (!remaining) mesh.userData.arrived = null;
     }
+    if (!dirty) return;
+    renderer.render(scene, camera);
+    if (!selected) onProject?.(project);
+    dirty = false;
   });
 
+  setModules(modules);
   return {
+    setModules,
     show(id, reveal, rotate, onPick) {
       pickModule = onPick;
       dirty = true;

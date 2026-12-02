@@ -6,7 +6,7 @@ function node(tag, text) {
   return element;
 }
 
-export function openBerths(list, slots, deskUrl) {
+export function openBerths(list, slots, deskUrl, status = () => null) {
   list.replaceChildren();
   for (const slot of slots) {
     if (!isModuleId(slot.id)) continue;
@@ -22,15 +22,20 @@ export function openBerths(list, slots, deskUrl) {
     meta.className = 'label';
     const body = node('div');
     const summary = node('p', slot.summary);
-    const budget = node('p', slot.effort.minutes + ' min · ' + slot.effort.model + ' model');
+    const budget = node('p', slot.effort.minutes + ' min estimated');
     budget.className = 'budget';
     const more = node('details');
     const needs = node('ul');
     for (const need of slot.needs) needs.append(node('li', need));
     more.append(node('summary', 'Berth requirements'), needs, node('p', slot.effort.why));
-    const link = node('a', 'Add this piece with your own agent');
-    link.href = deskUrl;
-    body.append(meta, heading, summary, budget, more, link);
+    body.append(meta, heading, summary, budget, more);
+    const state = status(slot.id);
+    if (state) body.append(node('p', state));
+    else {
+      const link = node('a', 'Claim this spot');
+      link.href = deskUrl + '?claim=' + encodeURIComponent(slot.id);
+      body.append(node('p', 'How it works · Reserve this berth, then give your agent its brief to build the module.'), link);
+    }
     card.append(img, body);
     list.append(card);
   }

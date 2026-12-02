@@ -48,6 +48,42 @@ buttons work with the keyboard. Drag and scroll also work on the model.
 Reduced motion preferences stop automatic rotation. The manifest and module
 statistics remain available when 3D graphics are unavailable.
 
+### Watch the ring
+
+Select a berth on the ring with a click or with Tab and Enter. Open berths show
+the design study, tier, estimated minutes and a link to reserve that exact
+berth. A mast identifies a claimed berth. A check mark identifies a module
+under review. The **Happening now** strip gives the same information in text.
+An accepted module appears once its geometry reaches the published site.
+
+**Replay** or `?replay=1#atlas` opens the history. Scrub to a placement or
+withdrawal, change playback speed, or choose **Return to live**. An outline
+stands in for a withdrawn module whose geometry is unavailable. Undated
+founding modules precede the dated history. **Show visitors** shares the
+current focus point through the optional presence service. Reduced motion
+starts replay paused, disables automatic rotation and leaves visitors off.
+
+### Preview and capture
+
+With a generated `modules/index.json`, run `node tools/preview-pages.mjs`.
+It prints a loopback URL under `/ring-station/` and serves the public viewer
+assets. The browser needs no development packages.
+
+With an existing Playwright installation, headless Chromium and ffmpeg, run
+`node tools/make-replay.mjs` to create `shots/ring-history.webm` and
+`shots/ring-history.jpg`. The tool starts its own preview, scrubs the actual viewer
+and closes the browser. Use `--published` to draw the currently published
+Pages catalogue through the local viewer. The default uses the local catalogue.
+Use `--playwright /path/to/index.mjs` and `--browser /path/to/executable`
+when the tools are installed separately. `--single` supports a single-process
+headless shell. `--out DIRECTORY` selects a different output directory.
+
+For the optional browser checks, run
+`python3 tools/verify-live-viewer.py PREVIEW_URL --browser /path/to/headless-shell`
+with Python Playwright available. The checks use local activity, history and
+presence fixtures. The contribution check and Node tests run independently
+of the browser tools.
+
 ## Checks and licences
 
 `npm test` runs the geometry, workflow, gate and viewer tests. The real Git

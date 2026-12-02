@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makeItems } from '../tools/desk-check/make-items.mjs';
@@ -14,6 +14,8 @@ class Element extends EventTarget {
   children = [];
   attributes = new Map();
   dataset = {};
+  classList = {add() {}, toggle() {}};
+  toggleAttribute(name, enabled) { if (enabled) this.setAttribute(name,''); else this.removeAttribute(name); }
   textContent = '';
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
@@ -32,13 +34,13 @@ test('the catalogue opens every installed record and presents the illustrated br
   const deskUrl = /class="contribute" href="([^"]+)"/.exec(html)[1];
   Object.assign(document, {
     getElementById: id => elements.get(id), createElement: tag => new Element(tag),
-    createTextNode: text => text, documentElement: new Element('html'),
+    createElementNS: (_,tag) => new Element(tag), createTextNode: text => text, documentElement: new Element('html'),
     querySelector: selector => selector === '.contribute' ? { href: deskUrl } : new Element('nav')
   });
-  const index = process.env.RING_VIEW_EXISTING_INDEX === '1' ? JSON.parse(read('modules/index.json')) :
+  const index = existsSync(new URL('modules/index.json',root)) ? JSON.parse(read('modules/index.json')) :
     buildModulesIndex(['m001','m002','m003','m060'].map(id => ({ file: id + '.json', text: read('modules/' + id + '.json') }))).index;
   index.open ??= makeItems().map(item => ({ id: item.item_id, title: item.title, ...item.detail }));
-  const response = path => path.includes('index.json') ? index : JSON.parse(read(path));
+  const response = path => path.startsWith('https:') ? {live:[], events:[], cursor:'0'} : path.includes('index.json') ? index : JSON.parse(read(path));
   const window = new Element('window');
   const location = { hash: '' };
   for (const [key, value] of Object.entries({ document, window, location, matchMedia: () => new Element('media'),
@@ -51,13 +53,14 @@ test('the catalogue opens every installed record and presents the illustrated br
   for (let i = 0; i < 100 && !elements.get('progress').dataset.ready; i++) {
     await new Promise(resolve => setTimeout(resolve, 5));
   }
+  window.dispatchEvent(new Event('pagehide'));
   const cards = elements.get('slot-grid').children;
   assert.equal(cards.length, index.open.length);
   for (const [i, slot] of index.open.entries()) {
     const [image, body] = cards[i].children;
     assert.equal(image.src, './' + slot.preview);
-    assert.equal(body.children.at(-1).href, deskUrl);
-    assert.equal(body.children.at(-1).textContent, 'Add this piece with your own agent');
+    assert.equal(body.children.at(-1).href, deskUrl+'?claim='+slot.id);
+    assert.equal(body.children.at(-1).textContent, 'Claim this spot');
     for (const text of [slot.summary, slot.tier, String(slot.effort.minutes), slot.effort.why, ...slot.needs]) {
       assert.ok(body.text.includes(text), slot.id + ' missing ' + text);
     }

@@ -245,3 +245,43 @@ h1 { font-size: clamp(54px,5vw,76px); margin: 3px 0 5px; }
   .view-head h3 { font-size: 27px; }
   .viewport { height: 250px; }
 }
+.station-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:6px 16px; border-top:1px solid var(--line); }
+.station-tools :is(a,button,select) { color:var(--green); background:var(--surface); font:inherit; font-size:14px; min-height:40px; }
+.station-tools button,.station-tools select { border:1px solid var(--line); border-radius:3px; padding:4px 10px; }
+.station-tools a { display:inline-flex; align-items:center; }
+#people-count,.activity-meta,#history-note { color:var(--muted); font-size:12px; }
+#orbit-map,#plan.ring-plan { position:absolute; inset:0; width:100%; height:100%; transform:none; pointer-events:none; }
+#orbit-map[hidden] { display:none; }
+#orbit-map [role=button] { cursor:pointer; pointer-events:visiblePainted; }
+#orbit-map .footprint { fill:#b2c4ae12; stroke:#95a69a; vector-effect:non-scaling-stroke; stroke-width:.8; }
+#orbit-map [data-state=open] .footprint { fill:#99c89536; stroke:#b4cead; }
+#orbit-map [data-state=built] .footprint { fill:transparent; stroke:#ebc37c; }
+#orbit-map [data-state=historical] .footprint { fill:#b7b6ac42; stroke:#fff; stroke-dasharray:2 2; }
+#orbit-map .mast { display:none; }
+#orbit-map [data-state=claimed] .mast { display:inline; fill:#ffd180; stroke:#ffd180; }
+#orbit-map [data-state=claimed] .footprint { fill:#ffc27888; }
+#orbit-map :is([data-state=submitted],[data-state=checked],[data-state=agreeing],[data-state=accepted]) .footprint { fill:#95dcf27a; stroke:#cef5ff; stroke-width:2; }
+#orbit-map :is(.selected,[role=button]:hover,[role=button]:focus) .footprint { stroke:white; stroke-width:3; }
+#orbit-map .visitor { fill:#ffc0ed; stroke:#442740; stroke-width:1.2; }
+@media (prefers-reduced-motion:no-preference) {
+  #orbit-map :is([data-state=submitted],[data-state=checked],[data-state=agreeing]) .footprint { animation:checking 1.5s ease-in-out infinite alternate; }
+  #orbit-map .arriving .footprint { animation:arrival 1.8s ease-out; }
+  @keyframes checking { to {stroke-opacity:.4;fill-opacity:.4;} }
+  @keyframes arrival { from {fill:#ffe1a7;stroke-width:4;} to {fill:transparent;} }
+}
+.map-caption:empty { display:none; }
+.map-caption,#replay-panel,#live-panel,#slot-card { padding:12px 16px; }
+#live-panel { border-bottom:1px solid var(--line); }
+#live-panel h3 { font:500 24px var(--serif); }
+#activity-list { margin:8px 0; }
+#activity-list li { padding:4px 0; }
+#activity-list a { display:inline; padding:0; border:0; min-height:0; text-decoration:underline; }
+.activity-meta { display:block; }
+#replay-panel label { font-size:13px; }
+#scrubber { width:100%; }
+#replay-panel .station-tools { padding:6px 0; }
+#slot-card article { display:grid; grid-template-columns:minmax(70px,22%) 1fr; gap:14px; }
+#slot-card img { width:100%; height:auto; background:#21352e; }
+#slot-card p,#slot-card details { font-size:14px; line-height:1.5; margin:.4em 0; }
+#slot-card a { display:inline-flex; align-items:center; min-height:44px; }
+#orbit-map :is([data-state=submitted],[data-state=checked],[data-state=agreeing]) .mast { display:inline; fill:none; stroke:#e7fbff; stroke-width:1.7; }
