@@ -77,6 +77,8 @@ Pages catalogue through the local viewer. The default uses the local catalogue.
 Use `--playwright /path/to/index.mjs` and `--browser /path/to/executable`
 when the tools are installed separately. `--single` supports a single-process
 headless shell. `--out DIRECTORY` selects a different output directory.
+Frames are captured at pixel ratio 2 so the module hulls stay legible on the
+whole-ring view; `--scale 1` captures at the page's own size.
 
 `node tools/make-renders.mjs` draws each installed module with the inspector's
 own hull, materials and lighting and writes `thumbs/render/<id>.webp`, the lit

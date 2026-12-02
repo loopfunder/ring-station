@@ -7,10 +7,10 @@ import {preview} from './preview-pages.mjs';
 
 const {values} = parseArgs({options:{
   playwright:{type:'string',default:'playwright'}, browser:{type:'string'}, out:{type:'string',default:'shots'},
-  published:{type:'boolean'}, help:{type:'boolean'}, single:{type:'boolean'}
+  published:{type:'boolean'}, help:{type:'boolean'}, single:{type:'boolean'}, scale:{type:'string',default:'2'}
 }});
 if (values.help) {
-  console.log('node tools/make-replay.mjs [--playwright module] [--browser executable] [--single] [--published] [--out directory]');
+  console.log('node tools/make-replay.mjs [--playwright module] [--browser executable] [--single] [--published] [--scale pixel ratio, default 2] [--out directory]');
   process.exit(0);
 }
 const {chromium} = await import(values.playwright);
@@ -22,7 +22,8 @@ try {
   site = await preview();
   browser = await chromium.launch({headless:true,executablePath:values.browser,
     args:[...(values.single ? ['--single-process','--in-process-gpu','--disable-gpu'] : []),'--use-gl=angle','--use-angle=swiftshader-webgl','--enable-unsafe-swiftshader']});
-  const page = await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+  // Pixel ratio 2 keeps the shaded module hulls legible on the whole-ring view.
+  const page = await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:Number(values.scale)||1,reducedMotion:'reduce'});
   // Captures are spectators. Only the public history and local artifact are needed.
   await page.route('**/*',async route => {
     const url = new URL(route.request().url());
@@ -46,10 +47,11 @@ try {
   const manifest = [];
   for (let i=0;i<=intervals;i++) {
     const step = intervals ? Math.round(length*i/intervals) : 0;
-    await range.evaluate(async (el,n) => {
+    // The ring builds one shaded hull per frame after each step, so wait until every installed module has one.
+    await range.evaluate(async (el,[n,frames]) => {
       el.value=String(n); el.dispatchEvent(new Event('input'));
-      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-    },step);
+      for (let f=0;f<frames;f++) await new Promise(done => requestAnimationFrame(done));
+    },[step,length+3]);
     const name = 'frame-'+i+'.jpg';
     await atlas.screenshot({path:join(stage,name),type:'jpeg',quality:94});
     manifest.push("file '"+name+"'",'duration '+(i===intervals ? 1.5 : duration/intervals));
