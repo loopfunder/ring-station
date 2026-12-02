@@ -77,7 +77,13 @@ test('the catalogue opens every installed record and presents the illustrated br
     assert.ok(elements.get('materials').children.length);
     const active = links.find(link => link.attributes.has('aria-current'));
     assert.equal(active.children[1].children[2].textContent, expectedCredit);
-    assert.equal(active.children[0].src, './thumbs/' + entry.id + '.svg');
+    // A lit render first; a module without one yet keeps its hull and deck plan.
+    const thumb = active.children[0];
+    assert.equal(thumb.src, './thumbs/render/' + entry.id + '.webp');
+    thumb.dispatchEvent(new Event('error'));
+    assert.equal(thumb.src, './thumbs/' + entry.id + '.svg');
+    thumb.dispatchEvent(new Event('error'));
+    assert.equal(thumb.src, './thumbs/' + entry.id + '.svg', 'a missing plan does not loop');
   }
   for (const line of elements.get('activity-list').children) {
     const entry = index.modules.find(row=>line.text.includes(row.title));

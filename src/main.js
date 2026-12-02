@@ -158,12 +158,22 @@ function drawRing(canvas) {
   }
 }
 
+// Lit 3D renders come from tools/make-renders.mjs. A module installed after
+// the last render run keeps its hull and deck plan until the next run.
+function renderedThumb(img, id, fallback) {
+  img.addEventListener('error', function retry() {
+    img.removeEventListener('error', retry);
+    fallback();
+  });
+  img.src = './thumbs/render/' + id + '.webp';
+}
+
 function createRow({ entry }) {
   const link = document.createElement('a');
   link.href = '#' + entry.id;
   const thumb = document.createElement('img');
   thumb.className = 'thumb';
-  thumb.src = './thumbs/' + entry.id + '.svg';
+  renderedThumb(thumb, entry.id, () => { thumb.src = './thumbs/' + entry.id + '.svg'; });
   thumb.alt = '';
   thumb.width = 160;
   thumb.height = 86;
@@ -445,9 +455,15 @@ function render() {
   if (first && (inspect.dataset.module !== first.entry.id || inspect.href.endsWith('#atlas') && !player.active)) {
     inspect.dataset.module = first.entry.id;
     inspect.href = '#'+first.entry.id;
-    const deck = document.createElement('canvas');
-    deck.width=144; deck.height=84; deck.className='inspect-deck'; deck.setAttribute('aria-hidden','true');
-    drawDeck(deck,first.data,true);
+    const deck = document.createElement('img');
+    deck.className='inspect-deck'; deck.alt=''; deck.width=160; deck.height=86;
+    const { data } = first;
+    renderedThumb(deck,first.entry.id,() => {
+      const plan = document.createElement('canvas');
+      plan.width=144; plan.height=84; plan.className='inspect-deck'; plan.setAttribute('aria-hidden','true');
+      drawDeck(plan,data,true);
+      deck.replaceWith(plan);
+    });
     inspect.replaceChildren(deck,document.createTextNode('Inspect '+first.entry.title),span('inspect-arrow','↓'));
   } else if (!first) {
     inspect.dataset.module = ''; inspect.href = '#atlas'; inspect.textContent = 'View station atlas ↓';

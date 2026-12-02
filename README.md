@@ -78,6 +78,12 @@ Use `--playwright /path/to/index.mjs` and `--browser /path/to/executable`
 when the tools are installed separately. `--single` supports a single-process
 headless shell. `--out DIRECTORY` selects a different output directory.
 
+`node tools/make-renders.mjs` draws each installed module with the inspector's
+own hull, materials and lighting and writes `thumbs/render/<id>.webp`, the lit
+thumbnails in the module manifest and beside **Inspect**. It takes the same
+`--playwright` and `--browser` options. A module installed after the last run
+shows its hull and deck plan until the renders are refreshed.
+
 For the optional browser checks, run
 `python3 tools/verify-live-viewer.py PREVIEW_URL --browser /path/to/headless-shell`
 with Python Playwright available. The checks use local activity, history and

@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 
 const base = '/ring-station/';
-const files = /^(?:index\.html|LICENSE(?:-MODULES)?|NOTICE|src\/(?:[\w-]+\.(?:js|css|html)|assets\/[\w.-]+)|vendor\/three\/(?:three\.(?:core|module)\.js|addons\/controls\/OrbitControls\.js)|modules\/(?:index|m\d{3})\.json|thumbs\/(?:slot-)?m\d{3}\.svg|shots\/[\w-]+\.(?:jpg|webm))$/;
+const files = /^(?:index\.html|LICENSE(?:-MODULES)?|NOTICE|src\/(?:[\w-]+\.(?:js|css|html)|assets\/[\w.-]+)|vendor\/three\/(?:three\.(?:core|module)\.js|addons\/controls\/OrbitControls\.js)|modules\/(?:index|m\d{3})\.json|thumbs\/(?:slot-)?m\d{3}\.svg|thumbs\/render\/m\d{3}\.webp|shots\/[\w-]+\.(?:jpg|webm))$/;
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.webm':'video/webm'};
 

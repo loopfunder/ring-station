@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BERTHS, SLICES, LANES, moduleId } from './station.js';
 import { meshModule, stationPoint } from './geometry.js';
 
-import { createHull, hullFinishes } from './hull-render.js';
+import { createHull, hullFinishes, ringHull } from './hull-render.js';
 import { createDockModel } from './dock-model.js';
 import { dockView } from './dock-views.js';
 import { dockLamps, reflectionField } from './dock-light.js';
@@ -74,6 +74,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
   Object.assign(key.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:.1, far:90 });
   key.shadow.normalBias = .032;
   key.shadow.bias = -.00015;
+  key.shadow.radius = 3.5;
   scene.add(key, key.target);
   const fill = new THREE.DirectionalLight('#96ccff', 1.45);
   fill.position.set(-120, 65, 100);
@@ -82,6 +83,10 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
   scene.add(rim, rim.target);
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.15 });
+  // The coarse cell mesh stays the click target; a rounded, shaded hull is
+  // drawn in its place, built one module per frame once the ring is shown.
+  const hidden = new THREE.MeshBasicMaterial({ visible: false });
+  const ringFinish = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .35 });
   let finishes;
   const overview = new THREE.Group();
   const pickables = [];
@@ -91,6 +96,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
     for (const part of [...overview.children]) {
       overview.remove(part);
       part.geometry.dispose();
+      for (const child of part.children) child.geometry.dispose();
       if (part.isLineSegments) part.material.dispose();
     }
     if (selected && displayed.get(selected) !== next.get(selected)) initialized = false;
@@ -104,6 +110,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
         joinedA: modules.has(moduleId((berth + BERTHS - 2) % BERTHS + 1)),
         joinedB: modules.has(moduleId(berth % BERTHS + 1)),
       });
+      mesh.userData.data = data;
       mesh.userData.arrived = arrivalTime(id);
       overview.add(mesh);
       pickables.push(mesh);
@@ -174,16 +181,19 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
       lightAt(key, 8, 18, 15);
       lightAt(fill, 13, -12, 8);
       lightAt(rim, -15, -8, 12);
+      key.intensity = 3.5;
+      rim.intensity = 2.6;
     } else {
       orbit.target.set(0, 0, 0);
       camera.position.set(205, 252, 34);
     }
     const dock = id === 'm060';
     key.castShadow = Boolean(id);
-    sky.intensity = dock ? .55 : id ? .44 : .95;
+    sky.intensity = dock ? .55 : id ? .3 : .95;
     key.color.set(dock ? '#ffdab4' : '#ffe8ca');
     fill.intensity = dock ? .85 : id ? .62 : 1.45;
     scene.environmentIntensity = dock ? .52 : id ? .76 : .67;
+    if (!id || dock) { key.intensity = 3.1; rim.intensity = 1.65; }
     if (!key.castShadow) {
       key.target.position.set(0,0,0);
       key.position.set(100,200,-120);
@@ -239,6 +249,14 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
     if (lastWidth !== canvas.clientWidth || lastHeight !== canvas.clientHeight) fit();
     orbit.update(Math.min((now - lastFrame) / 1000, 0.1));
     lastFrame = now;
+    if (overview.visible) {
+      const pending = pickables.find(mesh => !mesh.children.length);
+      if (pending) {
+        pending.add(new THREE.Mesh(ringHull(pending.userData.data), ringFinish));
+        pending.material = hidden;
+        dirty = true;
+      }
+    }
     for (const mesh of pickables) {
       if (!mesh.userData.arrived) continue;
       dirty = true;
@@ -280,13 +298,7 @@ export function startScene(canvas, modules, { onInteract, onGraphicsChange, onPr
           selection = dockCache.get(cutaway);
           scene.add(selection);
         } else if (id) {
-          if (!finishes) {
-            const atlas = new THREE.TextureLoader().load(new URL('./assets/dock-panels.webp', import.meta.url).href,
-              () => { dirty = true; });
-            atlas.colorSpace = THREE.SRGBColorSpace;
-            atlas.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-            finishes = hullFinishes(atlas);
-          }
+          finishes ??= hullFinishes();
           selection = createHull(modules.get(id).data, finishes, { cutaway });
           scene.add(selection);
         }
