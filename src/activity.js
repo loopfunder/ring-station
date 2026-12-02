@@ -105,7 +105,7 @@ export async function readPublished(get, signal, previous = new Map()) {
   const index = await json('./modules/index.json');
   if (!Array.isArray(index?.modules)) throw Error('Invalid manifest');
   const validBrief = s => isModuleId(s?.id) && typeof s.title === 'string' &&
-    Number.isFinite(s.effort?.minutes) && Array.isArray(s.needs);
+    Array.isArray(s.needs);
   const slots = (index.open ?? []).filter(validBrief);
   const briefs = (index.briefs ?? []).filter(validBrief);
   const showcase = new Set(index.modules.filter(r => r.tier === 'showcase').map(r => r.id));

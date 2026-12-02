@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openBerths} from '../src/catalogue.js';
+import {readPublished} from '../src/activity.js';
 
 class Element {
   children = [];
@@ -25,6 +26,29 @@ test('each available berth links directly to its reservation card with its publi
     assert.equal(claim.href, board+'?claim='+slot.id);
     assert.equal(claim.textContent, 'Claim this spot');
     assert.ok(body.children.some(child => child.textContent?.includes(slot.tier)));
-    assert.ok(body.children.some(child => child.textContent?.includes(slot.effort.minutes+' min')));
+    assert.equal(body.children.find(child=>child.className==='budget')?.textContent, slot.effort.minutes+' min estimated · '+slot.effort.model+' effort');
+  }
+});
+
+test('an estimate uses only the effort data supplied on a published berth', async t => {
+  globalThis.document = {createElement: () => new Element()};
+  t.after(() => { delete globalThis.document; });
+  const cases = [
+    [{minutes:9}, '9 min estimated'],
+    [{model:'heavy'}, 'heavy effort'],
+    [{minutes:12,model:'other'}, '12 min estimated'],
+    [undefined, undefined],
+  ];
+  const open = cases.map(([effort],i) => ({id:'m00'+(i+4),title:'Service berth',tier:'starter',needs:[],effort}));
+  const get = async () => ({ok:true, json:async () => ({modules:[],open,briefs:open})});
+  const data = await readPublished(get);
+  assert.equal(data.slots.length,cases.length);
+  assert.equal(data.briefs.length,cases.length);
+  const list = new Element();
+  openBerths(list,data.slots,'https://loopfunder.com/help-build/ring-station');
+  for (const [i,card] of list.children.entries()) {
+    const parts = card.children[1].children;
+    assert.equal(parts.find(child=>child.className==='budget')?.textContent,cases[i][1]);
+    assert.ok(parts.some(child=>child.href?.endsWith('?claim='+open[i].id)));
   }
 });

@@ -36,9 +36,13 @@ export function registryEntries(index) {
   return [...accepted.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
 
+export function registryHandle(author) {
+  if (!author) return '';
+  return author.startsWith('~') ? author : '@' + author;
+}
+
 export function authorLine(author) {
-  if (!author) return 'Author unavailable';
-  return author.startsWith('~') ? `By ${author.slice(1)} (desk builder)` : `By @${author}`;
+  return author ? 'By ' + registryHandle(author) : 'Author unavailable';
 }
 
 const cellKey = (s, r, y) => `${s},${r},${y}`;

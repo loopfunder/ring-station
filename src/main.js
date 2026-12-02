@@ -1,5 +1,5 @@
 import { BERTHS, MATERIALS, moduleId } from './station.js';
-import { authorLine, stationPoint } from './geometry.js';
+import { authorLine, registryHandle, stationPoint } from './geometry.js';
 import { Station, handle, readDesk, readPublished, relative, statusLabel, watcher } from './activity.js';
 import { replayControls } from './replay.js';
 import { presence } from './presence.js';
@@ -372,7 +372,7 @@ function happening() {
   for (const id of new Set([...models.keys(),...station.accepted.keys()])) {
     const item = models.get(id), event = station.accepted.get(id);
     if (!item && station.live.has(id)) continue;
-    const builder = handle(event?.handle) || item?.entry.author;
+    const builder = registryHandle(item?.entry.author) || handle(event?.handle);
     arrivals.push(row(id,item?.entry.title || station.briefs.get(id)?.title || id,
       item ? builder ? 'Placed by '+builder : 'Placed · builder unrecorded' : statusLabel({state:'accepted'}),
       event?.at || station.observed.get(id)));

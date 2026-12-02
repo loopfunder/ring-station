@@ -9,6 +9,20 @@ const pages = JSON.parse(readFileSync(new URL('./fixtures/station-activity.json'
 const item = id => ({entry:{id, title:id},signature:id});
 const slots = [{id:'m004'}];
 const pub = (...ids) => ({models:new Map(ids.map(id => [id,item(id)])),slots:ids.includes('m004')?[]:slots,missing:0});
+test('replay gives installed modules their registry identity and keeps withdrawn credits with their own placement', () => {
+  const built = new Map([
+    ['m001', {entry:{title:'Concourse',author:'crew'}}],
+    ['m002', {entry:{title:'Garden',author:'~crew'}}],
+    ['m003', {entry:{title:'Array',author:'crew'}}],
+  ]);
+  const plan = makeReplay(built, {items:[
+    {item_id:'m001',accepted_at:'2026-11-01',removed_at:'2026-11-02',handle:'~former'},
+    {item_id:'m001',accepted_at:'2026-12-01',handle:'crew'}
+  ]});
+  const placements = Array.from({length:plan.length}, (_, i) => plan.frame(i+1).step);
+  assert.deepEqual(placements.map(s=>s.handle), ['~crew', '@crew', '~former', '~former', '@crew']);
+});
+
 test('activity drives berth markers, delayed publication, a withdrawal and reopening', () => {
   const s = new Station();
   s.publish(pub());

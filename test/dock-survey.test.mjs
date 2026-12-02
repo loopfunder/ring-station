@@ -58,7 +58,7 @@ test('the survey resolves published credit and metrics from the registry, includ
   const survey = await load('dock-record');
   assert.equal(typeof survey.dockRecord, 'function', 'validated survey record required');
   const row = {id:'m060',title:data.title,file:'modules/m060.json',shapes:14,solidCells:85,floorCells:36,routeCells:16,author:'~fixture-crew'};
-  assert.deepEqual(survey.dockRecord({modules:[row]},data), {entry:row, credit:'By fixture-crew (desk builder)'});
+  assert.deepEqual(survey.dockRecord({modules:[row]},data), {entry:row, credit:'By ~fixture-crew'});
   assert.equal(survey.dockRecord({modules:[{...row,author:null}]},data).credit,'Author unavailable');
   assert.equal(survey.dockRecord({modules:[]},data),null);
   assert.equal(survey.dockRecord({modules:[row]},{...data,id:'m001'}),null);

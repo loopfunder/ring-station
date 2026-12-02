@@ -71,11 +71,20 @@ test('the catalogue opens every installed record and presents the illustrated br
     window.dispatchEvent(new Event('hashchange'));
     assert.equal(elements.get('scene-title').textContent, entry.title);
     assert.equal(elements.get('stat-route').textContent, String(entry.routeCells));
-    assert.ok(elements.get('detail-author').textContent.includes(entry.author?.replace(/^~/,'') ?? 'unavailable'));
+    const expectedCredit = entry.author ? 'By ' + (entry.author.startsWith('~') ? '' : '@') + entry.author : 'Author unavailable';
+    assert.equal(elements.get('detail-author').textContent, expectedCredit);
     assert.ok(elements.get('design-note').textContent.includes('flanges'));
     assert.ok(elements.get('materials').children.length);
     const active = links.find(link => link.attributes.has('aria-current'));
+    assert.equal(active.children[1].children[2].textContent, expectedCredit);
     assert.equal(active.children[0].src, './thumbs/' + entry.id + '.svg');
+  }
+  for (const line of elements.get('activity-list').children) {
+    const entry = index.modules.find(row=>line.text.includes(row.title));
+    if (entry?.author) {
+      const formatted = entry.author.startsWith('~') ? entry.author : '@'+entry.author;
+      assert.ok(line.text.includes('Placed by '+formatted), line.text);
+    }
   }
   assert.ok(html.includes('Your name on a Ring Station module'));
 });

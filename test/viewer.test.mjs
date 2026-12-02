@@ -45,7 +45,7 @@ test('registry credits the desk builder or adding author, validates module stati
     ['m002', 'Tidal Garden', 'alice', 14],
   ]);
   const output = view.registryEntries(index);
-  assert.deepEqual(output.map((entry) => view.authorLine(entry.author)), ['By signal-lab (desk builder)', 'By @alice']);
+  assert.deepEqual(output.map((entry) => view.authorLine(entry.author)), ['By ~signal-lab', 'By @alice']);
   assert.equal(view.authorLine(null), 'Author unavailable');
 });
 

@@ -1,4 +1,5 @@
 import { handle, project, readDesk } from './activity.js';
+import { registryHandle } from './geometry.js';
 import { isModuleId } from './station.js';
 
 export function makeReplay(built, history) {
@@ -6,7 +7,9 @@ export function makeReplay(built, history) {
   for (const r of history?.items ?? []) {
     if (!isModuleId(r?.item_id) || !Number.isFinite(Date.parse(r.accepted_at))) continue;
     const removed = Number.isFinite(Date.parse(r.removed_at));
-    const step = {id:r.item_id, title:r.title, handle:handle(r.handle), date:r.accepted_at, historical:removed};
+    const installed = removed ? null : built.get(r.item_id);
+    const builder = registryHandle(installed?.entry.author) || handle(r.handle);
+    const step = {id:r.item_id, title:r.title, handle:builder, date:r.accepted_at, historical:removed};
     steps.push(step);
     if (removed) {
       former.add(step.id);
@@ -14,7 +17,7 @@ export function makeReplay(built, history) {
     } else current.add(step.id);
   }
   for (const [id, {entry}] of built) {
-    if (!current.has(id)) steps.push({id, title:entry.title, handle:entry.author});
+    if (!current.has(id)) steps.push({id, title:entry.title, handle:registryHandle(entry.author)});
   }
   const order = s => s.date ? Date.parse(s.date) : former.has(s.id) ? Infinity : -Infinity;
   steps.sort((a,b) => order(a)-order(b) || a.id.localeCompare(b.id));

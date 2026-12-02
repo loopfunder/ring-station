@@ -22,13 +22,22 @@ export function openBerths(list, slots, deskUrl, status = () => null) {
     meta.className = 'label';
     const body = node('div');
     const summary = node('p', slot.summary);
-    const budget = node('p', slot.effort.minutes + ' min estimated');
-    budget.className = 'budget';
+    body.append(meta, heading, summary);
+    const effort = slot.effort;
+    const estimate = [];
+    if (Number.isFinite(effort?.minutes)) estimate.push(effort.minutes + ' min estimated');
+    if (['light', 'standard', 'heavy'].includes(effort?.model)) estimate.push(effort.model + ' effort');
+    if (estimate.length) {
+      const budget = node('p', estimate.join(' · '));
+      budget.className = 'budget';
+      body.append(budget);
+    }
     const more = node('details');
     const needs = node('ul');
     for (const need of slot.needs) needs.append(node('li', need));
-    more.append(node('summary', 'Berth requirements'), needs, node('p', slot.effort.why));
-    body.append(meta, heading, summary, budget, more);
+    more.append(node('summary', 'Berth requirements'), needs);
+    if (effort?.why) more.append(node('p', effort.why));
+    body.append(more);
     const state = status(slot.id);
     if (state) body.append(node('p', state));
     else {
