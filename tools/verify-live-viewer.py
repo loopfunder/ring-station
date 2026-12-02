@@ -125,10 +125,11 @@ def run(p, url, executable, width):
         scrub.focus(); scrub.press('End')
         expect(el('#replay-event')).to_contain_text(str(len(index['modules']))+' installed')
         scrub.press('Home')
-        for _ in range(steps-2): scrub.press('ArrowRight')
-        expect(site).to_have_attribute('data-state','historical')
-        scrub.press('ArrowRight')
-        expect(site).to_have_attribute('data-state','vacant')
+        # The public replay never shows a withdrawn module or a removal label.
+        for _ in range(steps):
+            scrub.press('ArrowRight')
+            assert 'Removed' not in el('#replay-event').inner_text()
+            assert el('#orbit-map [data-state=historical]').count() == 0
         el('#speed').select_option('4');el('#play').click();el('#play').click()
         el('#speed').select_option('16')
         el('#back-live').click()

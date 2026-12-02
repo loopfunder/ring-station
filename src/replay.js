@@ -2,37 +2,29 @@ import { handle, project, readDesk } from './activity.js';
 import { registryHandle } from './geometry.js';
 import { isModuleId } from './station.js';
 
+// The public replay shows the station as it stands: a module the desk later
+// withdrew never appears, and a refilled berth arrives like any other module.
 export function makeReplay(built, history) {
-  const steps = [], current = new Set(), former = new Set();
+  const steps = [], current = new Set();
   for (const r of history?.items ?? []) {
     if (!isModuleId(r?.item_id) || !Number.isFinite(Date.parse(r.accepted_at))) continue;
-    const removed = Number.isFinite(Date.parse(r.removed_at));
-    const installed = removed ? null : built.get(r.item_id);
-    const builder = registryHandle(installed?.entry.author) || handle(r.handle);
-    const step = {id:r.item_id, title:r.title, handle:builder, date:r.accepted_at, historical:removed};
-    steps.push(step);
-    if (removed) {
-      former.add(step.id);
-      steps.push({...step, date:r.removed_at, removal:step});
-    } else current.add(step.id);
+    if (r.removed_at != null || current.has(r.item_id) || !built.has(r.item_id)) continue;
+    const builder = registryHandle(built.get(r.item_id).entry.author) || handle(r.handle);
+    steps.push({id:r.item_id, title:r.title, handle:builder, date:r.accepted_at});
+    current.add(r.item_id);
   }
   for (const [id, {entry}] of built) {
     if (!current.has(id)) steps.push({id, title:entry.title, handle:registryHandle(entry.author)});
   }
-  const order = s => s.date ? Date.parse(s.date) : former.has(s.id) ? Infinity : -Infinity;
+  const order = s => s.date ? Date.parse(s.date) : -Infinity;
   steps.sort((a,b) => order(a)-order(b) || a.id.localeCompare(b.id));
   return {
     length:steps.length, duration:Math.min(40000,250*steps.length),
     frame(position) {
-      const active = new Map();
-      for (const s of steps.slice(0,position)) {
-        if (!s.removal) active.set(s.id,s);
-        else if (active.get(s.id) === s.removal) active.delete(s.id);
-      }
+      const active = new Set(steps.slice(0,position).map(s => s.id));
       const end = position === steps.length;
-      const models = end ? built : new Map([...built].filter(([id]) => active.has(id) && !active.get(id).historical));
-      const outlines = end ? new Map() : new Map([...active].filter(([id]) => !models.has(id)));
-      return {models, outlines, step:steps[position-1], count:models.size+outlines.size, end};
+      const models = end ? built : new Map([...built].filter(([id]) => active.has(id)));
+      return {models, outlines:new Map(), step:steps[position-1], count:models.size, end};
     }
   };
 }
@@ -50,7 +42,7 @@ export function replayControls({station, draw, mode, reduced}) {
     position = next;
     const frame = plan.frame(next), s = frame.step;
     const date = s?.date ? new Date(s.date).toISOString().slice(0,10)+' UTC' : next ? 'Date unrecorded' : 'Before the first placement';
-    const label = s ? s.id.toUpperCase()+' · '+(s.removal ? 'Removed' : s.handle ? 'Placed by '+s.handle : 'Placed') : 'Empty ring';
+    const label = s ? s.id.toUpperCase()+' · '+(s.handle ? 'Placed by '+s.handle : 'Placed') : 'Empty ring';
     const report = [date,frame.count+' installed',label].join(' · ');
     el('replay-event').textContent = report;
     scrub.value = String(next);

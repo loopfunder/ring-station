@@ -161,3 +161,31 @@ export function relative(at, now = Date.now()) {
   if (minutes < 1440) return Math.floor(minutes/60)+'h ago';
   return Math.floor(minutes/1440)+'d ago';
 }
+
+// One honest count. Founding modules are the ones in the repository that were
+// never desk tickets; contributors' modules, open berths and the ticket total
+// come only from the desk's public board, read when the page loads.
+export function deskTally(board) {
+  const items = Array.isArray(board?.items) ? board.items.filter(r => isModuleId(r?.item_id)) : null;
+  const open = board?.counters?.open, merged = board?.counters?.merged;
+  if (!items?.length || !Number.isSafeInteger(open) || !Number.isSafeInteger(merged)) return null;
+  return {
+    tickets:new Set(items.map(r => r.item_id)),
+    merged:new Set(items.filter(r => r.state === 'merged').map(r => r.item_id)),
+    mergedCount:merged, open, total:items.length,
+  };
+}
+
+export function stationCount(ids, ticketIds, tally, accepted = new Set()) {
+  const tickets = new Set([...ticketIds, ...(tally?.tickets ?? [])]);
+  const founding = [...ids].filter(id => !tickets.has(id));
+  const contributed = tally ? null : [...ids].filter(id => tickets.has(id));
+  const contributors = tally ? tally.mergedCount : contributed.length;
+  // A berth shows built only when it is a founding module or the desk says merged.
+  const shown = new Set([...ids].filter(id => !tickets.has(id) || !tally || tally.merged.has(id) || accepted.has(id)));
+  const built = founding.length + contributors;
+  const modules = n => n + (n === 1 ? ' module' : ' modules');
+  let text = modules(built) + ' built: ' + founding.length + ' founding, ' + contributors + ' by contributors';
+  if (tally) text += ' · ' + tally.open + ' open of ' + tally.total + (tally.total === 1 ? ' berth' : ' berths') + ' on the desk';
+  return {built, founding:founding.length, contributors, shown, text};
+}

@@ -1,6 +1,6 @@
 import { BERTHS, MATERIALS, moduleId } from './station.js';
 import { authorLine, registryHandle, stationPoint } from './geometry.js';
-import { Station, handle, readDesk, readPublished, relative, statusLabel, watcher } from './activity.js';
+import { Station, deskTally, handle, readDesk, readPublished, relative, stationCount, statusLabel, watcher } from './activity.js';
 import { replayControls } from './replay.js';
 import { presence } from './presence.js';
 import { orbitMap, focusPoint } from './orbit-map.js';
@@ -32,6 +32,7 @@ let zoom = 1;
 let registryFailed = false;
 let missing = 0;
 let total = 0;
+let tally = null;
 
 function setTheme(theme) {
   if (theme) document.documentElement.dataset.theme = theme;
@@ -180,14 +181,14 @@ function createRow({ entry }) {
 
 function occupancy(entries) {
   byId('berths').replaceChildren();
-  const ids = new Set(entries.map(entry => entry.id));
+  const count = stationCount(entries.map(entry => entry.id), station.briefs.keys(), player.active ? null : tally, new Set(station.accepted.keys()));
   for (let i = 1; i <= BERTHS; i++) {
     const tick = document.createElement('i');
-    if (ids.has(moduleId(i))) tick.className = 'built';
+    if (count.shown.has(moduleId(i))) tick.className = 'built';
     byId('berths').append(tick);
   }
-  byId('built').textContent = registryFailed ? '—' : String(total);
-  byId('percent').textContent = registryFailed ? '' : Math.round(100 * total / BERTHS) + '%';
+  const line = registryFailed ? 'Module manifest unavailable' : player.active ? count.shown.size + ' installed in this replay frame' : count.text;
+  if (byId('built-line').textContent !== line) byId('built-line').textContent = line;
 }
 
 function setStat(id, value, cells) {
@@ -485,6 +486,9 @@ const local = watcher(signal => readPublished(fetch,signal,station.published),sn
     graphics = 'ready'; update();
   }).catch(() => {graphics = 'unavailable'; update();});
 },() => {registryFailed = !station.initialized; settled();});
+// The board is read once at page load. If it fails, the count line keeps only
+// the built and founding part and never shows a stale open or ticket total.
+readDesk('board',null,fetch,AbortSignal.timeout(9000)).then(board => {tally = deskTally(board); render();},() => {});
 const desk = watcher(signal => readDesk('activity',station.cursor,fetch,signal),page => {
   station.activity(page); deskOnline = true; render();
 },() => {station.live.clear(); deskOnline = false; render();}, {backoff:true});
