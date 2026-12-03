@@ -29,11 +29,17 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
 
   // Structural orbital ring backbone rails (60-segment circle at R = 230m, centered at (0, -1.6, -230))
   const railMat = new THREE.MeshStandardMaterial({ color: 0x3b4858, metalness: 0.72, roughness: 0.36 });
-  for (const rOff of [-6.4, 6.4]) {
-    const torus = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS + rOff, 0.38, 10, 120), railMat);
-    torus.rotation.x = Math.PI / 2;
-    torus.position.set(0, -1.35, -RING_RADIUS);
-    scene.add(torus);
+  const segLen = 2 * RING_RADIUS * Math.sin(Math.PI / BERTH_COUNT) + 0.5;
+  const railGeo = new THREE.BoxGeometry(segLen, 0.72, 0.72);
+  for (let n = 0; n < BERTH_COUNT; n++) {
+    const theta = (n / BERTH_COUNT) * Math.PI * 2;
+    for (const rOff of [-6.4, 6.4]) {
+      const r = RING_RADIUS + rOff;
+      const seg = new THREE.Mesh(railGeo, railMat);
+      seg.position.set(Math.sin(theta) * r, -1.35, -RING_RADIUS + Math.cos(theta) * r);
+      seg.rotation.y = theta;
+      scene.add(seg);
+    }
   }
 
   // Subtle open berth structural bay frames for all 60 berths
