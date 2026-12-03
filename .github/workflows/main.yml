@@ -31,7 +31,6 @@ jobs:
       - name: Check the published catalogue and build its index
         run: |
           node tools/registry/build-parts-index.mjs
-          node tools/make-thumbs.mjs
 
       - name: Assemble the static site
         if: ${{ !github.event.repository.private }}
