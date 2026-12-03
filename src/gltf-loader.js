@@ -159,6 +159,8 @@ export function parseEmbeddedGltf(jsonText) {
   return buildGroupFromDoc(doc, buffers);
 }
 
+export const loadEmbeddedGltf = parseEmbeddedGltf;
+
 export function parseGlb(arrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
