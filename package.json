@@ -1,14 +1,17 @@
 {
   "name": "ring-station",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A 3D orbital station built one JSON module at a time.",
-  "license": "Apache-2.0 AND CC-BY-4.0",
-  "engines": { "node": ">=22" },
+  "description": "Ring Station: a shared photorealistic 3D orbital habitat ring built module by module in Blender as embedded glTF 2.0 bundles.",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test 'test/*.test.mjs' 'tools/desk-check/test/*.test.mjs'",
     "check": "node tools/desk-check/local.mjs",
-    "registry": "node tools/registry/build-modules-index.mjs",
+    "registry": "node tools/registry/build-parts-index.mjs --local",
     "serve": "python3 -m http.server 8080"
-  }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "Apache-2.0"
 }

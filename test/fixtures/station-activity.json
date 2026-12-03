@@ -1,7 +1,0 @@
-{
-  "claim": {"cursor":"105","live":[{"item_id":"m004","title":"Tool Lockup","handle":"~pilot-builder","state":"claimed","since":"2026-12-01T18:20:00Z"}],"events":[]},
-  "submit": {"cursor":"105","live":[{"item_id":"m004","title":"Tool Lockup","handle":"~pilot-builder","state":"submitted","since":"2026-12-01T18:22:00Z"}],"events":[]},
-  "accept": {"cursor":"106","live":[],"events":[{"seq":106,"at":"2026-12-01T18:23:24.293+00:00","kind":"accepted","item_id":"m004","title":"Tool Lockup","handle":"~pilot-builder"}]},
-  "remove": {"cursor":"108","live":[],"events":[{"seq":108,"at":"2026-12-01T18:24:28.71626+00:00","kind":"removed","item_id":"m004","title":"Tool Lockup","handle":"~pilot-builder"}]},
-  "release": {"cursor":"109","live":[],"events":[{"seq":109,"at":"2026-12-01T19:00:00Z","kind":"released","item_id":"m004","title":"Tool Lockup","handle":"~pilot-builder"}]}
-}

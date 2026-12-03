@@ -1,38 +1,50 @@
 {
   "item_id": "m020",
   "title": "Field Clinic",
-  "brief": "Offset the passage beside a screened examination bay with a shorter triage counter at its mouth. Leave a broad landing for patients waiting to enter the bay. This standard berth needs a 14-cell or longer through route and at least 4 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m020.json.",
-  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length. Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids. Give the solid structure at least 4 different nonempty cross-sections along the berth. Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m020.json.",
-  "points": 3,
-  "slot_path": "modules/m020.json",
+  "points": 12,
+  "slot_path": "parts/m020",
+  "slot_kind": "bundle",
   "check_kind": "auto",
-  "depends_on": [],
-  "spec": {
-    "maxShapes": 12,
-    "minSolidCells": 48,
-    "minRouteCells": 14,
-    "minSideCells": 8,
-    "minSections": 4,
-    "minLanes": 4,
-    "minLevels": 3,
-    "minDistance": 16
-  },
+  "brief": "Model berth M020 (Field Clinic) in Blender as an embedded glTF 2.0 orbital habitat module at Terminator Crane Dock quality. Modular orbital triage facility with dual shuttle-ambulance airlocks, ceramic hull ribs, and warm beacon lights. Include standardized mating flanges at X = -12 m and X = +12 m so adjacent berths snap into the 360-degree ring.",
+  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 2 MiB), 6500 to 35000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
   "detail": {
-    "summary": "Offset the passage beside a screened examination bay with a shorter triage counter at its mouth. Leave a broad landing for patients waiting to enter the bay.",
+    "summary": "Modular orbital triage facility with dual shuttle-ambulance airlocks, ceramic hull ribs, and warm beacon lights.",
     "tier": "standard",
     "effort": {
-      "minutes": 15,
+      "minutes": 45,
       "model": "standard",
-      "why": "Plan a real deck detour, then fit a three-level structure without shortening the route."
+      "label": "standard effort",
+      "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
     },
     "preview": "thumbs/slot-m020.svg",
     "needs": [
-      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
-      "Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length.",
-      "Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps.",
-      "Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids.",
-      "Give the solid structure at least 4 different nonempty cross-sections along the berth.",
-      "Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher."
+      "Embedded glTF 2.0 at parts/m020/part.gltf + part.json (<= 2 MiB)",
+      "6,500–35,000 triangles, >= 4 PBR materials",
+      "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+      "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
     ]
+  },
+  "spec": {
+    "tier": "standard",
+    "sector_angle_deg": 114,
+    "envelope": {
+      "min": [
+        -12.2,
+        -2.2,
+        -7.2
+      ],
+      "max": [
+        12.2,
+        12.5,
+        7.2
+      ]
+    },
+    "limits": {
+      "min_triangles": 6500,
+      "max_triangles": 35000,
+      "min_materials": 4,
+      "min_off_axis_area_share": 0.12,
+      "min_distinct_normals": 100
+    }
   }
 }

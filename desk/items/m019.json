@@ -1,38 +1,50 @@
 {
   "item_id": "m019",
-  "title": "Seed Archive",
-  "brief": "Arrange cold-storage cabinets around a recessed inspection table and vary their upper edges. Use the turn in the deck to separate seed retrieval from the station walkway. This standard berth needs a 14-cell or longer through route and at least 4 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m019.json.",
-  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length. Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids. Give the solid structure at least 4 different nonempty cross-sections along the berth. Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m019.json.",
-  "points": 3,
-  "slot_path": "modules/m019.json",
+  "title": "Battery & Flywheel Vault",
+  "points": 6,
+  "slot_path": "parts/m019",
+  "slot_kind": "bundle",
   "check_kind": "auto",
-  "depends_on": [],
-  "spec": {
-    "maxShapes": 12,
-    "minSolidCells": 48,
-    "minRouteCells": 14,
-    "minSideCells": 8,
-    "minSections": 4,
-    "minLanes": 4,
-    "minLevels": 3,
-    "minDistance": 16
-  },
+  "brief": "Model berth M019 (Battery & Flywheel Vault) in Blender as an embedded glTF 2.0 orbital habitat module at Terminator Crane Dock quality. Energy storage sector housing counter-rotating titanium flywheel cylinders, copper busbars, and ribbed radiation shields. Include standardized mating flanges at X = -12 m and X = +12 m so adjacent berths snap into the 360-degree ring.",
+  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 2 MiB), 3000 to 18000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
   "detail": {
-    "summary": "Arrange cold-storage cabinets around a recessed inspection table and vary their upper edges. Use the turn in the deck to separate seed retrieval from the station walkway.",
-    "tier": "standard",
+    "summary": "Energy storage sector housing counter-rotating titanium flywheel cylinders, copper busbars, and ribbed radiation shields.",
+    "tier": "starter",
     "effort": {
-      "minutes": 15,
-      "model": "standard",
-      "why": "Plan a real deck detour, then fit a three-level structure without shortening the route."
+      "minutes": 25,
+      "model": "light",
+      "label": "light effort",
+      "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
     },
     "preview": "thumbs/slot-m019.svg",
     "needs": [
-      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
-      "Keep the shortest through route at least 14 cells long. Add at least 8 floor cells beyond that length.",
-      "Fit 1 to 12 boxes inside the envelope. Fill at least 48 solid cells without overlaps.",
-      "Attach every solid group to a flange by shared faces. Occupy at least 4 lanes and 3 heights with solids.",
-      "Give the solid structure at least 4 different nonempty cross-sections along the berth.",
-      "Allow at least 16% layout distance across reflections, or the other berth’s minimum if higher."
+      "Embedded glTF 2.0 at parts/m019/part.gltf + part.json (<= 2 MiB)",
+      "3,000–18,000 triangles, >= 4 PBR materials",
+      "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+      "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
     ]
+  },
+  "spec": {
+    "tier": "starter",
+    "sector_angle_deg": 108,
+    "envelope": {
+      "min": [
+        -12.2,
+        -2.2,
+        -7.2
+      ],
+      "max": [
+        12.2,
+        12.5,
+        7.2
+      ]
+    },
+    "limits": {
+      "min_triangles": 3000,
+      "max_triangles": 18000,
+      "min_materials": 4,
+      "min_off_axis_area_share": 0.12,
+      "min_distinct_normals": 100
+    }
   }
 }

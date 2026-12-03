@@ -1,4 +1,4 @@
-# Managed by the shared desk kit. Require this reviewed workflow in the merge policy.
+# Managed by the shared desk kit (Rung 1 sandboxed check). Require this reviewed workflow in the merge policy.
 name: desk-check
 
 on:
@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # Read-only access to this repository's own container package, for pulling the pinned sandbox image.
+  packages: read
 
 concurrency:
   group: desk-check-${{ github.event.pull_request.number }}
@@ -16,7 +18,7 @@ jobs:
   desk-check:
     name: desk-check
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Require the default branch
         env:
@@ -39,6 +41,21 @@ jobs:
         with:
           node-version: 22
 
+      - name: Pull pinned sandbox image before cutting network
+        env:
+          PULL_TOKEN: ${{ github.token }}
+          PULL_ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          IMAGE="$(node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("base/desk/project.json","utf8"));const img=p.sandbox&&p.sandbox.image;if(!/^[a-z0-9][a-z0-9._\/-]*(?::[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$/.test(img||"")){process.exit(1);}console.log(img);')"
+          if [[ "$IMAGE" == ghcr.io/* ]]; then
+            printf '%s' "$PULL_TOKEN" | docker login ghcr.io -u "$PULL_ACTOR" --password-stdin >/dev/null
+          fi
+          status=0
+          docker pull --quiet "$IMAGE" || status=$?
+          docker logout ghcr.io >/dev/null 2>&1 || true
+          exit $status
+
       - name: Fetch the merge snapshot as data
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -54,7 +71,7 @@ jobs:
           git init --quiet --bare "$RUNNER_TEMP/pr.git"
           timeout --signal=KILL 20s git -C "$RUNNER_TEMP/pr.git" \
             -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags --depth=2 \
-            --filter=blob:limit=32769 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"
+            --filter=blob:limit=2097153 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"
           git -C "$RUNNER_TEMP/pr.git" symbolic-ref HEAD refs/heads/main
           mkdir -m 700 "$RUNNER_TEMP/scratch"
           echo "::$stop::"
@@ -80,16 +97,20 @@ jobs:
             --base "$EVENT_BASE" --head "$EVENT_HEAD" --merge "$EVENT_MERGE"
           echo "::$stop::"
 
-      - name: Check the gated submission with the trusted project verifier
+      - name: Run the project verifier inside a secret-free network-free sandbox
         run: |
           set -euo pipefail
           stop="$(openssl rand -hex 16)"
           echo "::stop-commands::$stop"
-          unset GITHUB_STEP_SUMMARY
-          node base/tools/desk-check/receipt.mjs --project base/desk/project.json --out "$RUNNER_TEMP/scratch"
-          node base/tools/desk-check/module.mjs --gate "$RUNNER_TEMP/scratch/gate.json" --existing base/modules --out "$RUNNER_TEMP/scratch"
+          unset GITHUB_STEP_SUMMARY GITHUB_ENV GITHUB_PATH GITHUB_OUTPUT
+          node base/tools/desk-check/sandbox.mjs \
+            --project base/desk/project.json \
+            --gate "$RUNNER_TEMP/scratch/gate.json" \
+            --base base \
+            --out "$RUNNER_TEMP/scratch" \
+            --mode docker
           echo "::$stop::"
 
       - name: Verdict
         if: always()
-        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage module --verify-gate
+        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage module-part --verify-gate --verify-sandbox

@@ -1,22 +1,24 @@
 {
-  "version": 1,
-  "catalog": "modules",
-  "index": "modules/index.json",
-  "checker": "module.mjs",
-  "stage": "module",
-  "registry": "build-modules-index.mjs",
+  "version": 2,
+  "catalog": "parts",
+  "index": "parts/index.json",
+  "checker": "module-part.mjs",
+  "stage": "module-part",
+  "registry": "build-parts-index.mjs",
   "seedIds": [
     "m001",
     "m002",
     "m003",
     "m060"
   ],
-  "specs": false,
+  "specs": true,
   "pages": [
     "index.html",
     "src",
     "vendor",
-    "modules",
+    "parts",
+    "thumbs",
+    "shots",
     "LICENSE",
     "LICENSE-MODULES",
     "NOTICE"

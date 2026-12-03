@@ -5,7 +5,7 @@
 // longer than maxBytes. Errors are one line and never echo the input.
 export class StrictJsonError extends Error {}
 
-export function parseStrictJson(text, { maxDepth = 8, maxLength = 1 << 20, integersOnly = false } = {}) {
+export function parseStrictJson(text, { maxDepth = 8, maxLength = 1 << 20, unsignedIntegers = false } = {}) {
   if (typeof text !== 'string') throw new StrictJsonError('input is not text');
   if (text.length > maxLength) throw new StrictJsonError(`input is longer than ${maxLength} characters`);
   let i = 0;
@@ -99,11 +99,10 @@ export function parseStrictJson(text, { maxDepth = 8, maxLength = 1 << 20, integ
   const number = () => {
     const m = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(text.slice(i, i + 64));
     if (!m) fail('bad number');
+    if (unsignedIntegers && !/^[0-9]+$/.test(m[0])) fail('expected an unsigned integer JSON token (no decimal point, exponent or minus sign)');
     i += m[0].length;
     const n = Number(m[0]);
-    if (integersOnly && (!/^-?[0-9]+$/.test(m[0]) || !Number.isSafeInteger(n))) {
-      fail('use safe integers in plain decimal notation');
-    }
+    if (unsignedIntegers && !Number.isSafeInteger(n)) fail('number is outside the safe integer range');
     if (!Number.isFinite(n)) fail('number out of range');
     return n;
   };

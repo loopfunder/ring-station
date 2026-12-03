@@ -1,191 +1,105 @@
-import { isModuleId } from './station.js';
-import { isRenderableModule, registryEntries } from './geometry.js';
+// Spec 27B & 28B activity state machine and claim URL builder for City of Towers in Blender.
+export const PROJECT_SLUG = 'ring-station';
+const BOARD_BASE = `https://loopfunder.com/help-build/${PROJECT_SLUG}`;
+const LIVE_STATES = new Set(['claimed', 'submitted', 'checked', 'agreeing']);
 
-const endpoint = 'https://loopfunder.com/api/desk';
-export const project = 'ring-station';
-export const interval = 15000;
-const states = new Set(['claimed', 'submitted', 'checked', 'agreeing']);
-export const handle = value => typeof value === 'string' && /^[~@]?[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(value) ? value : '';
-export function statusLabel(row) {
+export function claimUrl(itemId) {
+  return `${BOARD_BASE}?claim=${encodeURIComponent(itemId)}`;
+}
+
+export function deskUrl(action) {
+  return new URL(`https://loopfunder.com/api/desk?${new URLSearchParams({ action, project: PROJECT_SLUG })}`);
+}
+
+export function validHandle(value) {
+  return typeof value === 'string' && /^[~@][a-z0-9][a-z0-9-]{0,38}$/i.test(value) ? value : '';
+}
+
+export function slotLabel(row) {
   if (!row) return '';
-  if (row.state === 'accepted') return 'Accepted · awaiting published module';
-  const builder = handle(row.handle);
-  return row.state === 'claimed' ? (builder ? 'Claimed by ' + builder : 'Claimed') :
-    'Being checked' + (builder ? ' · ' + builder : '');
+  const handle = validHandle(row.handle);
+  if (row.state === 'accepted') return 'Accepted · awaiting published asset';
+  if (row.state === 'claimed') return handle ? `Claimed by ${handle}` : 'Claimed';
+  return handle ? `Being checked · ${handle}` : 'Being checked';
 }
 
-export async function readDesk(action, cursor, get = fetch, signal) {
-  const query = new URLSearchParams({action, project});
-  if (cursor) query.set('since', cursor);
-  const response = await get(endpoint + '?' + query, {credentials:'omit', cache:'no-cache', signal});
-  if (!response.ok) throw Error('Desk unavailable');
-  return response.json();
+export function activityState(previous, page) {
+  if (typeof page?.cursor !== 'string' || !Array.isArray(page.live) || !Array.isArray(page.events)) {
+    throw new Error('Invalid activity payload');
+  }
+  const live = new Map();
+  const accepted = new Map(previous?.accepted);
+  const recent = [...(previous?.recent ?? [])];
+
+  for (const row of page.live) {
+    if (typeof row?.item_id === 'string' && LIVE_STATES.has(row.state)) {
+      live.set(row.item_id, row);
+    }
+  }
+  let seq = previous?.seq ?? -1;
+  for (const e of page.events) {
+    if (!Number.isSafeInteger(e?.seq) || e.seq <= seq || typeof e.item_id !== 'string') continue;
+    seq = e.seq;
+    recent.unshift(e);
+    if (e.kind === 'accepted') accepted.set(e.item_id, e);
+    if (e.kind === 'removed') accepted.delete(e.item_id);
+  }
+  return { live, accepted, recent: recent.slice(0, 20), seq, cursor: page.cursor };
 }
 
-export class Station {
-  published = new Map();
-  built = new Map();
-  briefs = new Map();
-  live = new Map();
-  accepted = new Map();
-  removed = new Map();
-  observed = new Map();
-  arrivals = new Map();
-  seq = -1;
-  initialized = false;
-  missing = 0;
+export function watchActivity({ onUpdate, onOffline, get = fetch, schedule = setTimeout, cancel = clearTimeout }) {
+  let enabled = false;
+  let timer = null;
+  let request = null;
+  let state = null;
+  let delay = 15_000;
 
-  activity(page) {
-    if (typeof page?.cursor !== 'string' || !Array.isArray(page.live) || !Array.isArray(page.events))
-      throw Error('Incomplete activity');
-    const firstRead = this.seq < 0;
-    this.cursor = page.cursor;
-    this.live = new Map(page.live.filter(r => isModuleId(r?.item_id) && states.has(r.state)).map(r => [r.item_id,r]));
-    for (const e of page.events) {
-      if (!isModuleId(e?.item_id) || !Number.isSafeInteger(e.seq) || e.seq <= this.seq) continue;
-      this.seq = e.seq;
-      if (e.kind === 'removed') {
-        this.removed.set(e.item_id, this.published.get(e.item_id)?.signature);
-        this.accepted.delete(e.item_id);
-        this.observed.delete(e.item_id);
-      }
-      if (e.kind === 'accepted') {
-        this.accepted.set(e.item_id,e);
-        // A bootstrap feed includes past installations and withdrawals. The
-        // last transition is the one that applies to the current publication.
-        if (firstRead || this.removed.has(e.item_id) && !this.published.has(e.item_id)) this.removed.delete(e.item_id);
-      }
-    }
-    this.reconcile();
-  }
-
-  publish({models, slots, briefs = [], missing, listed = models}, now = Date.now()) {
-    for (const slot of [...briefs,...slots]) this.briefs.set(slot.id, slot);
-    this.open = new Set(slots.map(slot => slot.id));
-    for (const id of this.published.keys()) {
-      if (!models.has(id)) {
-        this.observed.delete(id);
-        if (this.open.has(id) && !this.removed.has(id)) this.accepted.delete(id);
-      }
-    }
-    for (const [id, signature] of this.removed) {
-      if (!listed.has(id)) this.removed.delete(id);
-      else if (models.has(id) && this.accepted.has(id) && models.get(id).signature !== signature) this.removed.delete(id);
-    }
-    for (const [id,item] of models) {
-      if (this.initialized && this.published.get(id)?.signature !== item.signature) {
-        this.observed.set(id,new Date(now).toISOString());
-        this.arrivals.set(id,now);
-      }
-    }
-    this.published = models;
-    this.initialized = true;
-    this.missing = missing;
-    this.reconcile();
-  }
-
-  reconcile() {
-    this.built = new Map([...this.published].filter(([id]) => !this.removed.has(id)));
-  }
-  isOpen(id) {
-    return this.open?.has(id) || this.removed.has(id) && this.briefs.has(id);
-  }
-  status(id) {
-    if (this.built.has(id)) return null;
-    return this.live.get(id) ?? (this.accepted.has(id) ? {state:'accepted'} : null);
-  }
-}
-
-export async function readPublished(get, signal, previous = new Map()) {
-  async function json(path) {
-    const r = await get(path, {cache:'no-cache', credentials:'omit', signal});
-    if (!r.ok) throw Error('Module data unavailable');
-    return r.json();
-  }
-  const index = await json('./modules/index.json');
-  if (!Array.isArray(index?.modules)) throw Error('Invalid manifest');
-  const validBrief = s => isModuleId(s?.id) && typeof s.title === 'string' &&
-    Array.isArray(s.needs);
-  const slots = (index.open ?? []).filter(validBrief);
-  const briefs = (index.briefs ?? []).filter(validBrief);
-  const showcase = new Set(index.modules.filter(r => r.tier === 'showcase').map(r => r.id));
-  const entries = registryEntries(index).sort((a,b) => Number(showcase.has(b.id))-Number(showcase.has(a.id)));
-  let missing = 0;
-  const rows = await Promise.all(entries.map(async entry => {
-    try {
-      const data = await json(entry.file);
-      if (isRenderableModule(data,entry.id)) {
-        const signature = JSON.stringify([entry,data]);
-        const old = previous.get(entry.id);
-        return [entry.id,old?.signature === signature ? old : {entry,data,signature}];
-      }
-    } catch {}
-    missing++;
-    const old = previous.get(entry.id);
-    if (old && JSON.stringify(old.entry) === JSON.stringify(entry)) return [entry.id,old];
-  }));
-  return {slots, briefs, missing, listed:new Set(entries.map(e => e.id)), models:new Map(rows.filter(Boolean))};
-}
-
-// Each source keeps its own clock. A stalled desk never delays a local arrival.
-export function watcher(read, apply, failed, {schedule=setTimeout, cancel=clearTimeout, backoff=false} = {}) {
-  let active = false, timer, controller, delay = interval;
   async function poll() {
-    const request = controller = new AbortController();
+    const current = new AbortController();
+    request = current;
     try {
-      const data = await read(AbortSignal.any([request.signal, AbortSignal.timeout(9000)]));
-      if (request.signal.aborted) return;
-      apply(data);
-      delay = interval;
+      const url = deskUrl('activity');
+      if (state?.cursor) url.searchParams.set('since', state.cursor);
+      const res = await get(url, {
+        credentials: 'omit',
+        signal: AbortSignal.any([current.signal, AbortSignal.timeout(8_000)]),
+      });
+      if (!res.ok) throw new Error('Activity unavailable');
+      const page = await res.json();
+      if (current.signal.aborted) return;
+      state = activityState(state, page);
+      delay = 15_000;
+      onUpdate(state);
     } catch {
-      if (request.signal.aborted) return;
-      failed();
-      if (backoff) delay = Math.min(240000,delay * 2);
+      if (current.signal.aborted) return;
+      delay = Math.min(120_000, delay * 2);
+      onOffline();
     } finally {
-      if (active && controller === request) timer = schedule(poll,delay);
+      if (request === current && enabled) timer = schedule(poll, delay);
     }
   }
-  return enabled => {
-    if (active === enabled) return;
-    active = enabled;
-    if (enabled) { delay = interval; void poll(); }
-    else { cancel(timer); controller?.abort(); }
-  };
-}
 
-export function relative(at, now = Date.now()) {
-  const minutes = Math.max(0, Math.floor((now-Date.parse(at))/60000));
-  if (!Number.isFinite(minutes)) return 'Date unrecorded';
-  if (!minutes) return 'Just now';
-  if (minutes < 60) return minutes+'m ago';
-  if (minutes < 1440) return Math.floor(minutes/60)+'h ago';
-  return Math.floor(minutes/1440)+'d ago';
-}
-
-// One honest count. Founding modules are the ones in the repository that were
-// never desk tickets; contributors' modules, open berths and the ticket total
-// come only from the desk's public board, read when the page loads.
-export function deskTally(board) {
-  const items = Array.isArray(board?.items) ? board.items.filter(r => isModuleId(r?.item_id)) : null;
-  const open = board?.counters?.open, merged = board?.counters?.merged;
-  if (!items?.length || !Number.isSafeInteger(open) || !Number.isSafeInteger(merged)) return null;
   return {
-    tickets:new Set(items.map(r => r.item_id)),
-    merged:new Set(items.filter(r => r.state === 'merged').map(r => r.item_id)),
-    mergedCount:merged, open, total:items.length,
+    setLive(next) {
+      if (next === enabled) return;
+      enabled = next;
+      if (enabled) {
+        delay = 15_000;
+        void poll();
+      } else {
+        cancel(timer);
+        request?.abort();
+        request = null;
+      }
+    },
   };
 }
 
-export function stationCount(ids, ticketIds, tally, accepted = new Set()) {
-  const tickets = new Set([...ticketIds, ...(tally?.tickets ?? [])]);
-  const founding = [...ids].filter(id => !tickets.has(id));
-  const contributed = tally ? null : [...ids].filter(id => tickets.has(id));
-  const contributors = tally ? tally.mergedCount : contributed.length;
-  // A berth shows built only when it is a founding module or the desk says merged.
-  const shown = new Set([...ids].filter(id => !tickets.has(id) || !tally || tally.merged.has(id) || accepted.has(id)));
-  const built = founding.length + contributors;
-  const modules = n => n + (n === 1 ? ' module' : ' modules');
-  let text = modules(built) + ' built: ' + founding.length + ' founding, ' + contributors + ' by contributors';
-  if (tally) text += ' · ' + tally.open + ' open of ' + tally.total + (tally.total === 1 ? ' berth' : ' berths') + ' on the desk';
-  return {built, founding:founding.length, contributors, shown, text};
+export function relativeTime(iso, now = Date.now()) {
+  const age = Math.max(0, (now - Date.parse(iso)) / 1000);
+  if (!Number.isFinite(age)) return 'Time unrecorded';
+  if (age < 60) return 'Just now';
+  if (age < 3600) return `${Math.floor(age / 60)}m ago`;
+  if (age < 86400) return `${Math.floor(age / 3600)}h ago`;
+  return `${Math.floor(age / 86400)}d ago`;
 }

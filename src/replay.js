@@ -1,117 +1,75 @@
-import { handle, project, readDesk } from './activity.js';
-import { registryHandle } from './geometry.js';
-import { isModuleId } from './station.js';
+// Spec 27B deterministic chronological replay engine for Orchard Street Asset Study.
+import { deskUrl, PROJECT_SLUG } from './activity.js';
 
-// The public replay shows the station as it stands: a module the desk later
-// withdrew never appears, and a refilled berth arrives like any other module.
-export function makeReplay(built, history) {
-  const steps = [], current = new Set();
-  for (const r of history?.items ?? []) {
-    if (!isModuleId(r?.item_id) || !Number.isFinite(Date.parse(r.accepted_at))) continue;
-    if (r.removed_at != null || current.has(r.item_id) || !built.has(r.item_id)) continue;
-    const builder = registryHandle(built.get(r.item_id).entry.author) || handle(r.handle);
-    steps.push({id:r.item_id, title:r.title, handle:builder, date:r.accepted_at});
-    current.add(r.item_id);
+export async function readTimeline(get = fetch) {
+  try {
+    const res = await get(deskUrl('timeline'), {
+      credentials: 'omit',
+      signal: AbortSignal.timeout(6_000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.project === PROJECT_SLUG && Array.isArray(data.items) ? data : null;
+  } catch {
+    return null;
   }
-  for (const [id, {entry}] of built) {
-    if (!current.has(id)) steps.push({id, title:entry.title, handle:registryHandle(entry.author)});
-  }
-  const order = s => s.date ? Date.parse(s.date) : -Infinity;
-  steps.sort((a,b) => order(a)-order(b) || a.id.localeCompare(b.id));
-  return {
-    length:steps.length, duration:Math.min(40000,250*steps.length),
-    frame(position) {
-      const active = new Set(steps.slice(0,position).map(s => s.id));
-      const end = position === steps.length;
-      const models = end ? built : new Map([...built].filter(([id]) => active.has(id)));
-      return {models, outlines:new Map(), step:steps[position-1], count:models.size, end};
-    }
-  };
 }
 
-export function replayControls({station, draw, mode, reduced}) {
-  const el = id => document.getElementById(id);
-  let active = false, generation = 0, historyRead, plan, position, elapsed, stamp, raf, playing;
-  const play = el('play'), scrub = el('scrubber');
-  function pause() {
-    playing = false;
-    cancelAnimationFrame(raf);
-    play.textContent = plan && position === plan.length ? 'Play again' : 'Play';
+export function makeReplay(items, history) {
+  const byId = new Map(items.map((item) => [item.item_id, item]));
+  const built = new Set(items.filter((item) => item.built).map((item) => item.item_id));
+  const events = [];
+  const covered = new Set();
+
+  function push(id, at, remove, handle, installation, title, historical = false) {
+    events.push({ id, title, historical, at, remove, handle, installation, time: Date.parse(at) });
   }
-  function show(next, animate = false) {
-    position = next;
-    const frame = plan.frame(next), s = frame.step;
-    const date = s?.date ? new Date(s.date).toISOString().slice(0,10)+' UTC' : next ? 'Date unrecorded' : 'Before the first placement';
-    const label = s ? s.id.toUpperCase()+' · '+(s.handle ? 'Placed by '+s.handle : 'Placed') : 'Empty ring';
-    const report = [date,frame.count+' installed',label].join(' · ');
-    el('replay-event').textContent = report;
-    scrub.value = String(next);
-    scrub.setAttribute('aria-valuetext', report);
-    draw(frame, animate && !reduced.matches);
+
+  for (const [idx, row] of (history ?? []).entries()) {
+    if (typeof row?.item_id !== 'string' || !Number.isFinite(Date.parse(row.accepted_at))) continue;
+    const removed = Number.isFinite(Date.parse(row.removed_at));
+    const item = byId.get(row.item_id);
+    const installed = !removed && item?.built && item.builder && item.builder === row.handle;
+    const title = installed ? (item.part?.title ?? row.title) : row.title;
+    push(row.item_id, row.accepted_at, false, row.handle, idx, title, removed);
+    if (removed) push(row.item_id, row.removed_at, true, row.handle, idx, row.title, true);
+    else covered.add(row.item_id);
   }
-  function tick(now) {
-    if (!playing) return;
-    elapsed += (now-stamp)*Number(el('speed').value);
-    stamp = now;
-    const next = Math.min(plan.length,Math.floor(elapsed*plan.length/plan.duration));
-    if (next !== position) show(next,true);
-    if (next === plan.length) pause();
-    else raf = requestAnimationFrame(tick);
+
+  for (const id of built) {
+    if (!covered.has(id)) {
+      const item = byId.get(id);
+      push(id, item.arrivedAt, false, item.builder, 'published', item.part?.title ?? item.title, false);
+    }
   }
-  function start() {
-    if (!plan?.length) return;
-    if (position === plan.length) show(0);
-    elapsed = plan.duration*position/plan.length;
-    stamp = performance.now();
-    playing = true;
-    play.textContent = 'Pause';
-    raf = requestAnimationFrame(tick);
+
+  events.sort(
+    (a, b) =>
+      (Number.isFinite(a.time) ? a.time : Infinity) - (Number.isFinite(b.time) ? b.time : Infinity) ||
+      a.id.localeCompare(b.id) ||
+      Number(a.installation) - Number(b.installation) ||
+      Number(a.remove) - Number(b.remove),
+  );
+
+  return { events, built, duration: Math.min(40_000, Math.max(1_000, events.length * 450)) };
+}
+
+export function replayFrame(replay, step) {
+  const clamped = Math.max(0, Math.min(step, replay.events.length));
+  const active = new Map();
+  for (let i = 0; i < clamped; i++) {
+    const e = replay.events[i];
+    if (!e.remove) active.set(e.id, e);
+    else if (active.get(e.id)?.installation === e.installation) active.delete(e.id);
   }
-  async function set(enabled, focus) {
-    if (active === enabled) return;
-    active = enabled;
-    const epoch = ++generation;
-    pause();
-    plan = null;
-    el('replay-panel').hidden = !active;
-    el('replay').hidden = active;
-    el('live-panel').hidden = active;
-    mode(active);
-    if (focus) el(active ? 'back-live' : 'replay').focus();
-    if (!active) { draw(null); return; }
-    el('replay-panel').dataset.ready = 'false';
-    el('replay-event').textContent = 'Opening history…';
-    scrub.disabled = play.disabled = true;
-    draw({models:new Map(),outlines:new Map()});
-    historyRead ??= readDesk('timeline',null,fetch,AbortSignal.timeout(7000)).then(r =>
-      r.project === project && Array.isArray(r.items) ? r : null).catch(() => null);
-    const data = await historyRead;
-    if (generation !== epoch) return;
-    plan = makeReplay(station.built,data);
-    el('history-note').textContent = data?.truncated ? 'Partial history' : data ? '' : 'Published modules · history unavailable';
-    scrub.max = String(plan.length);
-    scrub.disabled = play.disabled = !plan.length;
-    show(0);
-    el('replay-panel').dataset.ready = 'true';
-    if (!reduced.matches && !document.hidden) start();
-  }
-  function navigate(enabled) {
-    const url = new URL(location.href);
-    if (enabled) url.searchParams.set('replay','1');
-    else url.searchParams.delete('replay');
-    history.pushState(null,'',url);
-    void set(enabled,true);
-  }
-  el('replay').onclick = e => {
-    if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
-    e.preventDefault(); navigate(true);
+  const end = clamped === replay.events.length;
+  const historical = end
+    ? new Set()
+    : new Set([...active.values()].filter((e) => e.historical).map((e) => e.id));
+  return {
+    historical,
+    ids: end ? new Set(replay.built) : new Set(active.keys()),
+    end,
+    event: replay.events[clamped - 1] ?? null,
   };
-  el('back-live').onclick = () => navigate(false);
-  play.onclick = () => playing ? pause() : start();
-  scrub.oninput = () => { if (plan) {show(Number(scrub.value)); pause();} };
-  const sync = () => set(new URLSearchParams(location.search).get('replay') === '1',false);
-  window.addEventListener('popstate',sync);
-  document.addEventListener('visibilitychange',() => {if (document.hidden) pause();});
-  reduced.addEventListener('change',() => {if (reduced.matches) pause();});
-  return {sync,get active(){return active;}};
 }

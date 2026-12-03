@@ -1,33 +1,43 @@
 // Trusted base-branch gate. The merge tree is read as data.
+// Supports L0 single-file slots and Rung 1 multi-file bundle slots.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { extname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  isSafePath, isProtected, matchSlot, decodeUtf8, loadProject, readBaseJson,
-  FileLimitError, readBoundedFile, writeJson, finish, safeText, summary,
-} from './lib/common.mjs';
+  DEFAULT_MAX_BUNDLE_FILES,
+  computeBundleDigest, isSafeBundleRelPath, isSafePath, isProtected, matchSlot,
+  decodeUtf8, loadProject, readBaseJson, FileLimitError, readBoundedFile,
+  writeJson, finish, safeText, summary, isMainModule } from './lib/common.mjs';
 
 export const MAX_CHANGE_BYTES = 203;
-const changeBudgetError = `change list too large to verify (max ${MAX_CHANGE_BYTES} bytes); submit exactly one slot file`;
 const oidPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})(?![\s\S])/;
 const regular = (entry) => entry?.type === 'blob' && entry.mode === '100644';
 const reject = (reason) => ({ ok: false, reason });
 
-export function readChangeList(file) {
+export function maxChangeBytesForProject(project) {
+  if (!project?.slots?.some((s) => s.kind === 'bundle')) return MAX_CHANGE_BYTES;
+  const maxFiles = Math.max(...project.slots.map((s) => (s.kind === 'bundle' ? (s.max_files ?? DEFAULT_MAX_BUNDLE_FILES) : 1)));
+  return Math.max(MAX_CHANGE_BYTES, maxFiles * 220);
+}
+
+const changeBudgetError = (limit = MAX_CHANGE_BYTES) =>
+  `change list too large to verify (max ${limit} bytes); submit within the slot file cap`;
+
+export function readChangeList(file, limit = MAX_CHANGE_BYTES) {
   try {
-    return readBoundedFile(file, MAX_CHANGE_BYTES, { allowEmpty: true });
+    return readBoundedFile(file, limit, { allowEmpty: true });
   } catch (error) {
-    if (error instanceof FileLimitError) throw new Error(changeBudgetError);
+    if (error instanceof FileLimitError) throw new Error(changeBudgetError(limit));
     throw error;
   }
 }
 
-export function parseNameStatusZ(input) {
+export function parseNameStatusZ(input, limit = MAX_CHANGE_BYTES) {
   const length = typeof input === 'string' ? Buffer.byteLength(input) : input?.length;
   if (!Number.isInteger(length)) throw new Error('missing change list');
-  if (length > MAX_CHANGE_BYTES) throw new Error(changeBudgetError);
+  if (length > limit) throw new Error(changeBudgetError(limit));
   const raw = Buffer.isBuffer(input) ? input.toString('latin1') : input;
   if (typeof raw !== 'string') throw new Error('bad change list');
   if (!raw.length) return [];
@@ -69,10 +79,115 @@ export function checkRemover(project, { authorId, headRepo, baseRepo, headRef } 
   return null;
 }
 
+function evaluateBundleChanges({ project, changes, title, pr, git, seedIds }) {
+  const firstStatus = changes[0].status;
+  if (firstStatus !== 'A' && firstStatus !== 'D') {
+    return reject(`bundle files must all be added or all removed (git status ${firstStatus})`);
+  }
+  if (!changes.every((c) => c.status === firstStatus)) {
+    return reject('bundle pull request must not mix added, modified, and removed files');
+  }
+  let targetSlot = null;
+  let targetItem = null;
+  let targetDir = null;
+  let targetGroups = null;
+  const seenFolded = new Set();
+  const matched = [];
+
+  for (const { path } of changes) {
+    const unsafe = isSafePath(path);
+    if (unsafe) return reject(`bad path: ${unsafe}`);
+    if (isProtected(project, path)) return reject(`path ${path} is protected`);
+    const m = matchSlot(project, path);
+    if (!m || m.slot.kind !== 'bundle' || !m.rel) return reject(`not a bundle slot path this project accepts: ${path}`);
+    const badRel = isSafeBundleRelPath(m.rel);
+    if (badRel) return reject(`bad bundle path: ${badRel}`);
+    const folded = m.rel.toLowerCase();
+    if (seenFolded.has(folded)) return reject(`duplicate or case-colliding bundle path: ${m.rel}`);
+    seenFolded.add(folded);
+    if (targetItem === null) {
+      targetSlot = m.slot;
+      targetItem = m.itemId;
+      targetDir = m.slotDir;
+      targetGroups = m.groups;
+    } else if (m.itemId !== targetItem || m.slotDir !== targetDir) {
+      return reject('a pull request must touch only one slot directory');
+    }
+    matched.push({ path, rel: m.rel });
+  }
+
+  const maxFiles = targetSlot.max_files ?? DEFAULT_MAX_BUNDLE_FILES;
+  if (matched.length > maxFiles) {
+    return reject(`bundle has too many files (${matched.length}, max ${maxFiles})`);
+  }
+
+  if (firstStatus === 'D') {
+    const reason = checkRemover(project, pr, targetItem);
+    if (reason) return reject(reason);
+    for (const { path } of matched) {
+      if (git.baseEntryAt ? !regular(git.baseEntryAt(path)) : !git.existsOnBase(path)) {
+        return reject(`the removal must delete a regular file on base: ${path}`);
+      }
+      if (git.entryAt(path)) return reject(`the file is still in the merge commit: ${path}`);
+    }
+    return { ok: true, kind: 'remove', slotKind: 'bundle', path: targetDir, itemId: targetItem, groups: targetGroups, slot: targetSlot, files: matched };
+  }
+
+  if (seedIds.includes(targetItem)) return reject(`creator seed slot ${targetItem} is reserved`);
+  if (title !== targetItem) return reject(`pull request title must be exactly ${targetItem} (got "${safeText(title, 80)}")`);
+
+  const maxBytes = targetSlot.max_bytes;
+  let totalBytes = 0;
+  const files = [];
+  matched.sort((a, b) => Buffer.compare(Buffer.from(a.rel, 'utf8'), Buffer.from(b.rel, 'utf8')));
+
+  for (const { path, rel } of matched) {
+    const entry = git.entryAt(path);
+    if (!regular(entry)) return reject(`bundle entry must be a regular file (mode 100644): ${rel}`);
+    if (git.existsOnBase(path)) return reject(`path ${path} already exists on the base branch`);
+    let size;
+    try {
+      size = git.size(entry.oid);
+    } catch {
+      return reject(`could not read blob size for ${rel} (max ${maxBytes} bytes total)`);
+    }
+    if (size === 0) return reject(`file is empty: ${rel}`);
+    if (!Number.isSafeInteger(size) || size < 0 || totalBytes + size > maxBytes) {
+      return reject(`bundle is too large (max ${maxBytes} bytes total)`);
+    }
+    const bytes = git.read(entry.oid, maxBytes - totalBytes);
+    if (!Buffer.isBuffer(bytes) || bytes.length !== size) return reject(`file size does not match its blob: ${rel}`);
+    const decoded = decodeUtf8(bytes);
+    if (decoded.reason) return reject(`${rel}: ${decoded.reason}`);
+    totalBytes += size;
+    files.push({
+      rel,
+      path,
+      bytes: size,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      buffer: bytes,
+    });
+  }
+  const bundleSha256 = computeBundleDigest(files);
+  return {
+    ok: true,
+    kind: 'add',
+    slotKind: 'bundle',
+    path: targetDir,
+    itemId: targetItem,
+    groups: targetGroups,
+    slot: targetSlot,
+    files,
+    totalBytes,
+    bundleSha256,
+  };
+}
+
 export function evaluateGate({ project, nameStatus, title, pr, git, seedIds = [], expectedRevision }) {
+  const limit = maxChangeBytesForProject(project);
   let changes;
   try {
-    changes = parseNameStatusZ(nameStatus);
+    changes = parseNameStatusZ(nameStatus, limit);
   } catch (error) {
     return reject(`could not read the change list (${error.message})`);
   }
@@ -80,6 +195,13 @@ export function evaluateGate({ project, nameStatus, title, pr, git, seedIds = []
     return reject('the fetched merge revision must match this event');
   }
   if (!changes.length) return reject('the pull request changes no files');
+
+  const hasBundleSlot = project?.slots?.some((s) => s.kind === 'bundle');
+  const firstMatch = !isSafePath(changes[0].path) ? matchSlot(project, changes[0].path) : null;
+  if (hasBundleSlot && (changes.length > 1 || firstMatch?.slot?.kind === 'bundle')) {
+    return evaluateBundleChanges({ project, changes, title, pr, git, seedIds });
+  }
+
   if (changes.length !== 1) return reject('the pull request must change exactly one file');
   const [{ status, path }] = changes;
   if (status !== 'A' && status !== 'D') return reject(`the file must be added, not changed (git status ${status})`);
@@ -96,7 +218,7 @@ export function evaluateGate({ project, nameStatus, title, pr, git, seedIds = []
       return reject('the removal must delete a regular file on base');
     }
     if (git.entryAt(path)) return reject('the file is still in the merge commit');
-    return { ok: true, kind: 'remove', path, ...match };
+    return { ok: true, kind: 'remove', slotKind: 'file', path, ...match };
   }
 
   if (seedIds.includes(match.itemId)) return reject(`creator seed slot ${match.itemId} is reserved`);
@@ -117,10 +239,12 @@ export function evaluateGate({ project, nameStatus, title, pr, git, seedIds = []
   if (!Buffer.isBuffer(bytes) || bytes.length !== size) return reject('file size does not match its blob');
   const decoded = decodeUtf8(bytes);
   if (decoded.reason) return reject(decoded.reason);
-  return { ok: true, kind: 'add', path, bytes, ...match };
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const bundleSha256 = computeBundleDigest([{ rel: `submission${extname(path)}`, bytes: bytes.length, sha256 }]);
+  return { ok: true, kind: 'add', slotKind: 'file', path, bytes, sha256, bundleSha256, ...match };
 }
 
-export function gitLookup(gitDir, run = execFileSync) {
+export function gitLookup(gitDir, run = execFileSync, changeLimit = MAX_CHANGE_BYTES) {
   const git = (args, maxBuffer = 1024, overflow = 'Git output exceeded its budget') => {
     try {
       const result = run('git', ['--git-dir', gitDir, '--literal-pathspecs', ...args], {
@@ -148,7 +272,7 @@ export function gitLookup(gitDir, run = execFileSync) {
       return { commit, parents };
     },
     changeList: () => git(['diff', '--name-status', '-z', '--no-renames', '--no-ext-diff', '--ignore-submodules=none',
-      'HEAD^1', 'HEAD', '--'], MAX_CHANGE_BYTES, changeBudgetError),
+      'HEAD^1', 'HEAD', '--'], changeLimit, changeBudgetError(changeLimit)),
     entryAt: (path) => lsTree('HEAD', path),
     baseEntryAt: (path) => lsTree('HEAD^1', path),
     existsOnBase: (path) => lsTree('HEAD^1', path) !== null,
@@ -161,6 +285,36 @@ export function gitLookup(gitDir, run = execFileSync) {
   };
 }
 
+export function writeGateArtifacts(out, result) {
+  const gate = { kind: result.kind, path: result.path, item_id: result.itemId, groups: result.groups };
+  if (result.slotKind === 'bundle') {
+    gate.slot_kind = 'bundle';
+    if (result.kind === 'add') {
+      const inputDir = join(out, 'input');
+      mkdirSync(inputDir, { recursive: true, mode: 0o755 });
+      gate.files = [];
+      for (const f of result.files) {
+        const dest = join(inputDir, f.rel);
+        mkdirSync(dirname(dest), { recursive: true, mode: 0o755 });
+        writeFileSync(dest, f.buffer, { flag: 'wx', mode: 0o444 });
+        gate.files.push({ rel: f.rel, path: f.path, bytes: f.bytes, sha256: f.sha256 });
+      }
+      gate.total_bytes = result.totalBytes;
+      gate.bundle_sha256 = result.bundleSha256;
+    } else {
+      gate.removed = result.files.map((f) => f.path);
+    }
+  } else if (result.kind === 'add') {
+    gate.file = `submission${extname(result.path)}`;
+    gate.bytes = result.bytes.length;
+    gate.sha256 = result.sha256 ?? createHash('sha256').update(result.bytes).digest('hex');
+    gate.bundle_sha256 = result.bundleSha256 ?? computeBundleDigest([{ rel: gate.file, bytes: gate.bytes, sha256: gate.sha256 }]);
+    writeFileSync(join(out, gate.file), result.bytes, { flag: 'wx', mode: 0o444 });
+  }
+  writeJson(out, 'gate.json', gate);
+  return gate;
+}
+
 function main() {
   let out;
   try {
@@ -171,12 +325,12 @@ function main() {
     out = values.out;
     if (!values.repo || !values.project || !out) throw new Error('gate requires --repo, --project and --out');
     const project = loadProject(values.project);
-    const git = gitLookup(values.repo);
+    const limit = maxChangeBytesForProject(project);
+    const git = gitLookup(values.repo, execFileSync, limit);
     let nameStatus, seedIds;
     if (values['name-status'] && !values.kit &&
         !values.base && !values.head && !values.merge) {
-      // Retain the offline manifest entry point used by legacy CLI tests.
-      nameStatus = readChangeList(values['name-status']);
+      nameStatus = readChangeList(values['name-status'], limit);
     } else {
       if (values['name-status'] || !values.kit || !values.base || !values.head || !values.merge) {
         throw new Error('the gate requires a kit and all three event revisions');
@@ -193,14 +347,7 @@ function main() {
     const result = evaluateGate({ project, nameStatus, title: PR_TITLE, seedIds, git,
       pr: { authorId: PR_AUTHOR_ID, headRepo: PR_HEAD_REPO, baseRepo: PR_BASE_REPO, headRef: PR_HEAD_REF } });
     if (!result.ok) throw new Error(result.reason);
-    const gate = { kind: result.kind, path: result.path, item_id: result.itemId, groups: result.groups };
-    if (result.kind === 'add') {
-      gate.file = `submission${extname(result.path)}`;
-      gate.bytes = result.bytes.length;
-      gate.sha256 = createHash('sha256').update(result.bytes).digest('hex');
-      writeFileSync(join(out, gate.file), result.bytes, { flag: 'wx' });
-    }
-    writeJson(out, 'gate.json', gate);
+    const gate = writeGateArtifacts(out, result);
     console.log(`GATE OK: ${gate.kind === 'remove' ? 'removal of ' : ''}${gate.path} -> ${gate.item_id}`);
     return 0;
   } catch (error) {
@@ -210,4 +357,4 @@ function main() {
   }
 }
 
-if (import.meta.main) process.exitCode = main();
+if (isMainModule(import.meta)) process.exitCode = main();

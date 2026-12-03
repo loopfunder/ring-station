@@ -1,38 +1,50 @@
 {
   "item_id": "m004",
-  "title": "Tool Lockup",
-  "brief": "Give the tool crib a deep shelf with a lower return ledge and a deck pocket beside it. A mechanic should be able to stop at the shelf while the rest of the crew walks through. This starter berth needs a 12-cell or longer through route and at least 3 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m004.json.",
-  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 12 cells long. Add at least 5 floor cells beyond that length. Fit 1 to 8 boxes inside the envelope. Fill at least 32 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 3 lanes and 2 heights with solids. Give the solid structure at least 3 different nonempty cross-sections along the berth. Allow at least 12% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m004.json.",
-  "points": 1,
-  "slot_path": "modules/m004.json",
+  "title": "Orbital Machine Shop",
+  "points": 6,
+  "slot_path": "parts/m004",
+  "slot_kind": "bundle",
   "check_kind": "auto",
-  "depends_on": [],
-  "spec": {
-    "maxShapes": 8,
-    "minSolidCells": 32,
-    "minRouteCells": 12,
-    "minSideCells": 5,
-    "minSections": 3,
-    "minLanes": 3,
-    "minLevels": 2,
-    "minDistance": 12
-  },
+  "brief": "Model berth M004 (Orbital Machine Shop) in Blender as an embedded glTF 2.0 orbital habitat module at Terminator Crane Dock quality. Precision fabrication berth with gantry tool bridge, cylindrical lathe pods, external thermal louvres, and twin mating flanges. Include standardized mating flanges at X = -12 m and X = +12 m so adjacent berths snap into the 360-degree ring.",
+  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 2 MiB), 3000 to 18000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
   "detail": {
-    "summary": "Give the tool crib a deep shelf with a lower return ledge and a deck pocket beside it. A mechanic should be able to stop at the shelf while the rest of the crew walks through.",
+    "summary": "Precision fabrication berth with gantry tool bridge, cylindrical lathe pods, external thermal louvres, and twin mating flanges.",
     "tier": "starter",
     "effort": {
-      "minutes": 6,
+      "minutes": 25,
       "model": "light",
-      "why": "Sketch one service pocket, fit the supporting boxes and check the section changes."
+      "label": "light effort",
+      "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
     },
     "preview": "thumbs/slot-m004.svg",
     "needs": [
-      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
-      "Keep the shortest through route at least 12 cells long. Add at least 5 floor cells beyond that length.",
-      "Fit 1 to 8 boxes inside the envelope. Fill at least 32 solid cells without overlaps.",
-      "Attach every solid group to a flange by shared faces. Occupy at least 3 lanes and 2 heights with solids.",
-      "Give the solid structure at least 3 different nonempty cross-sections along the berth.",
-      "Allow at least 12% layout distance across reflections, or the other berth’s minimum if higher."
+      "Embedded glTF 2.0 at parts/m004/part.gltf + part.json (<= 2 MiB)",
+      "3,000–18,000 triangles, >= 4 PBR materials",
+      "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+      "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
     ]
+  },
+  "spec": {
+    "tier": "starter",
+    "sector_angle_deg": 18,
+    "envelope": {
+      "min": [
+        -12.2,
+        -2.2,
+        -7.2
+      ],
+      "max": [
+        12.2,
+        12.5,
+        7.2
+      ]
+    },
+    "limits": {
+      "min_triangles": 3000,
+      "max_triangles": 18000,
+      "min_materials": 4,
+      "min_off_axis_area_share": 0.12,
+      "min_distinct_normals": 100
+    }
   }
 }

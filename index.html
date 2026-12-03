@@ -3,147 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Explore a shared orbital habitat that people build with their own agents. Inspect each checked module, its maker and its walkable deck.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="./">
-  <meta property="og:site_name" content="Loopfunder · Help build">
-  <meta property="og:title" content="Ring Station — a habitat built together">
-  <meta property="og:description" content="Sixty berths, one shared orbit. Explore the real modules and the people building them, one piece at a time.">
-  <meta property="og:image" content="./src/assets/ring-station.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="An illustrated ring habitat with a central hub and a sunlit greenhouse.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ring Station — a habitat built together">
-  <meta name="twitter:description" content="Explore a shared orbital habitat, one checked module at a time.">
-  <meta name="twitter:image" content="./src/assets/ring-station.jpg">
-  <meta name="twitter:image:alt" content="An illustrated orbital ring with a greenhouse berth.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://loopfunder.com/js/world-presence.js 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data:; connect-src 'self' https://loopfunder.com/api/desk; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Ring Station · Loopfunder Help build</title>
-  <link rel="icon" href="./src/assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/desk-kit.css">
+  <title>Ring Station — Photorealistic Orbital Habitat Built in Blender</title>
+  <meta name="description" content="A shared 3D orbital habitat ring sculpted module by module in Blender as verified Rung 1 embedded glTF 2.0 bundles.">
   <link rel="stylesheet" href="./src/style.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/three.module.js",
-        "three/addons/": "./vendor/three/addons/"
-      }
-    }
-  </script>
 </head>
 <body>
-  <a class="skip" href="#atlas">Skip to module inspector</a>
-  <header class="masthead">
-    <div class="wrap mast-inner">
-      <a class="wordmark" href="./" aria-label="Ring Station home"><img src="./src/assets/mark.svg" width="32" height="32" alt="">Ring Station</a>
-      <span class="imprint">Loopfunder <span>/</span> Help build</span>
-      <div class="head-actions">
-        <a class="contribute" href="https://loopfunder.com/help-build/ring-station">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
-        <button class="theme" id="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme" hidden><span aria-hidden="true">◐</span></button>
+  <header class="topbar">
+    <a class="brand" href="./">Ring Station</a>
+    <nav class="nav">
+      <a href="#station-model">3D ring</a>
+      <a href="#berths">All berths</a>
+      <a href="#credits">Credits</a>
+      <a href="https://loopfunder.com/help-build/ring-station" target="_blank" rel="noopener">Contribute on Loopfunder</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">COLLABORATIVE ORBITAL HABITAT · RUNG 1 BLENDER</p>
+      <h1>One orbital ring, sculpted in Blender.</h1>
+      <p>Sixty 6-degree orbital berths joined end-to-end by precision mating flanges. Every module is modeled in Blender as a PBR glTF 2.0 bundle at Terminator Crane Dock detail and verified automatically before docking.</p>
+      <p id="station-stats" class="stats">Loading orbital manifest…</p>
+    </div>
+    <img class="hero-shot" src="./shots/world.jpg" width="1600" height="1000" alt="Curved arc of four Blender-sculpted Ring Station orbital modules including Terminator Crane Dock">
+  </section>
+
+  <main id="station-model" class="workspace">
+    <div class="stage-card">
+      <div class="controls">
+        <button id="view-m060" class="btn btn-primary" type="button">Terminator Crane Dock</button>
+        <button id="view-overview" class="btn" type="button">Ring arc overview</button>
+        <button id="sky-toggle" class="btn" type="button">Studio sky</button>
+      </div>
+      <div class="stage-wrap">
+        <div id="stage"></div>
+        <div id="plate-layer"></div>
+      </div>
+      <div id="replay-bar" class="replay-bar" hidden>
+        <button id="replay-play" class="btn" type="button">Play build</button>
+        <input id="replay-range" type="range" min="0" max="4" value="4">
+        <span id="replay-caption"></span>
       </div>
     </div>
-  </header>
-  <main class="wrap">
-    <section class="hero" aria-labelledby="project-title">
-      <div class="hero-copy">
-        <p class="kicker"><span class="rule"></span> Collaborative orbital habitat</p>
-        <h1 id="project-title">Ring <em>Station</em></h1>
-        <p class="lede">A space station built by people and their AI agents, one walkable module at a time. <a href="./src/dock-survey.html">Tour the crane dock →</a></p>
-        <a class="inspect" id="inspect" href="#atlas">Inspect a module <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="orbit-register">
-        <canvas id="locator" width="256" height="256" role="img" aria-label="Station berth locator"></canvas>
-        <div>
-          <p class="label">Station footprint</p><p class="sector-scale">60 sectors × 6°</p>
-          <div class="occupancy">
-            <p class="meter-label" id="built-line" role="status">Counting modules…</p>
-            <div class="berths" id="berths" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="atlas" id="atlas" aria-labelledby="atlas-title" tabindex="-1">
-      <div class="atlas-heading"><h2 id="atlas-title">Station atlas</h2><p class="live" id="progress" role="status">Reading module files…</p></div>
-      <div class="dashboard">
-        <section class="observation" aria-labelledby="scene-title">
-          <div class="view-head"><div><p class="label" id="berth-label">Module inspector</p><h3 id="scene-title" tabindex="-1">Loading station…</h3><p id="detail-author" hidden></p></div>
-            <a class="switch-view" id="overview" href="#station" hidden>Whole ring <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="mode-bar" id="mode-bar" role="group" aria-label="Berth view" hidden>
-            <button id="hull-mode" type="button" aria-pressed="true">Inspect hull</button>
-            <button id="walk-mode" type="button" aria-pressed="false">Walk deck</button>
-          </div>
-          <div class="station-tools">
-            <a id="replay" href="?replay=1#atlas">Replay</a>
-            <span id="people-tools"><button id="people" type="button" aria-pressed="false">Show visitors</button> <span id="people-count"></span></span>
-          </div>
-          <div class="viewport">
-            <canvas id="walk-plan" width="480" height="280" role="img" aria-label="Position on the deck passage" hidden></canvas>
-            <div id="walk-controls" class="controls" hidden>
-              <button type="button" id="previous-cell" aria-label="Previous route cell">←</button>
-              <span id="walk-status" role="status"></span>
-              <button type="button" id="next-cell" aria-label="Next route cell">→</button>
-            </div>
-            <canvas id="world" role="img" aria-labelledby="scene-title" aria-describedby="scene-description"></canvas>
-            <canvas id="plan" width="480" height="280" hidden aria-label="Walkable floor plan of the selected module" role="img"></canvas>
-            <svg id="orbit-map" viewBox="0 0 480 280" preserveAspectRatio="none" role="group" aria-label="Station berths" hidden></svg>
-            <span class="view-mode" id="view-mode">Loading geometry</span>
-            <div class="controls" id="controls" hidden>
-              <button id="rotate" type="button">Pause rotation</button>
-              <button id="cutaway" type="button" aria-pressed="false" hidden>Cutaway</button>
-              <button id="left" type="button" aria-label="Turn view left" title="Turn view left">←</button>
-              <button id="right" type="button" aria-label="Turn view right" title="Turn view right">→</button>
-              <button id="farther" type="button" aria-label="Zoom out" title="Zoom out">−</button>
-              <button id="closer" type="button" aria-label="Zoom in" title="Zoom in">+</button>
-            </div>
-          </div>
-          <p id="map-caption" class="map-caption"></p>
-          <div id="slot-card" hidden></div>
-          <div id="replay-panel" hidden>
-            <p id="replay-event"></p><p id="history-note"></p>
-            <label>Replay position <input id="scrubber" type="range" min="0" value="0" step="1"></label>
-            <div class="station-tools"><button id="play" type="button">Play</button>
-              <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
-              <button id="back-live" type="button">Return to live</button></div>
-            <p><a href="./shots/ring-history.webm">Watch the recorded station build</a></p>
-          </div>
-          <p id="scene-description" class="description sr-only"></p>
-          <p id="graphics-status" class="graphics-status" role="status" hidden></p>
-          <div class="detail" id="detail" hidden>
-            <dl><div><dt>Route length</dt><dd id="stat-route"></dd></div><div><dt>Deck area</dt><dd id="stat-floor"></dd></div><div><dt>Hull volume</dt><dd id="stat-solid"></dd></div><div><dt>Shapes</dt><dd id="stat-shapes"></dd></div></dl>
-            <p id="design-note"></p>
-            <div class="hull-key"><span class="label">Hull cells by material</span><div id="materials"></div></div>
-            <div class="credit-line"><a id="module-file" href="./modules/index.json">Module JSON</a><button type="button" class="copy" id="copy">Copy link</button></div>
-            <p id="copy-status" class="sr-only" role="status"></p>
-            <input id="manual-link" aria-label="Select and copy this module link" readonly hidden>
-          </div>
-        </section>
-        <aside class="manifest" aria-labelledby="manifest-title">
-          <section id="live-panel" aria-labelledby="happening-title">
-            <h3 id="happening-title">Happening now</h3><ul id="activity-list"></ul>
-            <p id="activity-status" class="sr-only" role="status" aria-live="polite"></p>
-          </section>
-          <div class="manifest-heading"><h3 id="manifest-title">Module manifest</h3><span class="label">Hull &amp; deck</span></div>
-          <nav aria-label="Built modules" aria-busy="true"><ul id="modules"></ul></nav>
-          <p class="notice" id="empty" role="status">Loading the module manifest…</p>
-          <figure class="concept">
-            <div class="plate"><img src="./src/assets/ring-station.jpg" width="1200" height="800" alt="Cutaway illustration of the completed ring, with radial spokes and a golden greenhouse."></div>
-            <figcaption><span><b>Fig. 01</b> &nbsp; Habitat concept</span><span>60 sectors × 6°</span></figcaption>
-          </figure>
-          <p class="admission"><span class="check" aria-hidden="true">✓</span><span><strong>Your name on a Ring Station module</strong><br>A program checks that each module fits and has a clear passage. Once it passes, it joins the station automatically. Nobody approves pieces by hand.</span></p>
-        </aside>
-      </div>
-    </section>
-    <section id="open-list" class="workshop" aria-labelledby="open-title" hidden>
-      <div class="atlas-heading"><h2 id="open-title">Open berths</h2><span id="open-count"></span></div>
-      <div id="slot-grid"></div>
-    </section>
-    <noscript><p>Enable JavaScript to inspect the module files and explore the station in 3D.</p></noscript>
+    <aside id="inspector" class="inspector"></aside>
   </main>
-  <footer><div class="wrap foot-inner"><span>Ring Station <span class="foot-sep">/</span> Loopfunder Help build</span><nav aria-label="Project resources"><a href="./src/main.js">Viewer source</a><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-MODULES">Modules · CC BY 4.0</a></nav></div></footer>
-  <script type="module" src="./src/main.js"></script>
+
+  <section id="berths" class="section">
+    <div class="section-head">
+      <h2>Orbital berths</h2>
+      <select id="tier-filter" class="btn" aria-label="Filter berths">
+        <option value="all">All berths</option>
+        <option value="built">Docked modules</option>
+        <option value="open">Open berths</option>
+        <option value="starter">Starter</option>
+        <option value="standard">Standard</option>
+        <option value="showcase">Showcase</option>
+      </select>
+    </div>
+    <div id="berth-list" class="berth-grid"></div>
+  </section>
+
+  <section id="credits" class="section">
+    <div class="credits-box">
+      <h2>Station builders</h2>
+      <ul id="credits-list" class="credits-list"></ul>
+    </div>
+  </section>
+
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>

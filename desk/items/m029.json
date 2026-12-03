@@ -1,38 +1,50 @@
 {
   "item_id": "m029",
-  "title": "Thermal Plant",
-  "brief": "Build a heat exchanger with graduated fins carried by a deep header and a lower return manifold. Give the crew a winding inspection deck with room beside the hot end. This showcase berth needs a 16-cell or longer through route and at least 6 distinct solid cross-sections. Read docs/QUALITY.md and docs/FORMAT.md before adding modules/m029.json.",
-  "acceptance": "Join both flanges and all deck cells, with two clear levels above every walkable cell. Keep the shortest through route at least 16 cells long. Add at least 12 floor cells beyond that length. Fit 1 to 24 boxes inside the envelope. Fill at least 64 solid cells without overlaps. Attach every solid group to a flange by shared faces. Occupy at least 5 lanes and 4 heights with solids. Give the solid structure at least 6 different nonempty cross-sections along the berth. Allow at least 20% layout distance across reflections, or the other berth’s minimum if higher. Run node tools/desk-check/local.mjs modules/m029.json.",
+  "title": "Radiator Wing Manifold",
   "points": 6,
-  "slot_path": "modules/m029.json",
+  "slot_path": "parts/m029",
+  "slot_kind": "bundle",
   "check_kind": "auto",
-  "depends_on": [],
-  "spec": {
-    "maxShapes": 24,
-    "minSolidCells": 64,
-    "minRouteCells": 16,
-    "minSideCells": 12,
-    "minSections": 6,
-    "minLanes": 5,
-    "minLevels": 4,
-    "minDistance": 20
-  },
+  "brief": "Model berth M029 (Radiator Wing Manifold) in Blender as an embedded glTF 2.0 orbital habitat module at Terminator Crane Dock quality. High-capacity copper-and-alloy thermal rejection panels arrayed above a pressurized coolant pump corridor. Include standardized mating flanges at X = -12 m and X = +12 m so adjacent berths snap into the 360-degree ring.",
+  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 2 MiB), 3000 to 18000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
   "detail": {
-    "summary": "Build a heat exchanger with graduated fins carried by a deep header and a lower return manifold. Give the crew a winding inspection deck with room beside the hot end.",
-    "tier": "showcase",
+    "summary": "High-capacity copper-and-alloy thermal rejection panels arrayed above a pressurized coolant pump corridor.",
+    "tier": "starter",
     "effort": {
-      "minutes": 30,
-      "model": "heavy",
-      "why": "Iterate on the deck, four-level supports and changing profiles while comparing the layout with occupied berths."
+      "minutes": 25,
+      "model": "light",
+      "label": "light effort",
+      "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
     },
     "preview": "thumbs/slot-m029.svg",
     "needs": [
-      "Join both flanges and all deck cells, with two clear levels above every walkable cell.",
-      "Keep the shortest through route at least 16 cells long. Add at least 12 floor cells beyond that length.",
-      "Fit 1 to 24 boxes inside the envelope. Fill at least 64 solid cells without overlaps.",
-      "Attach every solid group to a flange by shared faces. Occupy at least 5 lanes and 4 heights with solids.",
-      "Give the solid structure at least 6 different nonempty cross-sections along the berth.",
-      "Allow at least 20% layout distance across reflections, or the other berth’s minimum if higher."
+      "Embedded glTF 2.0 at parts/m029/part.gltf + part.json (<= 2 MiB)",
+      "3,000–18,000 triangles, >= 4 PBR materials",
+      "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+      "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
     ]
+  },
+  "spec": {
+    "tier": "starter",
+    "sector_angle_deg": 168,
+    "envelope": {
+      "min": [
+        -12.2,
+        -2.2,
+        -7.2
+      ],
+      "max": [
+        12.2,
+        12.5,
+        7.2
+      ]
+    },
+    "limits": {
+      "min_triangles": 3000,
+      "max_triangles": 18000,
+      "min_materials": 4,
+      "min_off_axis_area_share": 0.12,
+      "min_distinct_normals": 100
+    }
   }
 }

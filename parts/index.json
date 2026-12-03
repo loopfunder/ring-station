@@ -1,0 +1,1164 @@
+{
+  "version": 2,
+  "project": "ring-station",
+  "generated_by": "tools/registry/build-parts-index.mjs",
+  "counts": {
+    "total": 31,
+    "built": 4,
+    "open": 27
+  },
+  "credits": [
+    {
+      "handle": "~ring-seed",
+      "modules": [
+        {
+          "id": "m001",
+          "title": "Arrival Concourse Airlock"
+        },
+        {
+          "id": "m002",
+          "title": "Solstice Botanical Conservatory"
+        },
+        {
+          "id": "m003",
+          "title": "Meridian Deep-Space Observatory"
+        },
+        {
+          "id": "m060",
+          "title": "Terminator Crane Dock"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "m001",
+      "item_id": "m001",
+      "title": "Arrival Concourse Airlock",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 0,
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T18:46:00Z",
+      "preview": "shots/parts/m001.jpg",
+      "detail": {
+        "summary": "Pressurized arrival concourse with ribbed ceramic fuselage, glazed cupola, and twin shuttle docking collars.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "shots/parts/m001.jpg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m001/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": {
+        "gltfUrl": "parts/m001/part.gltf",
+        "metaUrl": "parts/m001/part.json",
+        "title": "Arrival Concourse Airlock",
+        "note": "Pressurized arrival concourse with ribbed ceramic fuselage, glazed twelve-mullion observation cupola, and twin shuttle docking collars.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "f2608a07fe064bfcf8f5f3217b50c19df20c7ad5c29ded0de0c2a6f98b029754",
+        "total_bytes": 500165
+      },
+      "geometry": {
+        "triangles": 7708,
+        "vertices": 13416,
+        "parts": 10,
+        "materials": 8,
+        "textures": 0,
+        "height_m": 9.28,
+        "surface_area_m2": 2939.14,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2814,
+        "distinct_normals": 290,
+        "total_bytes": 500165,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -1.725000023841858,
+            -6.619999885559082
+          ],
+          "max": [
+            12,
+            7.550000190734863,
+            6.619999885559082
+          ],
+          "extent": [
+            24,
+            9.275000214576721,
+            13.239999771118164
+          ]
+        },
+        "fingerprint_hash": "c9005656959e5db5ffab2eb25b95cf7ba9b7af9904ff4ced590b7fadef47d508"
+      }
+    },
+    {
+      "id": "m002",
+      "item_id": "m002",
+      "title": "Solstice Botanical Conservatory",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 6,
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T18:47:00Z",
+      "preview": "shots/parts/m002.jpg",
+      "detail": {
+        "summary": "Barrel-vault orbital glasshouse with steel arches, hydroponic tree terraces, and external copper radiator fins.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "shots/parts/m002.jpg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m002/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": {
+        "gltfUrl": "parts/m002/part.gltf",
+        "metaUrl": "parts/m002/part.json",
+        "title": "Solstice Botanical Conservatory",
+        "note": "Barrel-vault orbital glasshouse with steel structural arches, stepped hydroponic tree terraces, warm grow lamps, and external copper radiator fins.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "c7d58756d250c6e8bd70e2fabba580366d9bab22ff37a656f6a68cec712c70b9",
+        "total_bytes": 910347
+      },
+      "geometry": {
+        "triangles": 12460,
+        "vertices": 25076,
+        "parts": 10,
+        "materials": 8,
+        "textures": 0,
+        "height_m": 8.68,
+        "surface_area_m2": 2886.64,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2841,
+        "distinct_normals": 286,
+        "total_bytes": 910347,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -1.725000023841858,
+            -6.674999713897705
+          ],
+          "max": [
+            12,
+            6.958415985107422,
+            6.674999713897705
+          ],
+          "extent": [
+            24,
+            8.68341600894928,
+            13.34999942779541
+          ]
+        },
+        "fingerprint_hash": "ab82b90aff24f69a2affd9581abb6a6c5e2210ed45d6401e4602c6d3e6f15fe7"
+      }
+    },
+    {
+      "id": "m003",
+      "item_id": "m003",
+      "title": "Meridian Deep-Space Observatory",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 12,
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T18:48:00Z",
+      "preview": "shots/parts/m003.jpg",
+      "detail": {
+        "summary": "Dual titanium-and-copper telescope domes flanking a central telemetry lattice tower and parabolic antenna dish.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "shots/parts/m003.jpg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m003/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": {
+        "gltfUrl": "parts/m003/part.gltf",
+        "metaUrl": "parts/m003/part.json",
+        "title": "Meridian Deep-Space Observatory",
+        "note": "Dual rotating titanium-and-copper telescope domes flanking a central telemetry lattice tower and gimbaled deep-space parabolic antenna dish.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "a9192c08bbd6c9ea23e0f203b8d844a26dad5f24f88c018f91fccd8ea383ed73",
+        "total_bytes": 525698
+      },
+      "geometry": {
+        "triangles": 7548,
+        "vertices": 14256,
+        "parts": 11,
+        "materials": 9,
+        "textures": 0,
+        "height_m": 13.38,
+        "surface_area_m2": 3251.93,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1447,
+        "distinct_normals": 608,
+        "total_bytes": 525698,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -1.725000023841858,
+            -6.109999656677246
+          ],
+          "max": [
+            12,
+            11.657718658447266,
+            6.109999656677246
+          ],
+          "extent": [
+            24,
+            13.382718682289124,
+            12.219999313354492
+          ]
+        },
+        "fingerprint_hash": "cff383db068e363ae1d993202a31f5204e3d383ab0022a3abdf6786486de3e99"
+      }
+    },
+    {
+      "id": "m004",
+      "item_id": "m004",
+      "title": "Orbital Machine Shop",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 18,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m004.svg",
+      "detail": {
+        "summary": "Precision fabrication berth with gantry tool bridge, cylindrical lathe pods, external thermal louvres, and twin mating flanges.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m004.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m004/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m005",
+      "item_id": "m005",
+      "title": "Cryogenic Propellant Depot",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 24,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m005.svg",
+      "detail": {
+        "summary": "Clustered spherical titanium fuel tanks framed by external pipe manifolds, catwalk grating, and insulated flange collars.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m005.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m005/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m006",
+      "item_id": "m006",
+      "title": "Zero-G Repair Bay",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 30,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m006.svg",
+      "detail": {
+        "summary": "Open-frame orbital service dock with articulated work arms, ribbed cobalt hull ribs, and illuminated pressurized airlock.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m006.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m006/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m007",
+      "item_id": "m007",
+      "title": "Solar Thermal Collector Wing",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 36,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m007.svg",
+      "detail": {
+        "summary": "Stepped parabolic solar concentrator mirrors mounted above a pressurized heat-exchanger spine with copper cooling pipes.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m007.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m007/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m008",
+      "item_id": "m008",
+      "title": "Hydroponic Seed Vault",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 42,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m008.svg",
+      "detail": {
+        "summary": "Armored botanical storage module with cylindrical cryo-silos, viewing bridge, and ribbed titanium bulkheads.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m008.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m008/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m009",
+      "item_id": "m009",
+      "title": "Centrifuge Medical Clinic",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 48,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m009.svg",
+      "detail": {
+        "summary": "Clean ceramic-clad orbital clinic featuring recessed observation ports, external oxygen manifolds, and sterile docking vestibule.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m009.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m009/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m010",
+      "item_id": "m010",
+      "title": "Deep-Space Relay Array",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 54,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m010.svg",
+      "detail": {
+        "summary": "Multi-dish communications truss berth with gimbaled antennae, shielded waveguide conduits, and telemetry control bridge.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m010.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m010/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m011",
+      "item_id": "m011",
+      "title": "Water Reclamation Plant",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 60,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m011.svg",
+      "detail": {
+        "summary": "Industrial distillation berth with vertical filtration columns, brushed alloy piping, and deck-level service catwalk.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m011.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m011/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m012",
+      "item_id": "m012",
+      "title": "Crew Mess and Commons",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 66,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m012.svg",
+      "detail": {
+        "summary": "Curved panoramic dining gallery facing deep space with warm interior illumination, acoustic ceiling ribs, and observation balcony.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m012.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m012/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m013",
+      "item_id": "m013",
+      "title": "Magnetic Mass Driver Gate",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 72,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m013.svg",
+      "detail": {
+        "summary": "Heavy industrial electromagnetic launch rail framed by copper accelerator coils, amber safety trusses, and capacitor banks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m013.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m013/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m014",
+      "item_id": "m014",
+      "title": "Geological Core Archive",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 78,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m014.svg",
+      "detail": {
+        "summary": "Sample curation vault with external armored rock-core canisters, overhead rail hoist, and backlit specimen gallery.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m014.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m014/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m015",
+      "item_id": "m015",
+      "title": "Algae Bioreactor Gallery",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 84,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m015.svg",
+      "detail": {
+        "summary": "Twin banks of glowing emerald photobioreactor tubes beneath a ribbed steel sun-canopy and service walkway.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m015.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m015/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m016",
+      "item_id": "m016",
+      "title": "Sample Library",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 90,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m016.svg",
+      "detail": {
+        "summary": "Multi-tier orbital archive berth with curved mezzanine glazing, external thermal shields, and precision flange bulkheads.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m016.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m016/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m017",
+      "item_id": "m017",
+      "title": "Tether Anchor Winch House",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 96,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m017.svg",
+      "detail": {
+        "summary": "Massive orbital elevator winch drum housed inside an amber lattice frame with heavy tension struts and control loft.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m017.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m017/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m018",
+      "item_id": "m018",
+      "title": "Aquaculture Tank Terrace",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 102,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m018.svg",
+      "detail": {
+        "summary": "Pressurized cylindrical water habitats with bronze viewing rings, filtration manifolds, and elevated maintenance deck.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m018.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m018/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m019",
+      "item_id": "m019",
+      "title": "Battery & Flywheel Vault",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 108,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m019.svg",
+      "detail": {
+        "summary": "Energy storage sector housing counter-rotating titanium flywheel cylinders, copper busbars, and ribbed radiation shields.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m019.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m019/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m020",
+      "item_id": "m020",
+      "title": "Field Clinic",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 114,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m020.svg",
+      "detail": {
+        "summary": "Modular orbital triage facility with dual shuttle-ambulance airlocks, ceramic hull ribs, and warm beacon lights.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m020.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m020/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m021",
+      "item_id": "m021",
+      "title": "Additive Foundry Forge",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 120,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m021.svg",
+      "detail": {
+        "summary": "Vacuum metal-printing berth with shielded sintering chamber, external slag radiator fins, and robotic crane rail.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m021.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m021/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m022",
+      "item_id": "m022",
+      "title": "Orbital Library Rotunda",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 126,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m022.svg",
+      "detail": {
+        "summary": "Vaulted tiered reading sanctuary with copper-ribbed dome, wraparound deep-space windows, and cantilevered study decks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m022.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m022/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m023",
+      "item_id": "m023",
+      "title": "EVA Suit Lock and Locker",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 132,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m023.svg",
+      "detail": {
+        "summary": "Dual pressurized airlock cylinders with exterior handhold rails, floodlight masts, and suit-servicing alcove.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m023.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m023/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m024",
+      "item_id": "m024",
+      "title": "Atmospheric Scrubber Stack",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 138,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m024.svg",
+      "detail": {
+        "summary": "External CO2 recovery towers, cylindrical pressure vessels, alloy manifold bridges, and deck walkway.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m024.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m024/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m025",
+      "item_id": "m025",
+      "title": "Drydock Hull Slipway",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 144,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m025.svg",
+      "detail": {
+        "summary": "Open-truss orbital shipbuilding cradle with twin slewing gantry cranes, welding arms, and floodlit keel clamps.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m025.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m025/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m026",
+      "item_id": "m026",
+      "title": "Shuttle Hangar Apron",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 150,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m026.svg",
+      "detail": {
+        "summary": "Wide armored landing apron with blast deflectors, amber approach guidance rails, and recessed service bunker.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m026.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m026/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m027",
+      "item_id": "m027",
+      "title": "Botany Atrium",
+      "tier": "standard",
+      "points": 12,
+      "sector_angle_deg": 156,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m027.svg",
+      "detail": {
+        "summary": "Arched glass conservatory berth with stepped planter terraces, overhead irrigation booms, and copper heat sinks.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "standard",
+          "label": "standard effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m027.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m027/part.gltf + part.json (<= 2 MiB)",
+          "6,500–35,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m028",
+      "item_id": "m028",
+      "title": "Microgravity Optics Lab",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 162,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m028.svg",
+      "detail": {
+        "summary": "Vibration-isolated precision mirror lab inside a ribbed cobalt hull with cylindrical optical bench housing.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m028.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m028/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m029",
+      "item_id": "m029",
+      "title": "Radiator Wing Manifold",
+      "tier": "starter",
+      "points": 6,
+      "sector_angle_deg": 168,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m029.svg",
+      "detail": {
+        "summary": "High-capacity copper-and-alloy thermal rejection panels arrayed above a pressurized coolant pump corridor.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "light",
+          "label": "light effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m029.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m029/part.gltf + part.json (<= 2 MiB)",
+          "3,000–18,000 triangles, >= 4 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m030",
+      "item_id": "m030",
+      "title": "Telescope Hall",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 174,
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "preview": "thumbs/slot-m030.svg",
+      "detail": {
+        "summary": "Long-baseline interferometry hall with twin optical domes, articulated laser link masts, and panoramic command deck.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "thumbs/slot-m030.svg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m030/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "m060",
+      "item_id": "m060",
+      "title": "Terminator Crane Dock",
+      "tier": "showcase",
+      "points": 25,
+      "sector_angle_deg": 354,
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T18:45:00Z",
+      "preview": "shots/parts/m060.jpg",
+      "detail": {
+        "summary": "Heavy orbital cargo gantry featuring dual safety-amber lattice cranes, suspended freight pod, cobalt deckhouse, and twin cryogenic tanks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 70,
+          "model": "heavy",
+          "label": "heavy effort",
+          "why": "Sculpted Blender orbital architecture with PBR metals, glazing, structural trusses, and twin mating flanges."
+        },
+        "preview": "shots/parts/m060.jpg",
+        "needs": [
+          "Embedded glTF 2.0 at parts/m060/part.gltf + part.json (<= 2 MiB)",
+          "7,000–65,000 triangles, >= 5 PBR materials",
+          "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
+          "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
+        ]
+      },
+      "part": {
+        "gltfUrl": "parts/m060/part.gltf",
+        "metaUrl": "parts/m060/part.json",
+        "title": "Terminator Crane Dock",
+        "note": "Heavy orbital cargo gantry featuring dual safety-amber lattice cranes, suspended freight pod, ribbed cobalt deckhouse, and twin cryogenic tanks.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "6dd82d5cd9a0cc04f43037c9fd504509f5dc8c1e0d0cd15415c3b5a8585049a4",
+        "total_bytes": 1253328
+      },
+      "geometry": {
+        "triangles": 18648,
+        "vertices": 34284,
+        "parts": 11,
+        "materials": 8,
+        "textures": 0,
+        "height_m": 13.17,
+        "surface_area_m2": 2944.41,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1723,
+        "distinct_normals": 284,
+        "total_bytes": 1253328,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -1.725000023841858,
+            -6.109999656677246
+          ],
+          "max": [
+            12,
+            11.441923141479492,
+            6.109999656677246
+          ],
+          "extent": [
+            24,
+            13.16692316532135,
+            12.219999313354492
+          ]
+        },
+        "fingerprint_hash": "5d6cb070605cd48088b1ac836778eb9b0dddffa8fe55480f30b72f5d779ed60f"
+      }
+    }
+  ]
+}

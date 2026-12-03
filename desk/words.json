@@ -1,11 +1,10 @@
 {
-  "slug": "ring-station",
   "title": "Ring Station",
-  "summary": "Build a module for a shared orbital station. Its flanges meet the neighboring modules to form a walkable ring.",
+  "summary": "Build a photorealistic Blender module for a shared orbital habitat ring. Every module joins neighboring berths at precision mating flanges.",
   "item_one": "berth",
   "item_many": "berths",
   "built_one": "module",
   "built_many": "modules",
   "whole_name": "station",
-  "site_label": "See the station"
+  "site_label": "Explore Ring Station"
 }
