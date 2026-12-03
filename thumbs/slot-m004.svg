@@ -15,18 +15,26 @@
   <text x="203" y="20" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" font-weight="600" fill="#ffffff">STARTER</text>
   <line x1="12" y1="30" x2="228" y2="30" stroke="#dfd7c9" stroke-width="1"/>
 
-  <circle cx="204" cy="54" r="11" fill="none" stroke="#b9af9d" stroke-width="1.4"/>
-  <circle cx="207.4" cy="43.5" r="2.8" fill="#2c6e5a"/>
+  <circle cx="210" cy="51" r="10" fill="none" stroke="#b9af9d" stroke-width="1.3"/>
+  <circle cx="213.1" cy="41.5" r="2.6" fill="#2c6e5a"/>
 
-  <line x1="18" y1="126" x2="222" y2="126" stroke="#8c8172" stroke-width="1.3"/>
-  <rect x="34" y="114" width="172" height="12" rx="2" fill="#d9d1c2" stroke="#7c7264" stroke-width="1"/>
-  <rect x="26" y="88" width="10" height="38" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
-  <rect x="204" y="88" width="10" height="38" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
-  <rect x="44" y="64" width="152" height="50" rx="3" fill="#e8f3ee" fill-opacity="0.78" stroke="#2c6e5a" stroke-width="1.2" stroke-dasharray="none"/>
-  <polygon points="74,64 120,48 166,64" fill="#2c6e5a" fill-opacity="0.16" stroke="#2c6e5a" stroke-width="1"/>
-  <text x="120" y="93" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" font-weight="600" fill="#2c6e5a">FLANGE ← 24m → FLANGE</text>
+  <line x1="18" y1="128" x2="222" y2="128" stroke="#8c8172" stroke-width="1.3"/>
+  <rect x="34" y="116" width="172" height="12" rx="2" fill="#d9d1c2" stroke="#7c7264" stroke-width="1"/>
+  <rect x="28" y="84" width="10" height="44" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
+  <rect x="202" y="84" width="10" height="44" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
+  
+    <rect x="44" y="64" width="152" height="52" rx="4" fill="#dff0e8" stroke="#2c6e5a" stroke-width="1.3"/>
+    <g fill="#fffdf8" stroke="#2c6e5a" stroke-width="1.1">
+      <rect x="54" y="72" width="38" height="14" rx="4"/><rect x="101" y="72" width="38" height="14" rx="4"/><rect x="148" y="72" width="38" height="14" rx="4"/>
+      <rect x="54" y="92" width="38" height="14" rx="4"/><rect x="101" y="92" width="38" height="14" rx="4"/><rect x="148" y="92" width="38" height="14" rx="4"/>
+    </g>
+    <g fill="#c87d28" fill-opacity="0.45">
+      <circle cx="62" cy="79" r="3"/><circle cx="109" cy="79" r="3"/><circle cx="156" cy="79" r="3"/>
+      <circle cx="62" cy="99" r="3"/><circle cx="109" cy="99" r="3"/><circle cx="156" cy="99" r="3"/>
+    </g>
+    <rect x="86" y="54" width="68" height="10" rx="2" fill="#2c6e5a" fill-opacity="0.2" stroke="#2c6e5a" stroke-width="1"/>
 
-  <text x="18" y="46" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">SECTOR 18° · 3k–18k tris</text>
+  <text x="18" y="45" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">SECTOR 18° · 3k–18k tris</text>
   <text x="12" y="162" font-family="ui-monospace,monospace" font-size="7.6" fill="#5e564a">24×14m · H ≤ 12m · PBR glTF</text>
   <text x="228" y="162" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#2c6e5a">DOCKED</text>
 </svg>
