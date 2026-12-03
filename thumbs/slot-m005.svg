@@ -22,11 +22,11 @@
   <rect x="34" y="114" width="172" height="12" rx="2" fill="#d9d1c2" stroke="#7c7264" stroke-width="1"/>
   <rect x="26" y="88" width="10" height="38" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
   <rect x="204" y="88" width="10" height="38" rx="1.5" fill="#2c6e5a" fill-opacity="0.28" stroke="#2c6e5a" stroke-width="1.1"/>
-  <rect x="44" y="64" width="152" height="50" rx="3" fill="#e8f3ee" fill-opacity="0.78" stroke="#2c6e5a" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="44" y="64" width="152" height="50" rx="3" fill="#e8f3ee" fill-opacity="0.78" stroke="#2c6e5a" stroke-width="1.2" stroke-dasharray="none"/>
   <polygon points="74,64 120,48 166,64" fill="#2c6e5a" fill-opacity="0.16" stroke="#2c6e5a" stroke-width="1"/>
   <text x="120" y="93" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" font-weight="600" fill="#2c6e5a">FLANGE ← 24m → FLANGE</text>
 
   <text x="18" y="46" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">SECTOR 24° · 3k–18k tris</text>
   <text x="12" y="162" font-family="ui-monospace,monospace" font-size="7.6" fill="#5e564a">24×14m · H ≤ 12m · PBR glTF</text>
-  <text x="228" y="162" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#2c6e5a">OPEN</text>
+  <text x="228" y="162" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#2c6e5a">DOCKED</text>
 </svg>

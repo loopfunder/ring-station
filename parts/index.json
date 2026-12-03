@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 31,
-    "built": 4,
-    "open": 27
+    "built": 8,
+    "open": 23
   },
   "credits": [
     {
@@ -22,6 +22,22 @@
         {
           "id": "m003",
           "title": "Meridian Deep-Space Observatory"
+        },
+        {
+          "id": "m004",
+          "title": "Orbital Machine Shop"
+        },
+        {
+          "id": "m005",
+          "title": "Cryogenic Propellant Depot"
+        },
+        {
+          "id": "m006",
+          "title": "Zero-G Repair Bay"
+        },
+        {
+          "id": "m007",
+          "title": "Solar Thermal Collector Wing"
         },
         {
           "id": "m060",
@@ -257,10 +273,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 18,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m004.svg",
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T22:08:00Z",
+      "preview": "shots/parts/m004.jpg",
       "detail": {
         "summary": "Precision fabrication berth with gantry tool bridge, cylindrical lathe pods, external thermal louvres, and twin mating flanges.",
         "tier": "starter",
@@ -278,8 +294,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m004/part.gltf",
+        "metaUrl": "parts/m004/part.json",
+        "title": "Orbital Machine Shop",
+        "note": "Precision fabrication berth with travelling amber gantry tool bridge, twin horizontal CNC lathe pods, external thermal louvres, and pressurized mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "affbea52264d04cc08e740a4a5dbe356f636e68480509ea2bb7b0d42d4586802",
+        "total_bytes": 325953
+      },
+      "geometry": {
+        "triangles": 7152,
+        "vertices": 8056,
+        "parts": 12,
+        "materials": 10,
+        "textures": 0,
+        "height_m": 10.64,
+        "surface_area_m2": 3243.58,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2753,
+        "distinct_normals": 210,
+        "total_bytes": 325953,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.020000457763672,
+            -1.7100000381469727,
+            -6.009999752044678
+          ],
+          "max": [
+            12.020000457763672,
+            8.925000190734863,
+            6.009999752044678
+          ],
+          "extent": [
+            24.040000915527344,
+            10.635000228881836,
+            12.019999504089355
+          ]
+        },
+        "fingerprint_hash": "b6044d404c5c95b9ef37a74932e16ad921dba0f599d84c13c5c6e6121a539159"
+      }
     },
     {
       "id": "m005",
@@ -288,10 +346,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 24,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m005.svg",
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T22:09:00Z",
+      "preview": "shots/parts/m005.jpg",
       "detail": {
         "summary": "Clustered spherical titanium fuel tanks framed by external pipe manifolds, catwalk grating, and insulated flange collars.",
         "tier": "starter",
@@ -309,8 +367,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m005/part.gltf",
+        "metaUrl": "parts/m005/part.json",
+        "title": "Cryogenic Propellant Depot",
+        "note": "Clustered spherical titanium and ceramic cryogenic propellant tanks framed by copper pipe manifolds, Kapton valve domes, elevated catwalk grating, and insulated flange collars.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "def5ce53714a7d8d0414d0c3cfd9d522d4c3c5db30f30e40d4c968174337aa1b",
+        "total_bytes": 276753
+      },
+      "geometry": {
+        "triangles": 8020,
+        "vertices": 6310,
+        "parts": 12,
+        "materials": 9,
+        "textures": 0,
+        "height_m": 9.1,
+        "surface_area_m2": 2554.57,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.3005,
+        "distinct_normals": 428,
+        "total_bytes": 276753,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.020000457763672,
+            -1.7100000381469727,
+            -6.009999752044678
+          ],
+          "max": [
+            12.020000457763672,
+            7.389999866485596,
+            6.009999752044678
+          ],
+          "extent": [
+            24.040000915527344,
+            9.099999904632568,
+            12.019999504089355
+          ]
+        },
+        "fingerprint_hash": "c67d0aef780106c8c0616f722dc96a8ec629c20d1a9428cf226359af95624d7b"
+      }
     },
     {
       "id": "m006",
@@ -319,10 +419,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 30,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m006.svg",
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T22:10:00Z",
+      "preview": "shots/parts/m006.jpg",
       "detail": {
         "summary": "Open-frame orbital service dock with articulated work arms, ribbed cobalt hull ribs, and illuminated pressurized airlock.",
         "tier": "standard",
@@ -340,8 +440,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m006/part.gltf",
+        "metaUrl": "parts/m006/part.json",
+        "title": "Zero-G Repair Bay",
+        "note": "Open-frame orbital service dock with seven sweeping ribbed cobalt hull arches, four articulated robotic work arms, illuminated pressurized airlock, and central tug service cradle.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "ad2852c56b57803fb0c8c6d6164d7c745c643f5f273cf5411dbdba3b6c0e0924",
+        "total_bytes": 448132
+      },
+      "geometry": {
+        "triangles": 14316,
+        "vertices": 10082,
+        "parts": 12,
+        "materials": 10,
+        "textures": 0,
+        "height_m": 11.05,
+        "surface_area_m2": 2668.08,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2557,
+        "distinct_normals": 632,
+        "total_bytes": 448132,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.020000457763672,
+            -1.7100000381469727,
+            -6.009999752044678
+          ],
+          "max": [
+            12.020000457763672,
+            9.33995246887207,
+            6.009999752044678
+          ],
+          "extent": [
+            24.040000915527344,
+            11.049952507019043,
+            12.019999504089355
+          ]
+        },
+        "fingerprint_hash": "aef4e3732a3810810edb33bd83b1a7ef774c7a0d9cef95919ea0a0665a218f21"
+      }
     },
     {
       "id": "m007",
@@ -350,10 +492,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 36,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m007.svg",
+      "built": true,
+      "builder": "~ring-seed",
+      "arrivedAt": "2026-12-03T22:11:00Z",
+      "preview": "shots/parts/m007.jpg",
       "detail": {
         "summary": "Stepped parabolic solar concentrator mirrors mounted above a pressurized heat-exchanger spine with copper cooling pipes.",
         "tier": "standard",
@@ -371,8 +513,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m007/part.gltf",
+        "metaUrl": "parts/m007/part.json",
+        "title": "Solar Thermal Collector Wing",
+        "note": "Three stepped parabolic solar concentrator mirrors with glowing focal receiver tubes mounted above a pressurized heat-exchanger spine and banked copper cooling pipes.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "db25083bf7fdc5c033b6e33ed17df2522cd6aaeb576a150480f5ff5427d950db",
+        "total_bytes": 434827
+      },
+      "geometry": {
+        "triangles": 13820,
+        "vertices": 9788,
+        "parts": 12,
+        "materials": 10,
+        "textures": 0,
+        "height_m": 11.37,
+        "surface_area_m2": 3067.27,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.3801,
+        "distinct_normals": 316,
+        "total_bytes": 434827,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.020000457763672,
+            -1.7100000381469727,
+            -6.009999752044678
+          ],
+          "max": [
+            12.020000457763672,
+            9.65999984741211,
+            6.009999752044678
+          ],
+          "extent": [
+            24.040000915527344,
+            11.369999885559082,
+            12.019999504089355
+          ]
+        },
+        "fingerprint_hash": "3690f558187ea8c2822d377bc0b3b5a1fb3f4717c382cdbcd192cc285e6c04ff"
+      }
     },
     {
       "id": "m008",

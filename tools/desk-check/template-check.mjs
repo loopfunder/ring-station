@@ -1,7 +1,7 @@
-// Project-owned local and registry check adapter for towers-blender.
+// Project-owned local and registry check adapter for ring-station.
 import { join } from 'node:path';
 import { readBaseJson } from './lib/common.mjs';
-import { loadExistingPartsContext, verifyPartBundle } from './tower-part.mjs';
+import { loadExistingPartsContext, verifyPartBundle } from './module-part.mjs';
 
 export async function runTemplateCheck(submission) {
   const item = readBaseJson(join(submission.root, 'desk/items', `${submission.itemId}.json`), { unsignedIntegers: false });

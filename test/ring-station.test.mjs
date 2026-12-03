@@ -8,11 +8,11 @@ import { buildIndexData } from '../tools/registry/registry-format.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-test('all four founding Blender modules pass deterministic module-part verification', () => {
+test('all eight founding Blender modules pass deterministic module-part verification', () => {
   const index = buildIndexData(ROOT, { local: true });
-  assert.equal(index.counts.built, 4);
-  assert.equal(index.counts.open, 27);
-  for (const id of ['m001', 'm002', 'm003', 'm060']) {
+  assert.equal(index.counts.built, 8);
+  assert.equal(index.counts.open, 23);
+  for (const id of ['m001', 'm002', 'm003', 'm004', 'm005', 'm006', 'm007', 'm060']) {
     const it = index.items.find((x) => x.id === id);
     assert.ok(it && it.built, `expected ${id} to be accepted`);
     assert.ok(existsSync(join(ROOT, `shots/parts/${id}.jpg`)), `missing Cycles photo for ${id}`);
