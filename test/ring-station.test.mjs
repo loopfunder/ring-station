@@ -37,10 +37,16 @@ test('module-part rejects missing flanges and disallowed bundle files', () => {
   assert.equal(bad.accepted, false);
 });
 
-test('static viewer uses vendored Three.js and zero innerHTML', () => {
+test('static viewer uses vendored Three.js and zero innerHTML', async () => {
   assert.equal(existsSync(join(ROOT, 'vendor/three.mjs')), true);
+  const THREE = await import('../vendor/three.mjs');
+  const missing = [];
   for (const f of readdirSync(join(ROOT, 'src')).filter((x) => x.endsWith('.js'))) {
     const code = readFileSync(join(ROOT, 'src', f), 'utf8');
     assert.equal(/\.innerHTML\b/.test(code), false, `src/${f} must not use innerHTML`);
+    for (const m of code.matchAll(/\bTHREE\.([A-Za-z_$][\w$]*)/g)) {
+      if (THREE[m[1]] === undefined) missing.push(`${m[1]} (src/${f})`);
+    }
   }
+  assert.deepEqual(missing, [], `vendor/three.mjs lacks: ${missing.join(', ')}`);
 });

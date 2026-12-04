@@ -5,140 +5,394 @@ import { BERTH_COUNT, berthTransform, RING_RADIUS } from './ring-grid.js';
 function createEarthTexture() {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
+  c.width = 1024;
+  c.height = 512;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#10294a');
-  grad.addColorStop(0.25, '#0b3563');
-  grad.addColorStop(0.5, '#0c4378');
-  grad.addColorStop(0.75, '#0a2d55');
-  grad.addColorStop(1, '#102542');
+
+  // Deep orbital ocean bathymetry gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, '#d8e4ee');
+  grad.addColorStop(0.08, '#17385c');
+  grad.addColorStop(0.28, '#0b3564');
+  grad.addColorStop(0.5, '#0c4882');
+  grad.addColorStop(0.72, '#0a315c');
+  grad.addColorStop(0.92, '#143154');
+  grad.addColorStop(1.0, '#cfdce8');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+  ctx.fillRect(0, 0, 1024, 512);
 
-  // Subtle continental landmasses (realistic muted earth tones, zero neon/pastel)
-  ctx.fillStyle = 'rgba(62, 82, 64, 0.55)';
-  const blobs = [
-    [95, 92, 62, 28], [160, 118, 44, 24], [285, 86, 78, 34],
-    [355, 134, 52, 26], [420, 102, 48, 22], [215, 165, 58, 20],
+  // Subtle sunlit ocean glint bands
+  ctx.fillStyle = 'rgba(42, 118, 178, 0.22)';
+  for (let i = 0; i < 24; i++) {
+    ctx.beginPath();
+    ctx.ellipse((i * 97) % 1024, 110 + ((i * 53) % 290), 90 + (i % 4) * 40, 18 + (i % 3) * 10, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Continental landmasses (muted earth olive, highland ochre, arid terracotta)
+  const continents = [
+    [188, 180, 128, 56, 0.22, 'rgba(66, 88, 66, 0.68)'],
+    [224, 194, 72, 28, 0.15, 'rgba(118, 104, 78, 0.45)'],
+    [324, 240, 92, 48, -0.1, 'rgba(58, 82, 62, 0.65)'],
+    [572, 172, 162, 68, 0.14, 'rgba(68, 88, 64, 0.68)'],
+    [618, 198, 96, 36, 0.06, 'rgba(132, 112, 82, 0.48)'],
+    [714, 272, 108, 52, -0.18, 'rgba(60, 84, 64, 0.64)'],
+    [846, 206, 98, 44, 0.24, 'rgba(72, 92, 68, 0.62)'],
+    [432, 332, 118, 42, -0.06, 'rgba(64, 84, 66, 0.58)'],
   ];
-  for (const [x, y, rx, ry] of blobs) {
+  for (const [x, y, rx, ry, rot, fill] of continents) {
+    ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Sweeping stratospheric cloud bands
-  for (let i = 0; i < 65; i++) {
-    const x = ((i * 79) % 512);
-    const y = 24 + ((i * 43) % 208);
-    const w = 36 + (i % 5) * 22;
-    const h = 4 + (i % 4) * 3;
-    ctx.fillStyle = `rgba(225, 236, 248, ${0.14 + (i % 5) * 0.06})`;
+  // Stratospheric jet-stream cloud streaks & cyclonic wisps
+  for (let i = 0; i < 110; i++) {
+    const x = (i * 137) % 1024;
+    const y = 44 + ((i * 73) % 424);
+    const w = 52 + (i % 6) * 34;
+    const h = 5 + (i % 5) * 4;
+    const alpha = 0.12 + (i % 6) * 0.055;
+    ctx.fillStyle = `rgba(232, 242, 252, ${alpha.toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(x, y, w, h, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(x, y, w, h, ((i % 7) - 3) * 0.06, 0, Math.PI * 2);
     ctx.fill();
   }
+
   const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   return tex;
 }
 
-export function createRingViewer({ container, plateLayer, onSelect }) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x04070d);
+function createStarSpriteTexture() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+  g.addColorStop(0.22, 'rgba(244, 248, 255, 0.85)');
+  g.addColorStop(0.55, 'rgba(205, 224, 255, 0.18)');
+  g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 4800);
+function buildOrbitalEnvironment(renderer, mode) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+
+  if (mode === 'studio') {
+    envScene.background = new THREE.Color(0x18212d);
+    const panels = [
+      { pos: [0, 14, 0], rot: [Math.PI / 2, 0, 0], size: [18, 18], rgb: [2.4, 2.45, 2.55] },
+      { pos: [14, 5, 10], rot: [0, -Math.PI * 0.65, 0], size: [12, 8], rgb: [2.8, 2.65, 2.4] },
+      { pos: [-14, 4, -8], rot: [0, Math.PI * 0.35, 0], size: [14, 8], rgb: [1.5, 1.85, 2.3] },
+      { pos: [0, -12, 0], rot: [-Math.PI / 2, 0, 0], size: [22, 22], rgb: [0.42, 0.48, 0.56] },
+    ];
+    for (const p of panels) {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(p.size[0], p.size[1]),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(p.rgb[0], p.rgb[1], p.rgb[2]), side: THREE.DoubleSide }),
+      );
+      m.position.set(...p.pos);
+      m.rotation.set(...p.rot);
+      envScene.add(m);
+    }
+  } else {
+    // High-contrast orbital reflections: obsidian zenith, blazing solar disc, cobalt-cyan Earthshine below
+    envScene.background = new THREE.Color(0x03060c);
+
+    // Warm solar key specular disc + soft corona
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 16, 12),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(7.5, 6.6, 5.1) }),
+    );
+    sunDisc.position.set(16, 12.5, 13.5);
+    envScene.add(sunDisc);
+
+    const sunCorona = new THREE.Mesh(
+      new THREE.SphereGeometry(5.6, 16, 12),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(1.85, 1.55, 1.15), transparent: true, opacity: 0.45 }),
+    );
+    sunCorona.position.copy(sunDisc.position);
+    envScene.add(sunCorona);
+
+    // Curved Earth-albedo bounce hemisphere beneath the ring
+    const earthBounceDome = new THREE.Mesh(
+      new THREE.SphereGeometry(18, 24, 16),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.28, 0.62, 1.18), side: THREE.BackSide }),
+    );
+    earthBounceDome.scale.set(1.2, 0.55, 1.2);
+    earthBounceDome.position.set(-2, -13, -4);
+    envScene.add(earthBounceDome);
+
+    // Luminous Rayleigh limb ribbon around lower horizon for metallic hull bevel highlights
+    const limbStrip = new THREE.Mesh(
+      new THREE.TorusGeometry(19, 1.1, 10, 48),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.65, 1.25, 2.25) }),
+    );
+    limbStrip.rotation.x = Math.PI / 2;
+    limbStrip.position.set(0, -6.5, 0);
+    envScene.add(limbStrip);
+
+    // Subtle cool starlight zenith bounce strip
+    const starFill = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 10),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.18, 0.24, 0.36), side: THREE.DoubleSide }),
+    );
+    starFill.position.set(-10, 14, -12);
+    starFill.lookAt(0, 0, 0);
+    envScene.add(starFill);
+  }
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  envScene.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.geometry?.dispose();
+      obj.material?.dispose();
+    }
+  });
+  pmrem.dispose();
+  return rt;
+}
+
+function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uSunDir: { value: sunDir.clone().normalize() },
+      uInnerColor: { value: new THREE.Color(inner ? 0x67c0ff : 0x3b8ff0) },
+      uOuterColor: { value: new THREE.Color(inner ? 0x1e60b8 : 0x174494) },
+      uPower: { value: inner ? 3.2 : 2.6 },
+      uIntensity: { value: inner ? 0.85 : 1.15 },
+    },
+    vertexShader: `
+      varying vec3 vWorldNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunDir;
+      uniform vec3 uInnerColor;
+      uniform vec3 uOuterColor;
+      uniform float uPower;
+      uniform float uIntensity;
+      varying vec3 vWorldNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vec3 n = normalize(vWorldNormal);
+        vec3 v = normalize(vViewDir);
+        float ndv = abs(dot(n, v));
+        float fresnel = pow(clamp(1.0 - ndv, 0.0, 1.0), uPower);
+        float sunTerm = smoothstep(-0.32, 0.55, dot(n, uSunDir));
+        vec3 col = mix(uOuterColor, uInnerColor, fresnel);
+        float alpha = fresnel * (0.24 + 0.76 * sunTerm) * uIntensity;
+        gl_FragColor = vec4(col * (0.65 + 0.85 * sunTerm), clamp(alpha, 0.0, 0.92));
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: inner ? THREE.FrontSide : THREE.BackSide,
+  });
+}
+
+export function createRingViewer({ container, plateLayer, onSelect, onFlyChange }) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x03060c);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 5200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.08;
   container.appendChild(renderer.domElement);
 
-  // Calibrated orbital sunlight + cool Earthshine bounce (zero pastel fog)
-  const hemi = new THREE.HemisphereLight(0xdcebff, 0x162840, 0.65);
+  const orbitalEnvRT = buildOrbitalEnvironment(renderer, 'orbital');
+  const studioEnvRT = buildOrbitalEnvironment(renderer, 'studio');
+  scene.environment = orbitalEnvRT.texture;
+  scene.environmentIntensity = 0.95;
+
+  // Calibrated warm solar key + cool Earth-albedo rim + subtle deep-space fill
+  const hemi = new THREE.HemisphereLight(0xbcd9ff, 0x10233a, 0.42);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff4e0, 2.35);
-  sun.position.set(280, 220, 240);
+
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.85);
+  sun.position.set(290, 225, 245);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0004;
+  sun.shadow.camera.near = 40;
+  sun.shadow.camera.far = 1100;
+  sun.shadow.camera.left = -280;
+  sun.shadow.camera.right = 280;
+  sun.shadow.camera.top = 280;
+  sun.shadow.camera.bottom = -280;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.04;
   scene.add(sun);
-  const earthBounce = new THREE.DirectionalLight(0x4b8ad1, 0.72);
-  earthBounce.position.set(-140, -240, -180);
-  scene.add(earthBounce);
 
-  // Deep-space multi-magnitude starfield
-  const starCount = 2400;
+  const earthRim = new THREE.DirectionalLight(0x4b96eb, 1.15);
+  earthRim.position.set(-150, -260, -210);
+  scene.add(earthRim);
+
+  const backRim = new THREE.DirectionalLight(0x8ec2f8, 0.48);
+  backRim.position.set(-220, 120, -340);
+  scene.add(backRim);
+
+  // Subtle deep-space backdrop dome (very subtle indigo-obsidian gradient, never washed out)
+  const spaceBackdrop = new THREE.Mesh(
+    new THREE.SphereGeometry(3200, 32, 24),
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uTopColor: { value: new THREE.Color(0x02040a) },
+        uMidColor: { value: new THREE.Color(0x050a14) },
+        uLowColor: { value: new THREE.Color(0x091628) },
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uLowColor;
+        varying vec3 vDir;
+        void main() {
+          float y = vDir.y;
+          vec3 col = y >= 0.0
+            ? mix(uMidColor, uTopColor, smoothstep(0.0, 0.7, y))
+            : mix(uMidColor, uLowColor, smoothstep(0.0, 0.85, -y));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      side: THREE.BackSide,
+      depthWrite: false,
+    }),
+  );
+  spaceBackdrop.position.set(0, 0, -RING_RADIUS);
+  scene.add(spaceBackdrop);
+
+  // Crisp multi-magnitude pinpoint starfield + faint galactic band
+  const starTex = createStarSpriteTexture();
+  const starCount = 2800;
   const starPos = new Float32Array(starCount * 3);
   const starCol = new Float32Array(starCount * 3);
   const starPalette = [
-    [0.95, 0.96, 1.0],
-    [0.82, 0.89, 1.0],
-    [1.0, 0.93, 0.82],
-    [0.75, 0.82, 0.92],
+    [0.97, 0.98, 1.0],
+    [0.80, 0.89, 1.0],
+    [1.0, 0.93, 0.80],
+    [0.74, 0.83, 0.96],
+    [1.0, 0.88, 0.72],
   ];
   for (let i = 0; i < starCount; i++) {
-    const u = ((i * 16807) % 2147483647) / 2147483647;
-    const v = (((i + 37) * 48271) % 2147483647) / 2147483647;
+    const u = ((i * 16807 + 123) % 2147483647) / 2147483647;
+    const v = (((i + 37) * 48271 + 457) % 2147483647) / 2147483647;
     const theta = u * Math.PI * 2;
-    const phi = Math.acos(2 * v - 1);
-    const rad = 1850 + (i % 7) * 140;
+    let phi = Math.acos(2 * v - 1);
+    // Concentrate ~22% of faint stars along a tilted galactic dust band
+    if (i % 5 === 0) {
+      const bandTilt = 0.55 * Math.sin(theta + 0.8);
+      const spread = ((((i * 7919) % 1000) / 1000) - 0.5) * 0.24;
+      phi = Math.PI * 0.5 + bandTilt + spread;
+    }
+    const rad = 1950 + (i % 9) * 115;
     starPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
     starPos[i * 3 + 1] = rad * Math.cos(phi);
     starPos[i * 3 + 2] = -RING_RADIUS + rad * Math.sin(phi) * Math.sin(theta);
     const tint = starPalette[i % starPalette.length];
-    const br = 0.45 + ((i * 13) % 10) * 0.055;
-    starCol[i * 3] = tint[0] * br;
-    starCol[i * 3 + 1] = tint[1] * br;
-    starCol[i * 3 + 2] = tint[2] * br;
+    const mag = i % 17 === 0 ? 1.0 : 0.36 + ((i * 13) % 11) * 0.058;
+    starCol[i * 3] = tint[0] * mag;
+    starCol[i * 3 + 1] = tint[1] * mag;
+    starCol[i * 3 + 2] = tint[2] * mag;
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 2.2, vertexColors: true, transparent: true, opacity: 0.92 }));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({
+      size: 4.8,
+      map: starTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
   scene.add(stars);
 
-  // Massive curved Earth limb + Rayleigh blue atmospheric glow below the orbital plane
+  // Curved Earth-horizon limb + layered Rayleigh atmospheric scattering glow below the orbital plane
   const earthGroup = new THREE.Group();
-  earthGroup.position.set(-140, -1060, -RING_RADIUS - 260);
+  earthGroup.position.set(-140, -1045, -RING_RADIUS - 250);
   const earthTex = createEarthTexture();
   const earthMesh = new THREE.Mesh(
     new THREE.SphereGeometry(920, 64, 48),
     new THREE.MeshStandardMaterial({
       color: earthTex ? 0xffffff : 0x103c6e,
       map: earthTex,
-      roughness: 0.86,
-      metalness: 0.04,
+      roughness: 0.82,
+      metalness: 0.05,
+      envMapIntensity: 0.35,
     }),
   );
   earthMesh.rotation.z = 0.24;
   earthGroup.add(earthMesh);
-  const atmoMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(942, 48, 36),
-    new THREE.MeshBasicMaterial({
-      color: 0x3b8be8,
-      transparent: true,
-      opacity: 0.14,
-      side: THREE.BackSide,
-    }),
+
+  const sunDir = sun.position.clone().normalize();
+  const innerLimb = new THREE.Mesh(
+    new THREE.SphereGeometry(924, 64, 48),
+    createAtmosphereLimbMaterial(sunDir, { inner: true }),
   );
-  earthGroup.add(atmoMesh);
+  earthGroup.add(innerLimb);
+
+  const outerAtmoHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(968, 64, 48),
+    createAtmosphereLimbMaterial(sunDir, { inner: false }),
+  );
+  earthGroup.add(outerAtmoHalo);
   scene.add(earthGroup);
 
   // Structural megastructure materials (brushed titanium, dark carbon truss, copper-gold radiators, warm interior glow)
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0x5c6773, metalness: 0.72, roughness: 0.34 });
-  const darkTrussMat = new THREE.MeshStandardMaterial({ color: 0x2a333d, metalness: 0.78, roughness: 0.42 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0x8d99a6, metalness: 0.82, roughness: 0.26 });
-  const radiatorMat = new THREE.MeshStandardMaterial({ color: 0x9c6b36, metalness: 0.85, roughness: 0.28, emissive: 0x261405, emissiveIntensity: 0.25 });
-  const glassBandMat = new THREE.MeshStandardMaterial({ color: 0x7ab4d6, metalness: 0.25, roughness: 0.15, transparent: true, opacity: 0.32 });
-  const warmGlowMat = new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xe69f38, emissiveIntensity: 1.25, roughness: 0.3 });
-  const navCyanMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.1, roughness: 0.25 });
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x626f7d, metalness: 0.78, roughness: 0.28, envMapIntensity: 1.2 });
+  const darkTrussMat = new THREE.MeshStandardMaterial({ color: 0x2c3642, metalness: 0.82, roughness: 0.38, envMapIntensity: 1.0 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x9aa7b5, metalness: 0.86, roughness: 0.22, envMapIntensity: 1.35 });
+  const radiatorMat = new THREE.MeshStandardMaterial({
+    color: 0xa8743a,
+    metalness: 0.88,
+    roughness: 0.24,
+    emissive: 0x2a1606,
+    emissiveIntensity: 0.28,
+    envMapIntensity: 1.3,
+  });
+  const glassBandMat = new THREE.MeshStandardMaterial({
+    color: 0x8cc8e8,
+    metalness: 0.35,
+    roughness: 0.1,
+    transparent: true,
+    opacity: 0.24,
+    envMapIntensity: 1.5,
+  });
+  const warmGlowMat = new THREE.MeshStandardMaterial({ color: 0xffd592, emissive: 0xe69f38, emissiveIntensity: 1.3, roughness: 0.28 });
+  const navCyanMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.25, roughness: 0.22 });
 
   // Central Zero-G Axial Docking Hub & Counter-Rotating Core at (0, 0, -RING_RADIUS)
   const hubGroup = new THREE.Group();
@@ -223,7 +477,7 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     scene.add(torus);
   }
 
-  // Subtle translucent continuous pressurized skyport canopy ribbon along the ring arc
+  // Translucent continuous pressurized skyport canopy ribbon along the ring arc
   const canopy = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 7.6, 12, 120, Math.PI * 2), glassBandMat);
   canopy.rotation.x = Math.PI / 2;
   canopy.scale.set(1, 1, 0.42);
@@ -233,8 +487,8 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
   // 60 interlocking flanged structural docking bays around the full 360-degree torus
   const bayGeo = new THREE.BoxGeometry(23.4, 0.65, 13.8);
   const bulkheadGeo = new THREE.BoxGeometry(0.6, 12.6, 14.4);
-  const openMat = new THREE.MeshStandardMaterial({ color: 0x26313e, metalness: 0.62, roughness: 0.54 });
-  const builtMat = new THREE.MeshStandardMaterial({ color: 0x45566b, metalness: 0.72, roughness: 0.36 });
+  const openMat = new THREE.MeshStandardMaterial({ color: 0x26313e, metalness: 0.65, roughness: 0.5, envMapIntensity: 0.9 });
+  const builtMat = new THREE.MeshStandardMaterial({ color: 0x4b5e75, metalness: 0.76, roughness: 0.32, envMapIntensity: 1.15 });
   const bayMeshes = new Map();
   for (let n = 1; n <= BERTH_COUNT; n++) {
     const id = `m${String(n).padStart(3, '0')}`;
@@ -258,37 +512,70 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
   const moduleGroups = new Map();
   const plates = new Map();
   let studioMode = false;
-  let tramMode = false;
-  let tramAngle = 0;
+  let flyMode = false;
+  let flyAngle = 0.0;
+  let lastFrameMs = performance.now();
 
-  // Cinematic Syd Mead / Elysium orbital overview framing the full megastructure & curved Earth horizon
-  let target = new THREE.Vector3(0, -10, -RING_RADIUS * 0.52);
+  function setFlyMode(next) {
+    const val = Boolean(next);
+    if (flyMode === val) return flyMode;
+    flyMode = val;
+    if (flyMode) {
+      // Begin smoothly along the hero/current arc
+      const curAngle = Math.atan2(target.x, target.z - ringCenterZ);
+      flyAngle = Number.isFinite(curAngle) ? curAngle - 0.14 : 0;
+    }
+    onFlyChange?.(flyMode);
+    return flyMode;
+  }
+
+  // Orbital overview framing the full megastructure & curved Earth horizon
+  const target = new THREE.Vector3(0, -10, -RING_RADIUS * 0.52);
   let sphRadius = 365;
   let sphTheta = 0.62;
   let sphPhi = 1.04;
+  const smoothLookAt = target.clone();
+  const desiredCamPos = new THREE.Vector3();
+  const desiredLookAt = new THREE.Vector3();
 
-  function applyCamera() {
-    if (tramMode) {
-      const lookAhead = tramAngle + 0.16;
-      const rCam = RING_RADIUS - 2.0;
-      camera.position.set(
-        Math.sin(tramAngle) * rCam,
-        5.8,
-        ringCenterZ + Math.cos(tramAngle) * rCam,
-      );
-      camera.lookAt(
-        Math.sin(lookAhead) * RING_RADIUS,
-        4.6,
-        ringCenterZ + Math.cos(lookAhead) * RING_RADIUS,
-      );
-      return;
-    }
-    camera.position.set(
+  function computeOrbitCamera(outPos, outLook) {
+    outPos.set(
       target.x + sphRadius * Math.sin(sphPhi) * Math.sin(sphTheta),
       target.y + sphRadius * Math.cos(sphPhi),
       target.z + sphRadius * Math.sin(sphPhi) * Math.cos(sphTheta),
     );
-    camera.lookAt(target);
+    outLook.copy(target);
+  }
+
+  computeOrbitCamera(camera.position, smoothLookAt);
+  camera.lookAt(smoothLookAt);
+
+  function applyCamera(dt) {
+    if (flyMode) {
+      const lookAhead = flyAngle + 0.19;
+      const rCam = RING_RADIUS - 14.5;
+      const rLook = RING_RADIUS + 2.0;
+      const bobY = 14.5 + Math.sin(flyAngle * 3.0) * 1.4;
+      desiredCamPos.set(
+        Math.sin(flyAngle) * rCam,
+        bobY,
+        ringCenterZ + Math.cos(flyAngle) * rCam,
+      );
+      desiredLookAt.set(
+        Math.sin(lookAhead) * rLook,
+        4.2,
+        ringCenterZ + Math.cos(lookAhead) * rLook,
+      );
+      const alpha = 1 - Math.exp(-Math.min(0.1, dt) * 4.5);
+      camera.position.lerp(desiredCamPos, alpha);
+      smoothLookAt.lerp(desiredLookAt, alpha);
+      camera.lookAt(smoothLookAt);
+      return;
+    }
+    computeOrbitCamera(desiredCamPos, desiredLookAt);
+    camera.position.copy(desiredCamPos);
+    smoothLookAt.copy(desiredLookAt);
+    camera.lookAt(smoothLookAt);
   }
 
   function resize() {
@@ -301,18 +588,26 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
   resize();
   window.addEventListener('resize', resize);
 
-  let dragging = false, lastX = 0, lastY = 0;
-  renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; tramMode = false; lastX = e.clientX; lastY = e.clientY; });
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    setFlyMode(false);
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
   window.addEventListener('pointerup', () => { dragging = false; });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     sphTheta -= (e.clientX - lastX) * 0.0055;
     sphPhi = THREE.MathUtils.clamp(sphPhi - (e.clientY - lastY) * 0.0048, 0.18, Math.PI * 0.48);
-    lastX = e.clientX; lastY = e.clientY;
+    lastX = e.clientX;
+    lastY = e.clientY;
   });
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
-    tramMode = false;
+    setFlyMode(false);
     sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 26, 760);
   }, { passive: false });
 
@@ -330,7 +625,7 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     }
   }
 
-  // Tier 1 Live Construction Site: pulsing amber orbital docking gantry on claimed sectors
+  // Live Construction Site: pulsing amber orbital docking gantry on claimed sectors
   const gantryGroups = new Map();
   const gantryMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9, roughness: 0.35 });
   function makeGantry(tf) {
@@ -354,13 +649,52 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     return g;
   }
 
-  function animate() {
+  function applyLightingMode(isStudio) {
+    studioMode = Boolean(isStudio);
+    if (studioMode) {
+      scene.background.setHex(0x161f2b);
+      scene.environment = studioEnvRT.texture;
+      scene.environmentIntensity = 0.85;
+      spaceBackdrop.visible = false;
+      stars.visible = false;
+      earthGroup.visible = false;
+      hemi.color.setHex(0xeaf2fc);
+      hemi.groundColor.setHex(0x3a4654);
+      hemi.intensity = 1.05;
+      sun.color.setHex(0xfffaf0);
+      sun.intensity = 2.05;
+      earthRim.color.setHex(0xb8d4f2);
+      earthRim.intensity = 0.65;
+      backRim.intensity = 0.75;
+      renderer.toneMappingExposure = 1.02;
+    } else {
+      scene.background.setHex(0x03060c);
+      scene.environment = orbitalEnvRT.texture;
+      scene.environmentIntensity = 0.95;
+      spaceBackdrop.visible = true;
+      stars.visible = true;
+      earthGroup.visible = true;
+      hemi.color.setHex(0xbcd9ff);
+      hemi.groundColor.setHex(0x10233a);
+      hemi.intensity = 0.42;
+      sun.color.setHex(0xfff1d6);
+      sun.intensity = 2.85;
+      earthRim.color.setHex(0x4b96eb);
+      earthRim.intensity = 1.15;
+      backRim.intensity = 0.48;
+      renderer.toneMappingExposure = 1.08;
+    }
+  }
+
+  function animate(now) {
     requestAnimationFrame(animate);
-    const tSec = performance.now() * 0.001;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) * 0.001));
+    lastFrameMs = now;
+    const tSec = now * 0.001;
     radiatorGroup.rotation.y = tSec * 0.06;
     earthMesh.rotation.y = tSec * 0.004;
-    if (tramMode) tramAngle = (tramAngle + 0.0014) % (Math.PI * 2);
-    applyCamera();
+    if (flyMode) flyAngle = (flyAngle + dt * 0.075) % (Math.PI * 2);
+    applyCamera(dt);
     for (const g of gantryGroups.values()) {
       g.userData.beacon.rotation.y = tSec * 1.8;
       const s = 0.8 + 0.35 * Math.sin(tSec * 4.0);
@@ -369,7 +703,7 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     renderer.render(scene, camera);
     updatePlates();
   }
-  animate();
+  requestAnimationFrame(animate);
 
   return {
     async loadModules(items) {
@@ -384,7 +718,12 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
           const tf = berthTransform(item.id);
           root.position.set(tf.x, 0, tf.z);
           root.rotation.y = tf.rotY;
-          root.traverse((obj) => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
+          root.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
+          });
           scene.add(root);
           moduleGroups.set(item.id, root);
 
@@ -405,7 +744,7 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
       }
     },
     focusBerth(id) {
-      tramMode = false;
+      setFlyMode(false);
       const tf = berthTransform(id);
       target.set(tf.x, 4.2, tf.z);
       sphRadius = 48;
@@ -413,17 +752,20 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
       sphPhi = 1.04;
     },
     focusOverview() {
-      tramMode = false;
+      setFlyMode(false);
       target.set(0, -10, -RING_RADIUS * 0.52);
       sphRadius = 365;
       sphTheta = 0.62;
       sphPhi = 1.04;
     },
     toggleSky() {
-      studioMode = !studioMode;
-      tramMode = studioMode;
+      applyLightingMode(!studioMode);
       return studioMode;
     },
+    toggleFly() {
+      return setFlyMode(!flyMode);
+    },
+    setFlyMode,
     setVisibleIds(idSet) {
       for (const [id, g] of moduleGroups.entries()) g.visible = idSet.has(id);
     },

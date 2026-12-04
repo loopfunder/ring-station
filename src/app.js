@@ -10,6 +10,7 @@ const creditsEl = document.getElementById('credits-list');
 const statsEl = document.getElementById('station-stats');
 const filterEl = document.getElementById('tier-filter');
 const skyBtn = document.getElementById('sky-toggle');
+const flyBtn = document.getElementById('fly-ring');
 const overviewBtn = document.getElementById('view-overview');
 const m060Btn = document.getElementById('view-m060');
 const replayBarEl = document.getElementById('replay-bar');
@@ -50,6 +51,11 @@ const viewer = createRingViewer({
   container: stageEl,
   plateLayer,
   onSelect: (id) => renderInspector(id),
+  onFlyChange: (active) => {
+    if (!flyBtn) return;
+    flyBtn.classList.toggle('is-active', active);
+    flyBtn.textContent = active ? 'Stop fly-along' : 'Fly along ring';
+  },
 });
 
 function selectBerth(id, frame = true) {
@@ -182,7 +188,8 @@ function setupReplay() {
 }
 
 filterEl.addEventListener('change', renderList);
-skyBtn.addEventListener('click', () => { skyBtn.textContent = viewer.toggleSky() ? 'Space sky' : 'Studio sky'; });
+skyBtn.addEventListener('click', () => { skyBtn.textContent = viewer.toggleSky() ? 'Orbital lighting' : 'Studio lighting'; });
+flyBtn?.addEventListener('click', () => { viewer.toggleFly(); });
 overviewBtn.addEventListener('click', () => viewer.focusOverview());
 m060Btn.addEventListener('click', () => selectBerth('m060', true));
 
