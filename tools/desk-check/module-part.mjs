@@ -90,7 +90,7 @@ export function verifyPartBundle({ itemId, files, spec, existingFingerprints = [
   const geom = inspectGltfGeometry(gltfFile.text, {
     maxTriangles: Math.max(maxTriangles + 10_000, 75_000),
     maxVertices: limits.max_vertices ?? 160_000,
-    maxTextures: limits.max_textures ?? 8,
+    maxTextures: limits.max_textures ?? 24,
     maxTextureDim: limits.max_texture_dim ?? 1024,
     maxDegenerateRatio: limits.max_degenerate_ratio ?? 0.02,
     requireMaterial: true,

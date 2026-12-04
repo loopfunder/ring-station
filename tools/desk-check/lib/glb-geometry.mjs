@@ -82,6 +82,7 @@ const MAX_STRING_META_CHARS = 256;
 export const ALLOWED_EXTENSIONS = new Set([
   'KHR_texture_transform',
   'KHR_materials_emissive_strength',
+  'KHR_materials_clearcoat',
 ]);
 
 const DATA_BUFFER_URI_RE = /^data:application\/(?:octet-stream|gltf-buffer);base64,([A-Za-z0-9+/]+={0,2})$/;
