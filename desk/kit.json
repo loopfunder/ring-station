@@ -7,16 +7,7 @@
   "slotKind": "bundle",
   "probeFile": "part.gltf",
   "registry": "build-parts-index.mjs",
-  "seedIds": [
-    "m001",
-    "m002",
-    "m003",
-    "m004",
-    "m005",
-    "m006",
-    "m007",
-    "m060"
-  ],
+  "seedIds": [],
   "specs": true,
   "pages": [
     "index.html",
