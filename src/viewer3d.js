@@ -1,6 +1,8 @@
 import * as THREE from '../vendor/three.mjs';
-import { loadEmbeddedGltf } from './gltf-loader.js';
-import { BERTH_COUNT, berthTransform, RING_RADIUS } from './ring-grid.js';
+import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
+import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
+import { BERTH_COUNT, berthTransform, overviewDistance, RING_RADIUS } from './ring-grid.js';
+import { declutterPlates } from './plate-layout.js';
 
 function createEarthTexture() {
   if (typeof document === 'undefined') return null;
@@ -214,11 +216,12 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   scene.background = new THREE.Color(0x03060c);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 5200);
+  const caps = renderCaps(detectBrowserDevice());
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(caps.pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   container.appendChild(renderer.domElement);
@@ -235,7 +238,8 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.85);
   sun.position.set(290, 225, 245);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(caps.shadowMapSize, caps.shadowMapSize);
+  if (!caps.softShadows) sun.shadow.radius = 1;
   sun.shadow.camera.near = 40;
   sun.shadow.camera.far = 1100;
   sun.shadow.camera.left = -280;
@@ -511,6 +515,22 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
 
   const moduleGroups = new Map();
   const plates = new Map();
+  let focusedId = null;
+
+  // Docked modules stream in and out of GPU memory by distance; far ones show a plain hull block.
+  const streamer = createPieceStreamer({
+    caps: { ...caps, maxAnisotropy: Math.min(caps.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()) },
+    proxyColor: 0x56657a,
+    onModel(id, model) {
+      model.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+    },
+  });
+  if (typeof window !== 'undefined') window.__gpuBudget = () => streamer.stats();
   let studioMode = false;
   let flyMode = false;
   let flyAngle = 0.0;
@@ -530,7 +550,10 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   }
 
   // Orbital overview framing the full megastructure & curved Earth horizon
-  const target = new THREE.Vector3(0, -10, -RING_RADIUS * 0.52);
+  const MAX_ORBIT_RADIUS = 900;
+  const overviewRadius = () => Math.min(MAX_ORBIT_RADIUS, overviewDistance(camera.aspect, camera.fov, 1.04));
+  const target = new THREE.Vector3(0, -10, -RING_RADIUS);
+  let overviewMode = true;
   let sphRadius = 365;
   let sphTheta = 0.62;
   let sphPhi = 1.04;
@@ -584,6 +607,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    if (overviewMode) sphRadius = overviewRadius();
   }
   resize();
   window.addEventListener('resize', resize);
@@ -593,6 +617,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   let lastY = 0;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     dragging = true;
+    overviewMode = false;
     setFlyMode(false);
     lastX = e.clientX;
     lastY = e.clientY;
@@ -608,20 +633,34 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
     setFlyMode(false);
-    sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 26, 760);
+    overviewMode = false;
+    sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 26, MAX_ORBIT_RADIUS);
   }, { passive: false });
 
+  const plateProj = new THREE.Vector3();
   function updatePlates() {
     if (!plateLayer) return;
     const w = container.clientWidth || 800;
     const h = container.clientHeight || 520;
-    for (const [, info] of plates.entries()) {
-      const p = info.pos.clone().project(camera);
+    const shown = [];
+    for (const [id, info] of plates.entries()) {
+      const p = plateProj.copy(info.pos).project(camera);
       const visible = info.group.visible && p.z >= -1 && p.z <= 1;
-      info.el.style.display = visible ? 'block' : 'none';
-      if (visible) {
-        info.el.style.transform = `translate(${Math.round((p.x * 0.5 + 0.5) * w)}px, ${Math.round((-p.y * 0.5 + 0.5) * h)}px) translate(-50%, -100%)`;
+      if (!visible) { info.el.style.display = 'none'; continue; }
+      if (!info.size) {
+        info.el.style.display = '';
+        info.size = [info.el.offsetWidth || 160, info.el.offsetHeight || 40];
       }
+      info.x = Math.round((p.x * 0.5 + 0.5) * w);
+      info.y = Math.round((-p.y * 0.5 + 0.5) * h);
+      shown.push({ id, x: info.x, y: info.y, w: info.size[0], h: info.size[1], depth: p.z, pinned: id === focusedId });
+    }
+    const keep = declutterPlates(shown);
+    for (const s of shown) {
+      const info = plates.get(s.id);
+      const on = keep.has(s.id);
+      info.el.style.display = on ? '' : 'none';
+      if (on) info.el.style.transform = `translate(${info.x}px, ${info.y}px) translate(-50%, -100%)`;
     }
   }
 
@@ -700,6 +739,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       const s = 0.8 + 0.35 * Math.sin(tSec * 4.0);
       g.userData.beacon.scale.set(s, s, s);
     }
+    streamer.update(viewFromCamera(camera, flyMode ? desiredLookAt : target));
     renderer.render(scene, camera);
     updatePlates();
   }
@@ -708,43 +748,45 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   return {
     async loadModules(items) {
       for (const item of items) {
-        if (!item.built || !item.part?.gltfUrl) continue;
+        if (!item.built || !item.part?.gltfUrl || moduleGroups.has(item.id)) continue;
         const bay = bayMeshes.get(item.id);
         if (bay) bay.material = builtMat;
-        try {
-          const res = await fetch(item.part.gltfUrl);
-          const gltfJson = await res.json();
-          const root = loadEmbeddedGltf(gltfJson);
-          const tf = berthTransform(item.id);
-          root.position.set(tf.x, 0, tf.z);
-          root.rotation.y = tf.rotY;
-          root.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-            }
-          });
-          scene.add(root);
-          moduleGroups.set(item.id, root);
+        const tf = berthTransform(item.id);
+        const holder = new THREE.Group();
+        holder.position.set(tf.x, 0, tf.z);
+        holder.rotation.y = tf.rotY;
+        scene.add(holder);
+        moduleGroups.set(item.id, holder);
+        const height = item.geometry?.height_m ?? 8;
+        streamer.add({
+          id: item.id,
+          url: item.part.gltfUrl,
+          holder,
+          center: [tf.x, height * 0.5, tf.z],
+          radius: 14,
+          proxySize: [22.6, Math.max(3, height * 0.9), 12.4],
+        });
 
-          const plate = document.createElement('button');
-          plate.type = 'button';
-          plate.className = 'plate';
-          const b = document.createElement('strong');
-          b.textContent = `${item.id.toUpperCase()} · ${item.part.title}`;
-          const s = document.createElement('span');
-          s.textContent = `by ${item.builder || '~ring-seed'}`;
-          plate.append(b, s);
-          plate.addEventListener('click', () => { this.focusBerth(item.id); onSelect?.(item.id); });
-          plateLayer.appendChild(plate);
-          plates.set(item.id, { el: plate, group: root, pos: new THREE.Vector3(tf.x, (item.geometry?.height_m ?? 8) + 2, tf.z) });
-        } catch (err) {
-          console.error('Failed to load module', item.id, err);
-        }
+        const plate = document.createElement('button');
+        plate.type = 'button';
+        plate.className = 'plate';
+        const b = document.createElement('strong');
+        b.textContent = `${item.id.toUpperCase()} · ${item.part.title}`;
+        const s = document.createElement('span');
+        s.textContent = `by ${item.builder || '~ring-seed'}`;
+        plate.append(b, s);
+        plate.addEventListener('click', () => { this.focusBerth(item.id); onSelect?.(item.id); });
+        plateLayer.appendChild(plate);
+        plates.set(item.id, { el: plate, group: holder, pos: new THREE.Vector3(tf.x, height + 2, tf.z) });
       }
+      streamer.update(viewFromCamera(camera, target), { force: true });
+      await streamer.settle();
     },
     focusBerth(id) {
       setFlyMode(false);
+      overviewMode = false;
+      focusedId = id;
+      streamer.setPinned(moduleGroups.has(id) ? [id] : []);
       const tf = berthTransform(id);
       target.set(tf.x, 4.2, tf.z);
       sphRadius = 48;
@@ -753,8 +795,11 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     },
     focusOverview() {
       setFlyMode(false);
-      target.set(0, -10, -RING_RADIUS * 0.52);
-      sphRadius = 365;
+      streamer.setPinned([]);
+      overviewMode = true;
+      focusedId = null;
+      target.set(0, -10, -RING_RADIUS);
+      sphRadius = overviewRadius();
       sphTheta = 0.62;
       sphPhi = 1.04;
     },

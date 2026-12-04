@@ -58,6 +58,13 @@ const viewer = createRingViewer({
   },
 });
 
+// The sector the page opens on: a docked module when there is one, else the m060 showcase berth.
+function heroBerthId() {
+  const items = indexData?.items ?? [];
+  if (items.some((i) => i.id === 'm060' && i.built)) return 'm060';
+  return items.find((i) => i.built)?.id ?? 'm060';
+}
+
 function selectBerth(id, frame = true) {
   renderInspector(id);
   if (frame) viewer.focusBerth(id);
@@ -191,7 +198,7 @@ filterEl.addEventListener('change', renderList);
 skyBtn.addEventListener('click', () => { skyBtn.textContent = viewer.toggleSky() ? 'Orbital lighting' : 'Studio lighting'; });
 flyBtn?.addEventListener('click', () => { viewer.toggleFly(); });
 overviewBtn.addEventListener('click', () => viewer.focusOverview());
-m060Btn.addEventListener('click', () => selectBerth('m060', true));
+m060Btn.addEventListener('click', () => selectBerth(heroBerthId(), true));
 
 const res = await fetch('./parts/index.json');
 indexData = await res.json();
@@ -202,7 +209,7 @@ await viewer.loadModules(indexData.items);
 setupReplay();
 
 const hashId = location.hash.replace(/^#/, '');
-const initialId = indexData.items.some((i) => i.id === hashId) ? hashId : 'm060';
+const initialId = indexData.items.some((i) => i.id === hashId) ? hashId : heroBerthId();
 selectBerth(initialId, true);
 
 const activity = watchActivity({

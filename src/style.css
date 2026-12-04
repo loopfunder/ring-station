@@ -21,6 +21,7 @@ a{color:var(--accent);text-underline-offset:3px}
 .btn.is-active,.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .stage-wrap{position:relative;height:520px;background:#03060c}
 #stage{width:100%;height:100%}
+#stage canvas{display:block;width:100%;height:100%}
 #plate-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .plate{position:absolute;pointer-events:auto;background:rgba(255,255,255,.94);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 .plate span{font-size:11px;color:var(--muted)}
