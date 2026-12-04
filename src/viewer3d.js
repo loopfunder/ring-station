@@ -115,9 +115,39 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     }
   }
 
+  // Tier 1 Live Construction Site: pulsing amber orbital docking gantry on claimed berths
+  const gantryGroups = new Map();
+  const gantryMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9, roughness: 0.35 });
+  function makeGantry(tf) {
+    const g = new THREE.Group();
+    g.position.set(tf.x, 0, tf.z);
+    g.rotation.y = tf.rotY;
+    for (const sx of [-11.5, 11.5]) {
+      for (const sz of [-6.5, 6.5]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 11.5, 0.6), gantryMat);
+        post.position.set(sx, 5.75, sz);
+        g.add(post);
+      }
+    }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(23.6, 0.7, 0.7), gantryMat);
+    beam.position.set(0, 11.5, 0);
+    g.add(beam);
+    const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), gantryMat);
+    beacon.position.set(0, 13.0, 0);
+    g.add(beacon);
+    g.userData = { beacon };
+    return g;
+  }
+
   function animate() {
     requestAnimationFrame(animate);
     applyCamera();
+    const tSec = performance.now() * 0.001;
+    for (const g of gantryGroups.values()) {
+      g.userData.beacon.rotation.y = tSec * 1.8;
+      const s = 0.8 + 0.35 * Math.sin(tSec * 4.0);
+      g.userData.beacon.scale.set(s, s, s);
+    }
     renderer.render(scene, camera);
     updatePlates();
   }
@@ -178,6 +208,19 @@ export function createRingViewer({ container, plateLayer, onSelect }) {
     },
     setVisibleIds(idSet) {
       for (const [id, g] of moduleGroups.entries()) g.visible = idSet.has(id);
+    },
+    setLiveConstruction(liveMap) {
+      const active = liveMap instanceof Map ? liveMap : new Map();
+      for (const [id, g] of gantryGroups.entries()) {
+        if (!active.has(id) || moduleGroups.has(id)) { scene.remove(g); gantryGroups.delete(id); }
+      }
+      for (const id of active.keys()) {
+        if (moduleGroups.has(id) || gantryGroups.has(id)) continue;
+        const tf = berthTransform(id);
+        const g = makeGantry(tf);
+        scene.add(g);
+        gantryGroups.set(id, g);
+      }
     },
   };
 }

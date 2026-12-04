@@ -198,4 +198,4 @@ const hashId = location.hash.replace(/^#/, '');
 const initialId = indexData.items.some((i) => i.id === hashId) ? hashId : 'm060';
 selectBerth(initialId, true);
 
-watchActivity((st) => { liveMap = st.live; renderList(); });
+watchActivity((st) => { liveMap = st.live; viewer.setLiveConstruction(liveMap); renderList(); });
