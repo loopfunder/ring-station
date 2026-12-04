@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ring Station — Photorealistic Orbital Habitat Built in Blender</title>
-  <meta name="description" content="A shared 3D orbital habitat ring sculpted module by module in Blender as verified Rung 1 embedded glTF 2.0 bundles.">
+  <title>Ring Station — Curved Orbital Megastructure Built in Blender</title>
+  <meta name="description" content="A shared curved 3D orbital megastructure ring sculpted sector by sector in Blender as verified 2K PBR glTF 2.0 bundles.">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <a class="brand" href="./">Ring Station</a>
     <nav class="nav">
       <a href="#station-model">3D ring</a>
-      <a href="#berths">All berths</a>
+      <a href="#berths">All sectors</a>
       <a href="#credits">Credits</a>
       <a href="https://loopfunder.com/help-build/ring-station" target="_blank" rel="noopener">Contribute on Loopfunder</a>
     </nav>
@@ -20,20 +20,23 @@
 
   <section class="hero">
     <div>
-      <p class="eyebrow">COLLABORATIVE ORBITAL HABITAT · RUNG 1 BLENDER</p>
-      <h1>One orbital ring, sculpted in Blender.</h1>
-      <p>Sixty 6-degree orbital berths joined end-to-end by precision mating flanges. Every module is modeled in Blender as a PBR glTF 2.0 bundle at Terminator Crane Dock detail and verified automatically before docking.</p>
+      <p class="eyebrow">COLLABORATIVE ORBITAL MEGASTRUCTURE · 2K PBR BLENDER</p>
+      <h1>One curved orbital ring, sculpted in Blender.</h1>
+      <p>Interlocking orbital habitat sectors arranged around a continuous rotating megastructure ring with a central zero-G hub, radial spokes, and copper-gold radiator wings. Every sector is sculpted in Blender as a 2K PBR glTF 2.0 bundle and verified automatically before docking.</p>
       <p id="station-stats" class="stats">Loading orbital manifest…</p>
     </div>
-    <img class="hero-shot" src="./shots/world.jpg" width="1600" height="1000" alt="Curved arc of four Blender-sculpted Ring Station orbital modules including Terminator Crane Dock">
+    <picture>
+      <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg">
+      <img class="hero-shot" src="./shots/world.jpg" width="1000" height="750" alt="Deep-Space Relay Array interlocking orbital habitat sector sculpted in Blender for Ring Station">
+    </picture>
   </section>
 
   <main id="station-model" class="workspace">
     <div class="stage-card">
       <div class="controls">
-        <button id="view-m060" class="btn btn-primary" type="button">Terminator Crane Dock</button>
-        <button id="view-overview" class="btn" type="button">Ring arc overview</button>
-        <button id="sky-toggle" class="btn" type="button">Studio sky</button>
+        <button id="view-m060" class="btn btn-primary" type="button">Focus docked sector</button>
+        <button id="view-overview" class="btn" type="button">Full ring overview</button>
+        <button id="sky-toggle" class="btn" type="button">Orbital lighting</button>
       </div>
       <div class="stage-wrap">
         <div id="stage"></div>
