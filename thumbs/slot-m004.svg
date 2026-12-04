@@ -36,5 +36,5 @@
 
   <text x="18" y="45" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">SECTOR 18° · 3k–18k tris</text>
   <text x="12" y="162" font-family="ui-monospace,monospace" font-size="7.6" fill="#5e564a">24×14m · H ≤ 12m · PBR glTF</text>
-  <text x="228" y="162" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#2c6e5a">DOCKED</text>
+  <text x="228" y="162" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#2c6e5a">OPEN</text>
 </svg>

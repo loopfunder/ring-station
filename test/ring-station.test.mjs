@@ -8,17 +8,23 @@ import { buildIndexData } from '../tools/registry/registry-format.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-test('all eight founding Blender modules pass deterministic module-part verification', () => {
+test('reference Blender sector fixture passes deterministic module-part verification and registry builds cleanly', () => {
   const index = buildIndexData(ROOT, { local: true });
-  assert.equal(index.counts.built, 8);
-  assert.equal(index.counts.open, 23);
-  for (const id of ['m001', 'm002', 'm003', 'm004', 'm005', 'm006', 'm007', 'm060']) {
-    const it = index.items.find((x) => x.id === id);
-    assert.ok(it && it.built, `expected ${id} to be accepted`);
-    assert.ok(existsSync(join(ROOT, `shots/parts/${id}.jpg`)), `missing Cycles photo for ${id}`);
-  }
-  assert.ok(existsSync(join(ROOT, 'shots/world.jpg')));
-  assert.ok(existsSync(join(ROOT, 'shots/world-mobile.jpg')));
+  assert.equal(index.counts.built + index.counts.open, index.counts.total);
+  assert.ok(index.counts.total >= 30);
+
+  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/m001.json'), 'utf8')).spec;
+  const gltfText = readFileSync(join(ROOT, 'test/fixtures/m001/part.gltf'), 'utf8');
+  const metaText = readFileSync(join(ROOT, 'test/fixtures/m001/part.json'), 'utf8');
+  const res = verifyPartBundle({
+    itemId: 'm001',
+    spec,
+    files: [
+      { rel: 'part.gltf', bytes: Buffer.byteLength(gltfText, 'utf8'), text: gltfText },
+      { rel: 'part.json', bytes: Buffer.byteLength(metaText, 'utf8'), text: metaText },
+    ],
+  });
+  assert.equal(res.accepted, true, `fixture rejected: ${res.reason}`);
 });
 
 test('module-part rejects missing flanges and disallowed bundle files', () => {
