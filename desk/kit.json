@@ -4,6 +4,8 @@
   "index": "parts/index.json",
   "checker": "module-part.mjs",
   "stage": "module-part",
+  "slotKind": "bundle",
+  "probeFile": "part.gltf",
   "registry": "build-parts-index.mjs",
   "seedIds": [
     "m001",
