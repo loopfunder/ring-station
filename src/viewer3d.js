@@ -3,71 +3,56 @@ import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
 import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
 import { BERTH_COUNT, berthTransform, overviewDistance, RING_RADIUS } from './ring-grid.js';
 import { declutterPlates } from './plate-layout.js';
+import { createSiteMarkers } from './site-markers.js';
+import { earthTextureSize, earthUv, paintEarthRows } from './earth-texture.js';
 
-function createEarthTexture() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-
-  // Deep orbital ocean bathymetry gradient
-  const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#d8e4ee');
-  grad.addColorStop(0.08, '#17385c');
-  grad.addColorStop(0.28, '#0b3564');
-  grad.addColorStop(0.5, '#0c4882');
-  grad.addColorStop(0.72, '#0a315c');
-  grad.addColorStop(0.92, '#143154');
-  grad.addColorStop(1.0, '#cfdce8');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Subtle sunlit ocean glint bands
-  ctx.fillStyle = 'rgba(42, 118, 178, 0.22)';
-  for (let i = 0; i < 24; i++) {
-    ctx.beginPath();
-    ctx.ellipse((i * 97) % 1024, 110 + ((i * 53) % 290), 90 + (i % 4) * 40, 18 + (i % 3) * 10, 0.12, 0, Math.PI * 2);
-    ctx.fill();
+// Procedural Earth (see earth-texture.js): painted in a worker where the browser allows it,
+// otherwise in short slices between frames, then handed to onReady as a mipmapped sRGB texture.
+function paintEarthTexture(size, onReady) {
+  if (typeof document === 'undefined') return () => {};
+  let cancelled = false;
+  let worker = null;
+  const finish = (data) => {
+    if (cancelled) return;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, size * size * 4), size, size), 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    onReady(tex);
+  };
+  const inSlices = () => {
+    const data = new Uint8ClampedArray(size * size * 4);
+    let row = 0;
+    const step = () => {
+      if (cancelled) return;
+      const t0 = performance.now();
+      while (row < size && performance.now() - t0 < 8) {
+        const next = Math.min(size, row + 8);
+        paintEarthRows(data, size, row, next);
+        row = next;
+      }
+      if (row < size) setTimeout(step, 0);
+      else finish(data);
+    };
+    setTimeout(step, 0);
+  };
+  try {
+    worker = new Worker(new URL('./earth-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => { worker.terminate(); worker = null; finish(e.data.data); };
+    worker.onerror = (e) => { e.preventDefault?.(); worker?.terminate(); worker = null; inSlices(); };
+    worker.postMessage({ size });
+  } catch {
+    worker = null;
+    inSlices();
   }
-
-  // Continental landmasses (muted earth olive, highland ochre, arid terracotta)
-  const continents = [
-    [188, 180, 128, 56, 0.22, 'rgba(66, 88, 66, 0.68)'],
-    [224, 194, 72, 28, 0.15, 'rgba(118, 104, 78, 0.45)'],
-    [324, 240, 92, 48, -0.1, 'rgba(58, 82, 62, 0.65)'],
-    [572, 172, 162, 68, 0.14, 'rgba(68, 88, 64, 0.68)'],
-    [618, 198, 96, 36, 0.06, 'rgba(132, 112, 82, 0.48)'],
-    [714, 272, 108, 52, -0.18, 'rgba(60, 84, 64, 0.64)'],
-    [846, 206, 98, 44, 0.24, 'rgba(72, 92, 68, 0.62)'],
-    [432, 332, 118, 42, -0.06, 'rgba(64, 84, 66, 0.58)'],
-  ];
-  for (const [x, y, rx, ry, rot, fill] of continents) {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Stratospheric jet-stream cloud streaks & cyclonic wisps
-  for (let i = 0; i < 110; i++) {
-    const x = (i * 137) % 1024;
-    const y = 44 + ((i * 73) % 424);
-    const w = 52 + (i % 6) * 34;
-    const h = 5 + (i % 5) * 4;
-    const alpha = 0.12 + (i % 6) * 0.055;
-    ctx.fillStyle = `rgba(232, 242, 252, ${alpha.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.ellipse(x, y, w, h, ((i % 7) - 3) * 0.06, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  return tex;
+  return () => { cancelled = true; worker?.terminate(); };
 }
 
 function createStarSpriteTexture() {
@@ -347,19 +332,40 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   // Curved Earth-horizon limb + layered Rayleigh atmospheric scattering glow below the orbital plane
   const earthGroup = new THREE.Group();
   earthGroup.position.set(-140, -1045, -RING_RADIUS - 250);
-  const earthTex = createEarthTexture();
-  const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(920, 64, 48),
-    new THREE.MeshStandardMaterial({
-      color: earthTex ? 0xffffff : 0x103c6e,
-      map: earthTex,
-      roughness: 0.82,
-      metalness: 0.05,
-      envMapIntensity: 0.35,
-    }),
+  // The texture covers the cap that faces the ring (see earth-texture.js), so the sphere gets
+  // matching UVs.
+  const earthGeo = new THREE.SphereGeometry(920, 96, 64);
+  const earthPos = earthGeo.getAttribute('position');
+  const earthUvAttr = earthGeo.getAttribute('uv');
+  for (let i = 0; i < earthPos.count; i++) {
+    const [u, v] = earthUv(earthPos.getX(i), earthPos.getY(i), earthPos.getZ(i));
+    earthUvAttr.setXY(i, u, v);
+  }
+  earthUvAttr.needsUpdate = true;
+  const earthMat = new THREE.MeshStandardMaterial({
+    color: 0x103c6e,
+    roughness: 0.82,
+    metalness: 0.05,
+    envMapIntensity: 0.35,
+  });
+  const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+  // Point the textured cap at the station; the planet then spins about that same axis.
+  const earthPivot = new THREE.Group();
+  earthPivot.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    earthGroup.position.clone().negate().normalize(),
   );
-  earthMesh.rotation.z = 0.24;
-  earthGroup.add(earthMesh);
+  earthPivot.add(earthMesh);
+  earthGroup.add(earthPivot);
+  paintEarthTexture(
+    earthTextureSize({ tier: caps.tier, maxTextureSize: renderer.capabilities.maxTextureSize }),
+    (tex) => {
+      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), caps.tier === 'desktop' ? 8 : 4);
+      earthMat.map = tex;
+      earthMat.color.setHex(0xffffff);
+      earthMat.needsUpdate = true;
+    },
+  );
 
   const sunDir = sun.position.clone().normalize();
   const innerLimb = new THREE.Mesh(
@@ -667,25 +673,10 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   // Live Construction Site: pulsing amber orbital docking gantry on claimed sectors
   const gantryGroups = new Map();
   const gantryMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9, roughness: 0.35 });
+  // Gantries share their geometry, so removing one never leaves GPU memory behind.
+  const markers = createSiteMarkers();
   function makeGantry(tf) {
-    const g = new THREE.Group();
-    g.position.set(tf.x, 0, tf.z);
-    g.rotation.y = tf.rotY;
-    for (const sx of [-11.5, 11.5]) {
-      for (const sz of [-6.5, 6.5]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 11.5, 0.6), gantryMat);
-        post.position.set(sx, 5.75, sz);
-        g.add(post);
-      }
-    }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(23.6, 0.7, 0.7), gantryMat);
-    beam.position.set(0, 11.5, 0);
-    g.add(beam);
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), gantryMat);
-    beacon.position.set(0, 13.0, 0);
-    g.add(beacon);
-    g.userData = { beacon };
-    return g;
+    return markers.gantry(tf, gantryMat);
   }
 
   function applyLightingMode(isStudio) {
