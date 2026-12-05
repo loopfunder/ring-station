@@ -1,0 +1,42 @@
+{
+  "schema": "loopfunder-remix-project-v1",
+  "kind": "gltf-bundle",
+  "slug": "ring-station",
+  "title": "Ring Station",
+  "site_base": "https://loopfunder.github.io/ring-station/",
+  "repo_url": "https://github.com/loopfunder/ring-station",
+  "catalog": "parts",
+  "id_pattern": "^(?:m(?:00[1-9]|0[1-5][0-9]|060))$",
+  "id_first": "m001",
+  "id_last": "m060",
+  "words": {
+    "item_one": "berth",
+    "built_one": "module",
+    "built_many": "modules",
+    "whole_name": "station"
+  },
+  "licence": {
+    "assets": "CC-BY-4.0",
+    "allowed": [
+      "CC-BY-4.0"
+    ],
+    "code": "Apache-2.0",
+    "credit": "required",
+    "summary": "Every piece is CC-BY-4.0: use, change and sell it, but credit is required. Keep each piece's credit line with your work and say if you changed it.",
+    "credit_line": "3D modules from Ring Station (Loopfunder) by their credited makers, CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "credits_intro": [
+      "Every piece below is CC-BY-4.0. Credit is REQUIRED: keep each piece's line below with",
+      "your work, link the licence, and say if you changed it. A line for the whole set:"
+    ],
+    "files": [
+      "LICENSE",
+      "LICENSE-ASSETS"
+    ]
+  },
+  "grounded": false,
+  "allowed_extensions": [],
+  "used_extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+  ]
+}
