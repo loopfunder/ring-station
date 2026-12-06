@@ -27,14 +27,41 @@ test('reference Blender sector fixture passes deterministic module-part verifica
   assert.equal(res.accepted, true, `fixture rejected: ${res.reason}`);
 });
 
-test('module-part rejects missing flanges and disallowed bundle files', () => {
+test('module-part accepts 3-file bundles with build.py and rejects missing flanges or disallowed bundle files', () => {
   const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/m004.json'), 'utf8')).spec;
+  const gltfText = readFileSync(join(ROOT, 'test/fixtures/m001/part.gltf'), 'utf8');
+  const metaText = readFileSync(join(ROOT, 'test/fixtures/m001/part.json'), 'utf8');
+  const buildPyText = 'import bpy\n';
+  const okWithBuildPy = verifyPartBundle({
+    itemId: 'm004',
+    spec,
+    files: [
+      { rel: 'build.py', bytes: Buffer.byteLength(buildPyText, 'utf8'), text: buildPyText },
+      { rel: 'part.gltf', bytes: Buffer.byteLength(gltfText, 'utf8'), text: gltfText },
+      { rel: 'part.json', bytes: Buffer.byteLength(metaText, 'utf8'), text: metaText },
+    ],
+  });
+  assert.equal(okWithBuildPy.accepted, true, `3-file bundle rejected: ${okWithBuildPy.reason}`);
+  assert.equal(okWithBuildPy.stats.file_count, 3);
+
   const bad = verifyPartBundle({
     itemId: 'm004',
     spec,
     files: [{ rel: 'evil.html', bytes: 10, text: '<script>' }],
   });
   assert.equal(bad.accepted, false);
+
+  const tooMany = verifyPartBundle({
+    itemId: 'm004',
+    spec,
+    files: [
+      { rel: 'build.py', bytes: Buffer.byteLength(buildPyText, 'utf8'), text: buildPyText },
+      { rel: 'part.gltf', bytes: Buffer.byteLength(gltfText, 'utf8'), text: gltfText },
+      { rel: 'part.json', bytes: Buffer.byteLength(metaText, 'utf8'), text: metaText },
+      { rel: 'extra.txt', bytes: 5, text: 'extra' },
+    ],
+  });
+  assert.equal(tooMany.accepted, false);
 });
 
 test('static viewer uses vendored Three.js and zero innerHTML', async () => {
@@ -49,4 +76,15 @@ test('static viewer uses vendored Three.js and zero innerHTML', async () => {
     }
   }
   assert.deepEqual(missing, [], `vendor/three.mjs lacks: ${missing.join(', ')}`);
+});
+
+test('remix configuration preserves CC-BY-4.0 credit requirement and includes LICENSE, LICENSE-MODULES, and NOTICE', () => {
+  const remix = JSON.parse(readFileSync(join(ROOT, 'tools/remix/project.json'), 'utf8'));
+  assert.equal(remix.licence.assets, 'CC-BY-4.0');
+  assert.equal(remix.licence.credit, 'required');
+  assert.deepEqual(remix.licence.files, ['LICENSE', 'LICENSE-MODULES', 'NOTICE']);
+  for (const file of remix.licence.files) {
+    assert.equal(existsSync(join(ROOT, file)), true, `missing licence file ${file}`);
+  }
+  assert.deepEqual(remix.companion_files, ['build.py']);
 });

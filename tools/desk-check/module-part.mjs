@@ -5,9 +5,9 @@ import { geometryDistance, inspectGltfGeometry, MAX_GLTF_BYTES } from './lib/glb
 import { parseStrictJson } from './lib/strict-json.mjs';
 
 export const STAGE = 'module-part';
-export const MAX_BUNDLE_FILES = 2;
+export const MAX_BUNDLE_FILES = 3;
 export const MAX_BUNDLE_BYTES = 2 * 1024 * 1024;
-export const ALLOWED_BUNDLE_FILES = new Set(['part.gltf', 'part.json']);
+export const ALLOWED_BUNDLE_FILES = new Set(['build.py', 'part.gltf', 'part.json']);
 export const ALLOWED_LICENCES = new Set(['CC0-1.0', 'CC-BY-4.0']);
 
 export const TIER_TRIANGLE_RANGES = {
@@ -68,7 +68,7 @@ export function verifyPartBundle({ itemId, files, spec, existingFingerprints = [
   let totalBytes = 0;
   const byName = new Map();
   for (const f of files) {
-    if (!ALLOWED_BUNDLE_FILES.has(f.rel)) return fail(`disallowed bundle file '${f.rel}' (only part.gltf and part.json allowed)`);
+    if (!ALLOWED_BUNDLE_FILES.has(f.rel)) return fail(`disallowed bundle file '${f.rel}' (only build.py, part.gltf, and part.json allowed)`);
     totalBytes += f.bytes;
     byName.set(f.rel, f);
   }
