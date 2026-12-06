@@ -1,6 +1,7 @@
 import { createRingViewer } from './viewer3d.js';
 import { claimUrl, slotLabel, watchActivity } from './activity.js';
 import { makeReplay, replayFrame } from './replay.js';
+import { BERTH_COUNT } from './ring-grid.js';
 
 const stageEl = document.getElementById('stage');
 const plateLayer = document.getElementById('plate-layer');
@@ -202,7 +203,7 @@ m060Btn.addEventListener('click', () => selectBerth(heroBerthId(), true));
 
 const res = await fetch('./parts/index.json');
 indexData = await res.json();
-statsEl.textContent = `${indexData.counts.built} docked · ${indexData.counts.open} open in wave 1 · 60 total orbital berths`;
+statsEl.textContent = `${indexData.counts.built} docked · ${indexData.counts.open} open of the first ${indexData.counts.total} berths · ${BERTH_COUNT} berths on the ring`;
 renderList();
 renderCredits();
 await viewer.loadModules(indexData.items);
