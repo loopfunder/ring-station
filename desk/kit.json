@@ -6,6 +6,11 @@
   "stage": "module-part",
   "slotKind": "bundle",
   "probeFile": "part.gltf",
+  "bundleFiles": [
+    "build.py",
+    "part.gltf",
+    "part.json"
+  ],
   "registry": "build-parts-index.mjs",
   "seedIds": [],
   "specs": true,
