@@ -4,10 +4,41 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 31,
-    "built": 0,
-    "open": 31
+    "built": 5,
+    "open": 26
   },
-  "credits": [],
+  "credits": [
+    {
+      "handle": "~orbital-fabricator",
+      "modules": [
+        {
+          "id": "m004",
+          "title": "Orbital Machine Shop"
+        },
+        {
+          "id": "m005",
+          "title": "Cryogenic Propellant Depot"
+        }
+      ]
+    },
+    {
+      "handle": "~orbital-wright",
+      "modules": [
+        {
+          "id": "m008",
+          "title": "Hydroponic Seed Vault"
+        },
+        {
+          "id": "m009",
+          "title": "Centrifuge Medical Clinic"
+        },
+        {
+          "id": "m010",
+          "title": "Deep-Space Relay Array"
+        }
+      ]
+    }
+  ],
   "items": [
     {
       "id": "m001",
@@ -109,10 +140,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 18,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m004.svg",
+      "built": true,
+      "builder": "~orbital-fabricator",
+      "arrivedAt": "2026-12-03T22:08:00Z",
+      "preview": "shots/parts/m004.jpg",
       "detail": {
         "summary": "Precision fabrication berth with gantry tool bridge, cylindrical lathe pods, external thermal louvres, and twin mating flanges.",
         "tier": "starter",
@@ -130,8 +161,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m004/part.gltf",
+        "metaUrl": "parts/m004/part.json",
+        "title": "Orbital Machine Shop",
+        "note": "Ring Station v2 orbital machine shop sector with double-girder gantry tool bridge, twin cylindrical CNC lathe pods, external thermal radiator louvres, gold Kapton conduits, and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "bd746730882e8c36ab9901a9e96f570b2add1ba0c8e36920511ff17d026ac8b1",
+        "total_bytes": 1977546
+      },
+      "geometry": {
+        "triangles": 14188,
+        "vertices": 25112,
+        "parts": 11,
+        "materials": 9,
+        "textures": 18,
+        "height_m": 13.87,
+        "surface_area_m2": 5924.66,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2125,
+        "distinct_normals": 397,
+        "total_bytes": 1977546,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.00999927520752,
+            -2.0299999713897705,
+            -7.009999752044678
+          ],
+          "max": [
+            12.00999927520752,
+            11.84000015258789,
+            7.009999752044678
+          ],
+          "extent": [
+            24.01999855041504,
+            13.870000123977661,
+            14.019999504089355
+          ]
+        },
+        "fingerprint_hash": "61b9793a28b06ce0a7713c8f076094a8bd5e560867d81c92afe4819badeda71e"
+      }
     },
     {
       "id": "m005",
@@ -140,10 +213,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 24,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m005.svg",
+      "built": true,
+      "builder": "~orbital-fabricator",
+      "arrivedAt": "2026-12-03T22:09:00Z",
+      "preview": "shots/parts/m005.jpg",
       "detail": {
         "summary": "Clustered spherical titanium fuel tanks framed by external pipe manifolds, catwalk grating, and insulated flange collars.",
         "tier": "starter",
@@ -161,8 +234,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m005/part.gltf",
+        "metaUrl": "parts/m005/part.json",
+        "title": "Cryogenic Propellant Depot",
+        "note": "Ring Station v2 cryogenic propellant depot with six frosted spherical titanium fuel tanks, four helium pressurant spheres, external pipe manifolds, catwalk grating, and gold Kapton insulated X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "0bfcd35a56584e8a2c3d06bc712398515858008c0c24218b955e34b81efe9d7e",
+        "total_bytes": 1997158
+      },
+      "geometry": {
+        "triangles": 15640,
+        "vertices": 23272,
+        "parts": 11,
+        "materials": 10,
+        "textures": 21,
+        "height_m": 13.87,
+        "surface_area_m2": 5478.03,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2773,
+        "distinct_normals": 554,
+        "total_bytes": 1997158,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.00999927520752,
+            -2.0299999713897705,
+            -7
+          ],
+          "max": [
+            12.00999927520752,
+            11.84000015258789,
+            7
+          ],
+          "extent": [
+            24.01999855041504,
+            13.870000123977661,
+            14
+          ]
+        },
+        "fingerprint_hash": "a577cdc68c078f6a4bf297e52a2480f6d260b0f43daa6b3a1bfa1c5529cb5069"
+      }
     },
     {
       "id": "m006",
@@ -233,10 +348,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 42,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~orbital-wright",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m008.svg",
+      "preview": "shots/parts/m008.jpg",
       "detail": {
         "summary": "Armored botanical storage module with cylindrical cryo-silos, viewing bridge, and ribbed titanium bulkheads.",
         "tier": "starter",
@@ -254,8 +369,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m008/part.gltf",
+        "metaUrl": "parts/m008/part.json",
+        "title": "Hydroponic Seed Vault",
+        "note": "Interlocking Ring Station v2 armored botanical storage sector with six cylindrical cryo-seed silos, terraced hydroponic gardens, elevated viewing bridge, ribbed titanium bulkheads, and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "840fb716b9a99ddebefd96ebb749ba98bbeaf22dd8529af4ed9170bb06355d8e",
+        "total_bytes": 1632544
+      },
+      "geometry": {
+        "triangles": 14900,
+        "vertices": 24580,
+        "parts": 9,
+        "materials": 9,
+        "textures": 13,
+        "height_m": 13.93,
+        "surface_area_m2": 5869.52,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.3063,
+        "distinct_normals": 404,
+        "total_bytes": 1632544,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -2.080000400543213,
+            -7.0485405921936035
+          ],
+          "max": [
+            12,
+            11.850000381469727,
+            7.0485405921936035
+          ],
+          "extent": [
+            24,
+            13.93000078201294,
+            14.097081184387207
+          ]
+        },
+        "fingerprint_hash": "c1a088f1cc3bb28778246bba16b852d8a36bc7ea3ee66c9acafc6de37c2361c7"
+      }
     },
     {
       "id": "m009",
@@ -264,10 +421,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 48,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~orbital-wright",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m009.svg",
+      "preview": "shots/parts/m009.jpg",
       "detail": {
         "summary": "Clean ceramic-clad orbital clinic featuring recessed observation ports, external oxygen manifolds, and sterile docking vestibule.",
         "tier": "standard",
@@ -285,8 +442,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m009/part.gltf",
+        "metaUrl": "parts/m009/part.json",
+        "title": "Centrifuge Medical Clinic",
+        "note": "Interlocking Ring Station v2 ceramic-clad orbital medical clinic with central sterile docking rotunda, recessed observation ports, external O2 manifold tank racks, biophilic recovery terraces, and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "cdbabcad82b6573778d071aef4bdb991f7cf16d8f0b5ae790ebce1e6121744d0",
+        "total_bytes": 1854760
+      },
+      "geometry": {
+        "triangles": 18748,
+        "vertices": 29072,
+        "parts": 10,
+        "materials": 10,
+        "textures": 15,
+        "height_m": 13.93,
+        "surface_area_m2": 6884.54,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2764,
+        "distinct_normals": 716,
+        "total_bytes": 1854760,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -2.080000400543213,
+            -7.0485405921936035
+          ],
+          "max": [
+            12,
+            11.850000381469727,
+            7.0485405921936035
+          ],
+          "extent": [
+            24,
+            13.93000078201294,
+            14.097081184387207
+          ]
+        },
+        "fingerprint_hash": "3b79d5bcb5c7f7d46d7de19388d3e83011652dcbef6cc58ba6d7d06041574a77"
+      }
     },
     {
       "id": "m010",
@@ -295,10 +494,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 54,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~orbital-wright",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m010.svg",
+      "preview": "shots/parts/m010.jpg",
       "detail": {
         "summary": "Multi-dish communications truss berth with gimbaled antennae, shielded waveguide conduits, and telemetry control bridge.",
         "tier": "standard",
@@ -316,8 +515,50 @@
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m010/part.gltf",
+        "metaUrl": "parts/m010/part.json",
+        "title": "Deep-Space Relay Array",
+        "note": "Interlocking Ring Station v2 multi-dish orbital relay truss sector with three gimbaled parabolic antennae, shielded copper waveguide conduits, glazed telemetry control bridge, and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "3b413d3e90b31858c56c3d797ae0bb0be742e71809f10240a7b89b6454c1be30",
+        "total_bytes": 1620975
+      },
+      "geometry": {
+        "triangles": 15260,
+        "vertices": 24249,
+        "parts": 8,
+        "materials": 8,
+        "textures": 13,
+        "height_m": 13.93,
+        "surface_area_m2": 5621.28,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2661,
+        "distinct_normals": 866,
+        "total_bytes": 1620975,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12,
+            -2.080000400543213,
+            -7.0485405921936035
+          ],
+          "max": [
+            12,
+            11.850000381469727,
+            7.0485405921936035
+          ],
+          "extent": [
+            24,
+            13.93000078201294,
+            14.097081184387207
+          ]
+        },
+        "fingerprint_hash": "f0e40f188567a2b7762be14a93e115d364b6ec2734fb990e4f96e2f48a28dda3"
+      }
     },
     {
       "id": "m011",
