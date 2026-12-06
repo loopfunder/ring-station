@@ -19,5 +19,9 @@
     "LICENSE",
     "LICENSE-MODULES",
     "NOTICE"
-  ]
+  ],
+  "remix": {
+    "grounded": false,
+    "real_scale": false
+  }
 }
