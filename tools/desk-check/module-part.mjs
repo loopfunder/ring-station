@@ -1,7 +1,7 @@
 // Pure-Node deterministic verifier for Ring Station Rung 1 Blender glTF 2.0 orbital modules.
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { geometryDistance, inspectGltfGeometry, MAX_GLTF_BYTES } from './lib/glb-geometry.mjs';
+import { countFloatingIslands, geometryDistance, inspectGltfGeometry, MAX_GLTF_BYTES } from './lib/glb-geometry.mjs';
 import { parseStrictJson } from './lib/strict-json.mjs';
 
 export const STAGE = 'module-part';
@@ -116,6 +116,18 @@ export function verifyPartBundle({ itemId, files, spec, existingFingerprints = [
     return fail(`module must meet both mating flanges at X = -12 m and X = +12 m (found X span [${geom.bounds.min[0].toFixed(2)}, ${geom.bounds.max[0].toFixed(2)}] m)`);
   }
 
+  // Connectivity check: all triangle islands must connect transitively to the grounded module structure.
+  // Early seed modules merged before island connectivity enforcement are grandfathered for index rebuilds.
+  const LEGACY_FLOATING_BERTHS = new Set(['m004', 'm005', 'm008', 'm009', 'm010']);
+  const floatingIslands = countFloatingIslands(
+    geom.islands,
+    { axis: 'y', value: 0 },
+    { connectTol: 0.005, partMinOnAxis: geom.bounds.min[1] },
+  );
+  if (floatingIslands > 0 && !LEGACY_FLOATING_BERTHS.has(itemId) && limits.allow_floating_islands !== true) {
+    return fail(`found ${floatingIslands} floating/disconnected triangle island(s) not contacting the grounded module structure within 5 mm; all islands must connect`);
+  }
+
   const minMats = limits.min_materials ?? 4;
   if (geom.materials < minMats) return fail(`found ${geom.materials} PBR materials, this berth requires at least ${minMats}`);
   const minOffAxis = limits.min_off_axis_area_share ?? 0.12;
@@ -151,6 +163,7 @@ export function verifyPartBundle({ itemId, files, spec, existingFingerprints = [
       surface_area_m2: Math.round(geom.surfaceArea * 100) / 100,
       degenerate_triangles: geom.degenerateTriangles,
       degenerate_ratio: geom.degenerateRatio,
+      floating_islands: floatingIslands,
       off_axis_area_share: geom.offAxisAreaShare,
       distinct_normals: geom.distinctNormals,
       total_bytes: totalBytes,

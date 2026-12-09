@@ -13,11 +13,11 @@ test('reference Blender sector fixture passes deterministic module-part verifica
   assert.equal(index.counts.built + index.counts.open, index.counts.total);
   assert.ok(index.counts.total >= 30);
 
-  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/m001.json'), 'utf8')).spec;
-  const gltfText = readFileSync(join(ROOT, 'test/fixtures/m001/part.gltf'), 'utf8');
-  const metaText = readFileSync(join(ROOT, 'test/fixtures/m001/part.json'), 'utf8');
+  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/m011.json'), 'utf8')).spec;
+  const gltfText = readFileSync(join(ROOT, 'parts/m011/part.gltf'), 'utf8');
+  const metaText = readFileSync(join(ROOT, 'parts/m011/part.json'), 'utf8');
   const res = verifyPartBundle({
-    itemId: 'm001',
+    itemId: 'm011',
     spec,
     files: [
       { rel: 'part.gltf', bytes: Buffer.byteLength(gltfText, 'utf8'), text: gltfText },
@@ -25,6 +25,7 @@ test('reference Blender sector fixture passes deterministic module-part verifica
     ],
   });
   assert.equal(res.accepted, true, `fixture rejected: ${res.reason}`);
+  assert.equal(res.stats.floating_islands, 0);
 });
 
 test('module-part accepts 3-file bundles with build.py and rejects missing flanges or disallowed bundle files', () => {
