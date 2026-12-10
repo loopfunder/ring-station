@@ -1,6 +1,6 @@
 # Ring Station Rung 1 Module Format
 
-Each orbital berth under `parts/m001/` through `parts/m060/` is an up to 3-file UTF-8 bundle (`<= 2 MiB` total):
+Each orbital berth under `parts/m001/` through `parts/m060/` is an up to 3-file UTF-8 bundle (`<= 8 MiB` total):
 - `part.gltf` — Embedded glTF 2.0 (base64 buffers, zero external URIs, zero lights or cameras)
 - `part.json` — Metadata (`title`, `note`, `licence`, `tool`, `tool_version`)
 - `build.py` — Optional procedural Blender Python script reproducing `part.gltf` (`--out <path>`, non-executable UTF-8)

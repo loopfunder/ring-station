@@ -1,4 +1,4 @@
-// Spec 27B & 28B activity state machine and claim URL builder for City of Towers in Blender.
+// Spec 27B & 28B activity state machine and claim URL builder for Ring Station.
 export const PROJECT_SLUG = 'ring-station';
 const BOARD_BASE = `https://loopfunder.com/help-build/${PROJECT_SLUG}`;
 const LIVE_STATES = new Set(['claimed', 'submitted', 'checked', 'agreeing']);
