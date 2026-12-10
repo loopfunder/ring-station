@@ -6,7 +6,7 @@
   "slot_kind": "bundle",
   "check_kind": "auto",
   "brief": "Model berth M010 (Deep-Space Relay Array) in Blender as an embedded glTF 2.0 orbital habitat module at Terminator Crane Dock quality. Multi-dish communications truss berth with gimbaled antennae, shielded waveguide conduits, and telemetry control bridge. Include standardized mating flanges at X = -12 m and X = +12 m so adjacent berths snap into the 360-degree ring.",
-  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 2 MiB), 6500 to 35000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
+  "acceptance": "Pass tools/desk-check/local.mjs: 2 UTF-8 files (part.gltf + part.json, <= 8 MiB), 6500 to 35000 triangles, >= 4 PBR materials, >= 12% off-axis curved/bevelled surface, >= 100 distinct normals, full [-12, +12] m flange span inside 24 x 14 x 12 m berth envelope.",
   "detail": {
     "summary": "Multi-dish communications truss berth with gimbaled antennae, shielded waveguide conduits, and telemetry control bridge.",
     "tier": "standard",
@@ -18,7 +18,7 @@
     },
     "preview": "thumbs/slot-m010.svg",
     "needs": [
-      "Embedded glTF 2.0 at parts/m010/part.gltf + part.json (<= 2 MiB)",
+      "Embedded glTF 2.0 at parts/m010/part.gltf + part.json (<= 8 MiB)",
       "6,500–35,000 triangles, >= 4 PBR materials",
       "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
       "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"

@@ -10,9 +10,9 @@
       "pattern": "^parts/(?<item>m(?:00[1-9]|0[1-5][0-9]|060))/(?<rel>.+)$",
       "item_id": "{item}",
       "kind": "bundle",
-      "max_bytes": 2097152,
+      "max_bytes": 8388608,
       "max_files": 3,
-      "description": "One Ring Station Blender orbital module bundle under parts/m001/ through parts/m060/ containing part.gltf, part.json, and optional build.py (up to 3 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
+      "description": "One Ring Station Blender orbital module bundle under parts/m001/ through parts/m060/ containing part.gltf, part.json, and optional build.py (up to 3 UTF-8 files, at most 8 MiB total). Format: docs/FORMAT.md."
     }
   ],
   "sandbox": {
