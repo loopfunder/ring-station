@@ -1,3 +1,4 @@
+import { buildScenery } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
 import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
@@ -198,6 +199,7 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
 
 export function createRingViewer({ container, plateLayer, onSelect, onFlyChange }) {
   const scene = new THREE.Scene();
+  scene.add(buildScenery());
   scene.background = new THREE.Color(0x03060c);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 5200);
@@ -477,8 +479,8 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     [RING_RADIUS - 7.6, 1.15, -2.0, hullMat],
     [RING_RADIUS + 7.6, 1.15, -2.0, hullMat],
     [RING_RADIUS, 1.9, -4.4, darkTrussMat],
-    [RING_RADIUS - 7.8, 0.55, 11.2, accentMat],
-    [RING_RADIUS + 7.8, 0.55, 11.2, accentMat],
+    [RING_RADIUS - 7.8, 0.23, 11.2, accentMat],
+    [RING_RADIUS + 7.8, 0.23, 11.2, accentMat],
     [RING_RADIUS, 0.35, -2.0, warmGlowMat],
   ]) {
     const torus = new THREE.Mesh(new THREE.TorusGeometry(r, tubeR, 10, 120), mat);
@@ -780,8 +782,8 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       streamer.setPinned(moduleGroups.has(id) ? [id] : []);
       const tf = berthTransform(id);
       target.set(tf.x, 4.2, tf.z);
-      sphRadius = 48;
-      sphTheta = tf.rotY + 0.55;
+      sphRadius = 66;
+      sphTheta = tf.rotY - 0.69;
       sphPhi = 1.04;
     },
     focusOverview() {
