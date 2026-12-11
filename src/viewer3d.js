@@ -1,4 +1,4 @@
-import { buildScenery } from './scenery.js';
+import { buildScenery, tender } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
 import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
@@ -199,7 +199,10 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
 
 export function createRingViewer({ container, plateLayer, onSelect, onFlyChange }) {
   const scene = new THREE.Scene();
-  scene.add(buildScenery());
+  const shuttle = tender();
+  shuttle.rotation.y = .24;
+  const stillShuttle = window.matchMedia('(prefers-reduced-motion: reduce)');
+  scene.add(buildScenery(), shuttle);
   scene.background = new THREE.Color(0x03060c);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 5200);
@@ -723,6 +726,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) * 0.001));
     lastFrameMs = now;
     const tSec = now * 0.001;
+    if (!stillShuttle.matches) shuttle.rotation.y += dt * .021;
     radiatorGroup.rotation.y = tSec * 0.06;
     earthMesh.rotation.y = tSec * 0.004;
     if (flyMode) flyAngle = (flyAngle + dt * 0.075) % (Math.PI * 2);
