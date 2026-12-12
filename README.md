@@ -5,6 +5,8 @@ Ring Station is a shared orbital habitat built one JSON module at a time. Its
 anchor the station, and the first 30 contributor berths are specified in
 `desk/items/`.
 
+[**Designing a berth**](docs/CRAFT.md) shows how three modules make their functions visible from orbit.
+
 ## Take part
 
 Choose an available berth on the Help Build desk. No GitHub account is needed
