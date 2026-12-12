@@ -6,6 +6,8 @@ anchor the station. Check `desk/items/` for the available specifications.
 
 [**Designing a berth**](docs/CRAFT.md) shows how three modules make their functions visible from orbit.
 
+[**A garden in orbit**](docs/SCENE.md) · 10 models in one scene, with maker credits and original files.
+
 ## Take part
 
 Choose an available berth on the Help Build desk. No GitHub account is needed
