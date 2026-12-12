@@ -538,9 +538,9 @@ def build():
     # ---- 2. Pressurised transit corridor along +Y ------------------------------
     CY, CZ, CR = 4.30, 2.40, 1.55
     cor = axis_matrix((0.0, CY, CZ), "X")
-    lathe(hull, [([(CR, -11.0), (CR, 11.0)], False, True)], 32, cor)
+    lathe(hull, [([(CR, -11.0), (CR, 11.0)], False, True)], 26, cor)
     for hx in (-8.4, -4.2, 0.0, 4.2, 8.4):
-        lathe(alloy, [([(CR - 0.04, hx - 0.18), (CR + 0.12, hx), (CR - 0.04, hx + 0.18)], False, False)], 32, cor)
+        lathe(alloy, [([(CR - 0.04, hx - 0.18), (CR + 0.12, hx), (CR - 0.04, hx + 0.18)], False, False)], 26, cor)
     for sx in (-10.0, -6.3, -2.1, 2.1, 6.3, 10.0):
         cbox(hull, (sx, CY, DECK + 0.45), (0.5, 2.6, 1.0), 0.06)  # saddles
         # porthole on the outboard face
@@ -551,7 +551,7 @@ def build():
     crown = CZ + CR
     for k, ty in enumerate((3.75, 4.30, 4.85)):
         r = 0.13 if k != 1 else 0.17
-        sweep(alloy, [(-11.75, ty, crown + r + 0.02), (11.75, ty, crown + r + 0.02)], r, 12, smooth=True)
+        sweep(alloy, [(-11.75, ty, crown + r + 0.02), (11.75, ty, crown + r + 0.02)], r, 9, smooth=True)
         for fx in (-11.55, 11.55):
             cylinder(alloy, (fx, ty, crown + r + 0.02), "X", r + 0.06, -0.08, 0.08, 12)
     for cx_ in (-9.6, -2.8, 2.8, 9.6):
@@ -565,19 +565,19 @@ def build():
         cbox(basalt, (s * 11.90, 0.0, -0.55), (0.14, 9.0, 1.5), 0.05)
         fm = axis_matrix((0.0, CY, CZ), "X" if s > 0 else "-X")
         lathe(alloy, [([(CR - 0.05, 10.85), (CR + 0.55, 11.22), (CR + 0.55, 11.86),
-                        (CR + 0.45, 12.0), (1.20, 12.0), (1.20, 11.84)], False, False)], 32, fm)
-        lathe(hull, [([(1.24, 11.90), (1.15, 11.97), (0.40, 11.97), (0.30, 12.02), (0.0, 12.02)], False, False)], 24, fm)
+                        (CR + 0.45, 12.0), (1.20, 12.0), (1.20, 11.84)], False, False)], 28, fm)
+        lathe(hull, [([(1.24, 11.90), (1.15, 11.898), (0.40, 11.889), (0.30, 11.934), (0.0, 11.934)], False, False)], 24, fm)
         for k in range(12):
             a = TAU * k / 12 + TAU / 24
-            p = fm @ Vector((1.80 * math.cos(a), 1.80 * math.sin(a), 11.98))
+            p = fm @ Vector((1.80 * math.cos(a), 1.80 * math.sin(a), 11.94))
             bolt(hull, p, "X" if s > 0 else "-X", 0.07, 0.06)
         for k in range(4):
             a = TAU * k / 4 + TAU / 8
             p = fm @ Vector((1.98 * math.cos(a), 1.98 * math.sin(a), 11.6))
             cbox(cyan, p, (0.25, 0.22, 0.22))
         # hatch handwheel
-        hp = fm @ Vector((0.0, 0.0, 12.0))
-        torus(enamel, hp, "X", 0.55, 0.05, 14, 4)
+        hp = fm @ Vector((0.0, 0.0, 11.945))
+        torus(enamel, hp, "X", 0.55, 0.05, 12, 4)
         for k in range(4):
             a = TAU * k / 4
             q = hp + Vector((0.0, 0.55 * math.cos(a), 0.55 * math.sin(a)))
@@ -659,15 +659,15 @@ def build():
     for fx, fy, fh in ((8.75, -0.55, 5.0), (10.05, 0.95, 4.2)):
         M = axis_matrix((fx, fy, 0.0), "Z")
         fr = 0.62
-        lathe(hull, [([(0.78, DECK - 0.05), (0.78, DECK + 0.3), (fr, DECK + 0.4)], False, False)], 24, M)
+        lathe(hull, [([(0.78, DECK - 0.05), (0.78, DECK + 0.3), (fr, DECK + 0.4)], False, False)], 16, M)
         prof = [(fr, DECK + 0.3), (fr, fh)]
         for k in range(1, 5):
             t = (k / 4) * (math.pi / 2)
             prof.append((fr * math.cos(t) if k < 4 else 0.0, fh + 0.42 * math.sin(t)))
-        lathe(alloy, [(prof, False, True)], 24, M)
+        lathe(alloy, [(prof, False, True)], 16, M)
         cz_ = fh - 0.9
         lathe(enamel, [([(fr - 0.03, cz_ - 0.12), (fr + 0.14, cz_ - 0.10), (fr + 0.14, cz_ + 0.10),
-                         (fr - 0.03, cz_ + 0.12)], False, False)], 24, M)
+                         (fr - 0.03, cz_ + 0.12)], False, False)], 16, M)
 
     # ---- 5. Process piping -------------------------------------------------------------
     HY = -2.25
@@ -698,8 +698,8 @@ def build():
         path = fillet([(s * 1.0, COLY, 10.75), (s * 1.0, COLY, 11.45), (s * 5.6, COLY, 11.45),
                        (s * 5.6, COLY, tops[s * 5.6] - 0.7)], 0.95, 4)
         sweep(alloy, path, 0.26, 12, caps=(False, False))
-        cylinder(alloy, (s * 5.6, COLY, 9.6), "Z", 0.36, -0.08, 0.08, 12)
-        cylinder(alloy, (s * 3.3, COLY, 11.45), "X", 0.36, -0.08, 0.08, 12)
+        cylinder(alloy, (s * 5.6, COLY, 9.6), "Z", 0.36, -0.08, 0.08, 10)
+        cylinder(alloy, (s * 3.3, COLY, 11.45), "X", 0.36, -0.08, 0.08, 10)
     # brine return from the left polisher into the sphere crown
     brine = fillet([(-6.80, COLY, 5.6), (BX, COLY, 5.6), (BX, COLY, BZ + BR + 0.2)], 0.55, 5)
     sweep(alloy, brine, 0.13, 10, caps=(False, False))
@@ -717,16 +717,16 @@ def build():
         cbox(hull, (px + 0.1, py, DECK + 0.08), (1.9, 1.1, 0.2), 0.04)  # skid
         mm = axis_matrix((px - 0.35, py, 0.95), "X")
         lathe(enamel, [([(0.0, -0.55), (0.30, -0.55), (0.34, -0.50), (0.34, 0.35), (0.26, 0.42),
-                         (0.26, 0.5), (0.0, 0.5)], False, False)], 16, mm)
+                         (0.26, 0.5), (0.0, 0.5)], False, False)], 12, mm)
         cbox(hull, (px - 0.35, py, DECK + 0.36), (0.9, 0.5, 0.36))  # motor foot
         # volute casing
         vm = axis_matrix((px + 0.55, py, 0.0), "Z")
-        lathe(alloy, [([(0.42, DECK + 0.1), (0.42, 1.2), (0.30, 1.28), (0.14, 1.28)], False, True)], 16, vm)
+        lathe(alloy, [([(0.42, DECK + 0.1), (0.42, 1.2), (0.30, 1.28), (0.14, 1.28)], False, True)], 12, vm)
         cbox(cyan, (px - 0.35, py - 0.34, 1.05), (0.18, 0.04, 0.08), 0.0)
         # discharge riser to header A
         riser = fillet([(px + 0.55, py, 1.1), (px + 0.55, py, 1.45), (px + 0.55, HY, 1.45),
                         (px + 0.55, HY, 1.9)], 0.35, 3)
-        sweep(alloy, riser, 0.09, 8, caps=(False, False))
+        sweep(alloy, riser, 0.09, 6, caps=(False, False))
 
     # ---- 7. Service catwalk along the front edge --------------------------------
     CW0, CW1, CWZ = -6.62, -4.85, 0.78
@@ -736,9 +736,9 @@ def build():
     cbox(hull, (0.0, CW0 + 0.02, CWZ + 0.06), (22.4, 0.04, 0.22), 0.0)  # toe board
     posts = [-11.0 + 1.833 * k for k in range(13)]
     for px in posts:
-        sweep(enamel, [(px, CW0 + 0.12, CWZ - 0.04), (px, CW0 + 0.12, CWZ + 1.08)], 0.035, 8, caps=(False, True))
+        sweep(enamel, [(px, CW0 + 0.12, CWZ - 0.04), (px, CW0 + 0.12, CWZ + 1.08)], 0.035, 6, caps=(False, True))
     for rz in (CWZ + 0.55, CWZ + 1.05):
-        sweep(enamel, [(-11.2, CW0 + 0.12, rz), (11.2, CW0 + 0.12, rz)], 0.035, 8)
+        sweep(enamel, [(-11.2, CW0 + 0.12, rz), (11.2, CW0 + 0.12, rz)], 0.035, 6)
     # step blocks up from the deck at each end of the catwalk
     for sx in (-1, 1):
         for k in range(2):
@@ -755,9 +755,9 @@ def build():
         strut(hull, (1.9 * c, COLY + 1.9 * s_, RG - 1.25), (3.05 * c, COLY + 3.05 * s_, RG - 0.08), 0.12)
         if k not in (8,):
             sweep(enamel, [(3.12 * c, COLY + 3.12 * s_, RG - 0.02), (3.12 * c, COLY + 3.12 * s_, RG + 1.08)],
-                  0.035, 8, caps=(False, True))
+                  0.035, 6, caps=(False, True))
     for rz in (RG + 0.55, RG + 1.05):
-        torus(enamel, (0.0, COLY, rz), "Z", 3.12, 0.035, 36, 4)
+        torus(enamel, (0.0, COLY, rz), "Z", 3.12, 0.035, 30, 4)
     # ladder from the deck up to the gallery (front, below post gap)
     LY = COLY - 3.40
     for lx in (-0.28, 0.28):
@@ -788,6 +788,7 @@ ALLOWED_EXT = {"KHR_texture_transform", "KHR_materials_emissive_strength", "KHR_
 
 
 def export_embedded_gltf(out_path: Path):
+    fit_details()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         glb = Path(tmp) / "m011.glb"
@@ -820,6 +821,18 @@ def export_embedded_gltf(out_path: Path):
     doc["buffers"][0]["byteLength"] = len(bn)
     doc["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(bn).decode("ascii")
     doc.setdefault("asset", {})["generator"] = "Ring Station m011 build.py (Blender glTF exporter)"
+    for mat in doc['materials']:
+        if mat['name']=='PatinatedCopperCladding':
+            mat['emissiveFactor']=[.058,.023,.011]
+            mat['extensions']={'KHR_materials_clearcoat': {
+                'clearcoatFactor':.32,'clearcoatRoughnessFactor':.25}}
+        elif mat['name']=='OxideRedSafetyEnamel':
+            mat['emissiveFactor']=[.071,.012,.006]
+        elif mat['name']=='GunmetalHullPlating':
+            mat['emissiveFactor']=[.006,.012,.021]
+        elif mat['name']=='BrushedAlloyPipework':
+            mat['emissiveFactor']=[.019,.024,.034]
+    add_maps(doc)
     out_path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
 
 
@@ -837,6 +850,337 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build()
     export_embedded_gltf(parse_out())
+
+
+
+# Fitted details for this edition. Paths use the same rest pose and
+# animation rig as the original. Dimensions in metres.
+import base64
+import json
+import struct
+import zlib
+import bmesh
+import bpy
+import numpy as np
+from math import acos, atan2, cos, pi, radians, sin, sqrt, tau
+from mathutils import Euler, Matrix, Vector as V
+
+UNIT,TILE,MAPSIZE=1.,2.45,72
+ORIGIN,X,Y,Z=[V(t) for t in ((0,0,0),(1,0,0),(0,1,0),(0,0,1))]
+metalshop={}
+rig=None
+batches={}
+pivots={None:ORIGIN}
+objects=[]
+
+
+def srgb(hexcode):
+    return tuple(((int(hexcode[i:i+2], 16)/255 + .055)/1.055)**2.4 for i in (0,2,4))
+
+
+def material(name, color, metallic, roughness, surface='brushed', *, coat=0., glow=None,
+             iridescent=0., glass=0., nap=0.):
+    """Physical base tints. Surface variation and microrelief are shared by stock type."""
+    metalshop[name] = (color, metallic, roughness, surface, coat, glow, iridescent, glass, nap)
+    return name
+
+
+def frame(axis, along=None):
+    w = V(axis).normalized()
+    if along is None:
+        along = Y if abs(w.dot(X)) > .91 else X
+    u = (V(along)-w*V(along).dot(w)).normalized()
+    return u, w.cross(u), w
+
+
+def loft(mat, sections, closed=False, caps=True, smooth=True, uv=None):
+    """Sweep closed polygonal sections with a continuous UV seam and planar end caps."""
+    vs, fs, tex, smooths = batches.setdefault((rig, mat), ([], [], [], []))
+    seq = [[V(x) for x in section] for section in sections]
+    n, r, start = len(seq[0]), len(seq), len(vs)
+    vs.extend(x for section in seq for x in section)
+    widths = [sum((row[(j+1)%n]-row[j]).length for j in range(n)) for row in seq]
+    widest = seq[widths.index(max(widths))]
+    arc = [0.]
+    for j in range(n):
+        arc.append(arc[-1]+(widest[(j+1)%n]-widest[j]).length)
+    height = [0.]
+    for i in range(r - (not closed)):
+        height.append(height[-1]+sum((a-b).length for a,b in zip(seq[i],seq[(i+1)%r]))/n)
+    scale = uv or TILE
+    uu = max(1, round(arc[-1]/scale)) / max(.00001,arc[-1])
+    vv = (max(1,round(height[-1]/scale))/height[-1] if closed else 1/scale)
+    for i in range(r - (not closed)):
+        lo, hi = start+i*n, start+(i+1)%r*n
+        for j in range(n):
+            k = (j+1)%n
+            fs.append((lo+j, lo+k, hi+k, hi+j))
+            tex.extend([(arc[j]*uu, height[i]*vv), (arc[j+1]*uu, height[i]*vv),
+                        (arc[j+1]*uu,height[i+1]*vv), (arc[j]*uu,height[i+1]*vv)])
+            smooths.append(smooth)
+    if caps and not closed:
+        for i, sign in ((0,-1), (r-1,1)):
+            u = (seq[i][1]-seq[i][0]).normalized()
+            v = u.cross(seq[i][-1]-seq[i][0]).normalized().cross(u)
+            fs.append(tuple(start+i*n+j for j in range(n)[::sign]))
+            tex.extend([(p.dot(u)/scale,p.dot(v)/scale) for p in seq[i][::sign]])
+            smooths.append(False)
+
+
+def turn(mat, pos, profile, n=32, axis=Z, *, closed=False, phase=0, scale=(1,1), smooth=True, along=None):
+    u,v,w = frame(axis,along)
+    ring = [u*(cos(tau*j/n+phase)*scale[0])+v*(sin(tau*j/n+phase)*scale[1]) for j in range(n)]
+    loft(mat, [[V(pos)+w*z+p*r for p in ring] for z,r in profile], closed, smooth=smooth)
+
+
+def rod(mat, a, b, r, n=10, end=None, bevel=0, smooth=True):
+    d = (V(b)-V(a)).length
+    other = r if end is None else end
+    e = min(bevel,r*.8,other*.8,d*.48)
+    contour = [(0,r-e),(e,r),(d-e,other),(d,other-e)] if e else [(0,r),(d,other)]
+    turn(mat, a, contour, n, V(b)-V(a),smooth=smooth)
+
+
+def block(mat, c, dims, bevel=0, rot=(0.,0.,0.)):
+    m = rot if isinstance(rot,Matrix) else Euler(rot).to_matrix()
+    x,y,z = [s/2 for s in dims]
+    e = min(x*.75,y*.75,z*.75,bevel)
+    def row(h,d,k):
+        a,b = x-d,y-d
+        pts = [(a,-b),(a,b),(-a,b),(-a,-b)] if not k else [
+            (a,-b+k),(a,b-k),(a-k,b),(-a+k,b),(-a,b-k),(-a,-b+k),(-a+k,-b),(a-k,-b)]
+        return [V(c)+m@V((u,v,h)) for u,v in pts]
+    rows = [row(-z,0,0),row(z,0,0)] if e==0 else [
+        row(-z,e,e*.42),row(-z+e,0,e),row(z-e,0,e),row(z,e,e*.42)]
+    loft(mat,rows,smooth=False)
+
+
+def mesh_objects():
+    """Build editor-friendly material batches with analytic UVs and crease-aware normals."""
+    for (parent,name),(vs,fs,tex,smooths) in batches.items():
+        label = (parent.name+' - ' if parent else '')+name
+        mesh = bpy.data.meshes.new(label)
+        mesh.from_pydata([(p-pivots[parent])*UNIT for p in vs],[],fs)
+        uv = mesh.uv_layers.new(name='Grain')
+        uv.data.foreach_set('uv',np.asarray(tex,dtype='f').reshape(-1))
+        mesh.polygons.foreach_set('use_smooth', np.array(smooths, dtype=bool))
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.normal_update()
+        for edge in bm.edges:
+            if edge.is_manifold and edge.calc_face_angle() > radians(51):
+                edge.smooth = False
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        ob = bpy.data.objects.new(label,mesh)
+        scene.collection.objects.link(ob)
+        ob.parent = parent
+        mat = bpy.data.materials.get(name)
+        if not mat:
+            mat = bpy.data.materials.new(name)
+            mat.use_nodes = True
+            mat.use_backface_culling = True
+            m = mat.node_tree.nodes['Principled BSDF']
+            tint,metal,rough = metalshop[name][:3]
+            m.inputs['Base Color'].default_value = (*srgb(tint),1)
+            m.inputs['Metallic'].default_value = metal
+            m.inputs['Roughness'].default_value = rough
+        mesh.materials.append(mat)
+        objects.append(ob)
+    print('Mesh triangles:',sum(len(o.data.loop_triangles) for o in objects))
+
+
+def png(rows):
+    """Encode an RGB8 texture without any non-Blender dependencies."""
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    n=len(rows)
+    raw=b''.join(b'\0'+a.tobytes() for a in np.clip(rows,0,255).astype('u1'))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+
+            chunk(b'IDAT',zlib.compress(raw,8))+chunk(b'IEND',b''))
+
+
+def stocks(kind):
+    """Bake seamless local grain, pigment loss, packed metal/roughness and tangent normals."""
+    n=MAPSIZE
+    rng=np.random.default_rng(sum(kind.encode())+207)
+    v,u=np.mgrid[:n,:n]/n
+    def noise(nx,ny):
+        g=rng.uniform(-1,1,(ny,nx))
+        i,j=(u*nx).astype(int),(v*ny).astype(int)
+        x,y=u*nx-i,v*ny-j
+        x,y=x*x*(3-2*x),y*y*(3-2*y)
+        return ((1-y)*((1-x)*g[j,i]+x*g[j,(i+1)%nx])+
+                y*((1-x)*g[(j+1)%ny,i]+x*g[(j+1)%ny,(i+1)%nx]))
+    cloud=noise(5,5)*.6+noise(10,10)*.25+noise(22,22)*.15
+    grain=noise(6,n//2)*.48+noise(3,n)*.52
+    grit=noise(n,n)
+    rough=cloud*.55+grain*.24+grit*.21
+    h=.3*grain+.08*grit+.14*cloud
+    albedo=225+17*cloud+16*grain+4*grit
+    if kind=='walnut':
+        whorl=np.sin(tau*(12*v+cloud*.93+.29*np.sin(2*tau*u)+.17*grain))
+        albedo=199+22*whorl+19*grain+22*cloud+6*grit
+        rough=whorl*.33+.43*grain+.20*grit
+        h=.4*whorl+.32*grain+.13*grit
+    elif kind=='enamel':
+        fleck=np.clip(grit*9-7.3,0,1)
+        albedo=231+15*cloud+7*grit+18*fleck
+        h=.31*cloud+.09*grit+.19*fleck
+        rough=.32*cloud+.11*grit+.2*fleck
+    elif kind=='hammered':
+        dimples=noise(21,21)+noise(42,42)*.38
+        verdigris=np.clip(-2*cloud-.28,0,1)
+        albedo=227+13*dimples-49*verdigris+11*grit
+        rough=.44*verdigris+.3*grit+.45*dimples
+        h=.64*dimples+.08*grit+.23*cloud
+    elif kind=='canvas':
+        warp=np.cos(tau*30*v)
+        weft=np.cos(tau*30*u)
+        weave=.5*(warp+weft)+.57*warp*weft
+        albedo=231+10*cloud+14*weave+8*grit
+        h=.38*weave+.13*grain
+        rough=.21*grit+.44*weave
+    elif kind=='ceramic':
+        rim=np.minimum(np.abs(u-.5),np.abs(v-.5))
+        edge=np.clip(1-rim*n*.67,0,1)
+        albedo=235-57*edge+16*cloud+8*grit
+        rough=.32*grit+.18*edge+.39*cloud
+        h=.04*grit+.11*cloud-.76*edge
+    elif kind=='glass':
+        albedo=248+6*cloud+grit
+        rough=cloud*.22+grit*.12
+        h=.12*cloud+.012*grit
+    dx=np.roll(h,1,axis=1)-np.roll(h,-1,axis=1)
+    dy=np.roll(h,-1,axis=0)-np.roll(h,1,axis=0)
+    norm=np.stack((dx,dy,np.ones_like(h)*2.1),axis=-1)
+    norm/=np.linalg.norm(norm,axis=-1,keepdims=True)
+    rgb=lambda a,b,c: np.stack((a,b,c),axis=-1)
+    one=np.ones_like(h)
+    # Preserve exact neutral grays in the tint map except for copper tarnish.
+    if kind=='hammered':
+        base=rgb(albedo-verdigris*34,albedo+verdigris*11,albedo+verdigris*6)
+    else:
+        base=rgb(albedo,albedo,albedo)
+    return [png(base),png(rgb(one*255,202+68*rough,248+7*grit)),png(127.5*(1+norm))]
+
+
+def add_maps(doc):
+    assets={}
+    def texture_set(kind):
+        if kind not in assets:
+            ids=[]
+            for suffix,pixels in zip(['tint','occlusion-roughness-metal','normal'],stocks(kind)):
+                i=len(doc.setdefault('images',[]))
+                doc['images'].append(dict(name=kind+' '+suffix,mimeType='image/png',
+                    uri='data:image/png;base64,'+base64.b64encode(pixels).decode()))
+                ids.append(len(doc.setdefault('textures',[])))
+                doc['textures'].append(dict(source=i))
+            assets[kind]=ids
+        return assets[kind]
+    used=set(doc.get('extensionsUsed',[]))
+    for mat in doc['materials']:
+        if mat.get("name") not in metalshop:
+            continue
+        color,metal,rough,kind,coat,glow,irid,glass,nap=metalshop[mat['name']]
+        base,mr,normal=texture_set(kind)
+        mat['pbrMetallicRoughness']=dict(baseColorFactor=[*srgb(color),1],
+            baseColorTexture={'index':base},metallicFactor=metal,
+            metallicRoughnessTexture={'index':mr},roughnessFactor=min(1.,rough*1.25))
+        mat['normalTexture']={'index':normal,'scale':{'glass':.1,'enamel':.22,'brushed':.32,
+            'hammered':.42,'ceramic':.32,'walnut':.38}.get(kind,.35)}
+        ex=mat.get('extensions',{})
+        if coat:
+            ex['KHR_materials_clearcoat']=dict(clearcoatFactor=coat,clearcoatRoughnessFactor=.18)
+        if irid:
+            ex['KHR_materials_iridescence']=dict(iridescenceFactor=irid,iridescenceIor=1.42,
+                iridescenceThicknessMinimum=160,iridescenceThicknessMaximum=430)
+        if glass:
+            ex['KHR_materials_transmission']=dict(transmissionFactor=glass)
+            ex['KHR_materials_ior']=dict(ior=1.51)
+        if nap:
+            ex['KHR_materials_sheen']=dict(sheenColorFactor=[v*nap for v in srgb(color)],sheenRoughnessFactor=.68)
+        if glow:
+            tint,strength=glow
+            mat['emissiveFactor']=list(srgb(tint))
+            ex['KHR_materials_emissive_strength']=dict(emissiveStrength=strength)
+        if ex:
+            mat['extensions']=ex
+            used.update(ex)
+    doc['extensionsUsed']=sorted(used)
+
+
+def fit_details():
+    global scene
+    scene=bpy.context.scene
+    scene.frame_set(scene.frame_start)
+    # Fine turquoise-on-brass instruments and numbered bulkhead plaques.
+    teal=material('Kingfisher enamel','167c82',.25,.34,'enamel',coat=.56,glow=('5ba4a7',.15))
+    ivory=material('Ivory dial','f9e1bd',.17,.39,'enamel',coat=.27,glow=('f0c783',.32))
+    brass=material('Spun brass','daa156',.66,.29,coat=.34,glow=('db9a52',.086))
+    ink=material('Ink lacquer','112639',.27,.36,'enamel',coat=.29)
+    ice=material('Deck lights','bcf9ff',.06,.25,glow=('69efff',3.32))
+    # The panel is clocked above the upper gallery. Each raised graduation
+    # has the same tangent direction as the matching sector on the arc.
+    g=V((0,-1.7,8.966))
+    rod(ink,g+Y*.22,g-Y*.11,.617,20)
+    rod(brass,g-Y*.074,g-Y*.199,.574,20)
+    rod(ivory,g-Y*.158,g-Y*.222,.481,20)
+    for i in range(-6,7):
+        a=i*.345
+        p=Z*cos(a)+X*sin(a)
+        block(teal if abs(i)==6 else ink,g+p*.383-Y*.236,
+              (.041,.043,.131 if i%3==0 else .079),rot=(0,a,0))
+    block(ink,g+Z*.092+X*.054-Y*.244,(.054,.049,.586),rot=(0,.53,0))
+    rod(brass,g-Y*.217,g-Y*.302,.089,8)
+    for s in (-1,1):
+        # Ribbed plaques and edge beacons on the deck.
+        for x in (-9.7,-6.,-2.,2.,6.,9.7):
+            p=V((x,6.96*s,-.153))
+            block(teal,p,(2.97,.2,.557))
+            block(ice,p+Y*.121*s,(1.83,.076,.153))
+        # Bulkhead number is recessed behind the flange face.
+        c=X*11.971*s-Y*1.99-Z*.53
+        block(brass,c,(.024,3.26,1.37))
+        block(ink,c+X*.011*s,(.021,3.05,1.22))
+        for j in (-1,1):
+            p=c+Y*j*.49
+            block(ivory,p+X*.022*s,(.014,.141,.86))
+            block(ivory,p+X*.022*s-Z*.421,(.014,.59,.104))
+            block(ivory,p+X*.022*s-Y*.092*s+Z*.362,(.014,.34,.137))
+        # A service livery aligns with each copper column's seam.
+        p=X*5.6*s+Y*.3
+        rod(teal,p+Z*6.12,p+Z*6.85,1.38,24)
+        rod(brass,p+Z*6.08,p+Z*6.24,1.41,24)
+        for i in range(9):
+            block(ivory,p+X*.214-Y*1.37+Z*(2.97+.19*i),(.16 if i%2 else .25,.137,.05))
+        block(teal,p+Y*(-1.348)+Z*6.55,(1.13,.18,.62))
+        block(ice,p+Y*(-1.45)+Z*6.55,(.73,.081,.123))
+        # Striped drop collars under the high manifold.
+        rod(teal,p+Z*9.69,p+Z*10.011,.33,12)
+        rod(brass,p+Z*10.0,p+Z*10.11,.314,10)
+    for j in range(12):
+        a=tau*(j+.5)/12
+        p=Y*.3+(X*cos(a)+Y*sin(a))*3.23+Z*6.54
+        block(teal,p,(.18,.58,.4),rot=(0,0,a))
+        block(ice,p+(X*cos(a)+Y*sin(a))*.09,(.114,.31,.16),rot=(0,0,a))
+    # Direction strips on the rear of each polishing tower.
+    for s in (-1,1):
+        p=V((5.6*s,1.65,6.55))
+        block(teal,p,(1.15,.19,.61))
+        block(ice,p+Y*.114,(.71,.084,.131))
+        # Port markers and amber collars by the two overhead beacons.
+        p=V((s*2.41,.3,11.45))
+        rod(brass,p-X*.171,p+X*.171,.315,10)
+        block(ivory,p+Z*.32,(.31,.32,.128))
+        for y in (-5.5,2.87):
+            c=V((11.873*s,y,-.51))
+            block(teal,c,(.066,1.51,.78))
+            block(ice,c+X*.035*s,(.033,1.2,.11))
+
+    mesh_objects()
 
 
 if __name__ == "__main__":

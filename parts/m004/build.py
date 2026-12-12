@@ -202,7 +202,7 @@ def _make_glass_mat(name):
     bsdf.inputs["Base Color"].default_value = (0.08, 0.16, 0.24, 1.0)
     bsdf.inputs["Metallic"].default_value = 0.12
     bsdf.inputs["Roughness"].default_value = 0.06
-    bsdf.inputs["Alpha"].default_value = 0.22
+    bsdf.inputs["Alpha"].default_value = 0.156
     bsdf.inputs["Coat Weight"].default_value = 0.90
     bsdf.inputs["Coat Roughness"].default_value = 0.04
     return mat
@@ -285,35 +285,6 @@ def add_prism_yz(bm, x0, x1, pts_yz):
     _finalize_shell(bm, part)
 
 
-def add_arch_segment_x(bm, x0, x1, y_rad, z_base, z_peak, thick_r, theta0, theta1, segs=12):
-    """Build a closed curved arch beam spanning [x0, x1] in X, with elliptical profile in YZ."""
-    part = bmesh.new()
-    ring_out_0, ring_in_0, ring_out_1, ring_in_1 = [], [], [], []
-    rx_out = y_rad
-    rz_out = z_peak - z_base
-    rx_in = y_rad - thick_r
-    rz_in = rz_out - thick_r
-    for i in range(segs + 1):
-        t = theta0 + (theta1 - theta0) * (i / segs)
-        ct, st = math.cos(t), math.sin(t)
-        yo, zo = rx_out * ct, z_base + rz_out * st
-        yi, zi = rx_in * ct, z_base + rz_in * st
-        ring_out_0.append(part.verts.new((x0, yo, zo)))
-        ring_in_0.append(part.verts.new((x0, yi, zi)))
-        ring_out_1.append(part.verts.new((x1, yo, zo)))
-        ring_in_1.append(part.verts.new((x1, yi, zi)))
-    for i in range(segs):
-        # outer, inner, x0 side, x1 side
-        part.faces.new([ring_out_0[i], ring_out_0[i + 1], ring_out_1[i + 1], ring_out_1[i]])
-        part.faces.new([ring_in_0[i + 1], ring_in_0[i], ring_in_1[i], ring_in_1[i + 1]])
-        part.faces.new([ring_in_0[i], ring_in_0[i + 1], ring_out_0[i + 1], ring_out_0[i]])
-        part.faces.new([ring_out_1[i], ring_out_1[i + 1], ring_in_1[i + 1], ring_in_1[i]])
-    # end caps
-    part.faces.new([ring_out_0[0], ring_out_1[0], ring_in_1[0], ring_in_0[0]])
-    part.faces.new([ring_in_0[segs], ring_in_1[segs], ring_out_1[segs], ring_out_0[segs]])
-    _finalize_shell(bm, part)
-
-
 def create_mesh_obj(name, bm, mat):
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -383,86 +354,37 @@ def build_chassis_and_shop():
 
     # 2. Twin Mating Flanges at X = -12.0 and X = +12.0
     for sx in (-1.0, 1.0):
-        fx = sx * 11.74
-        # Outer arch flange ring & lower bulkhead
-        add_arch_segment_x(bm_ribs, sx * 11.48 if sx > 0 else -12.0, 12.0 if sx > 0 else -11.48,
-                           7.00, 1.82, 11.84, 1.02, 0.0, math.pi, segs=18)
+        fx = sx * 11.7
         # End bulkhead wall around pressure hatch
         add_box(bm_ribs, fx, 0.0, 0.15, 0.52, 13.6, 3.30)
         # Recessed central dark pressure hatch
-        add_box(bm_carbon, sx * 11.88, 0.0, 0.35, 0.26, 4.85, 2.55)
-        add_box(bm_ribs, sx * 11.82, 0.0, 0.35, 0.16, 4.20, 2.05)
+        add_box(bm_carbon, sx * 11.9, 0.0, 0.35, 0.12, 4.85, 2.55)
+        add_box(bm_ribs, sx * 11.85, 0.0, 0.35, 0.15, 4.20, 2.05)
         # 4 glowing cyan docking alignment latches per flange
         for ly in (-2.68, 2.68):
             for lz in (1.45, -0.55):
                 add_box(bm_cyan, sx * 11.90, ly, lz, 0.18, 0.28, 0.34)
 
-    # 3. Seven Arched Titanium Ribs + Carbon Truss Bracing + Dorsal Spine + Canopy Glazing
-    rib_xs = [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]
-    for rx in rib_xs:
-        x0 = max(-12.0, rx - 0.26)
-        x1 = min(12.0, rx + 0.26)
-        if abs(rx) < 11.5:
-            add_arch_segment_x(bm_ribs, x0, x1, 6.96, 1.82, 11.84, 0.72, 0.0, math.pi, segs=16)
-        # Inner dark carbon truss rib chord
-        add_arch_segment_x(bm_carbon, x0 + 0.06, x1 - 0.06, 6.18, 1.82, 11.12, 0.34, 0.06, math.pi - 0.06, segs=14)
-
-    # Longitudinal carbon purlins & warm light bars along the canopy curve
-    for theta_deg in (24, 52, 74, 106, 128, 156):
-        th = math.radians(theta_deg)
-        py = 6.28 * math.cos(th)
-        pz = 1.82 + 9.25 * math.sin(th)
-        add_box(bm_carbon, 0.0, py, pz, 23.8, 0.22, 0.24, rot_euler=(th, 0.0, 0.0))
-    for theta_deg in (34, 62, 118, 146):
-        th = math.radians(theta_deg)
-        py = 5.95 * math.cos(th)
-        pz = 1.82 + 8.92 * math.sin(th)
-        for bx in bay_centers:
-            add_box(bm_warm, bx, py, pz, 3.30, 0.12, 0.14)
-
-    # Dorsal titanium spine & gold Kapton ridge conduit
-    add_box(bm_ribs, 0.0, 0.0, 11.68, 23.8, 0.92, 0.32)
-    add_cyl(bm_kapton, 0.0, 0.0, 11.68, 0.16, 0.16, 23.8, segs=12, axis="X")
+    # 3. Glazed shop clerestories and east/west transom windows.
+    for i in range(3):
+        x0 = -11.58+i*7.72
+        add_box(bm_glass,x0+7.69,0.,9.49,.078,12.74,2.32)
+        for side in (-1.,1.):
+            add_box(bm_glass,x0+3.86,side*6.17,5.5,7.67,.035,5.29)
+    for sx in (-1.,1.):
+        add_box(bm_glass,sx*11.49,-.66,5.12,.05,11.21,6.52)
     # Side sill gold Kapton thermal conduits (Y = +-6.90, Z = 1.92)
     for side in (-1.0, 1.0):
         add_cyl(bm_kapton, 0.0, side * 6.86, 1.92, 0.20, 0.20, 23.8, segs=12, axis="X")
         for rx in (-10.0, -6.0, -2.0, 2.0, 6.0, 10.0):
             add_cyl(bm_carbon, rx, side * 6.86, 1.92, 0.24, 0.24, 0.24, segs=12, axis="X")
 
-    # Curved OrbitalCanopyGlazing panels spanning the 6 bays (theta 18..162 deg)
-    for i_bay in range(6):
-        bx0 = -11.65 + i_bay * 4.0
-        bx1 = bx0 + 3.30
-        n_seg = 10
-        part = bmesh.new()
-        th0, th1 = math.radians(17.0), math.radians(163.0)
-        r_y, r_z = 6.24, 9.26
-        r0 = []
-        r1 = []
-        for s in range(n_seg + 1):
-            t = th0 + (th1 - th0) * (s / n_seg)
-            py, pz = r_y * math.cos(t), 1.82 + r_z * math.sin(t)
-            r0.append(part.verts.new((bx0, py, pz)))
-            r1.append(part.verts.new((bx1, py, pz)))
-        for s in range(n_seg):
-            part.faces.new([r0[s], r0[s + 1], r1[s + 1], r1[s]])
-        _apply_box_uv(part, 0.2)
-        vmap = {v: bm_glass.verts.new(v.co) for v in part.verts}
-        uv_s = part.loops.layers.uv.verify()
-        uv_d = bm_glass.loops.layers.uv.verify()
-        for f in part.faces:
-            nf = bm_glass.faces.new([vmap[v] for v in f.verts])
-            nf.smooth = True
-            for ls, ld in zip(f.loops, nf.loops):
-                ld[uv_d].uv = ls[uv_s].uv
-        part.free()
-
-    # 4. External Thermal Radiator Louvres (6 bays x 2 sides x 5 amber slats + side frame)
-    for bx in bay_centers:
+    # 4. External Thermal Radiator Louvres (2 end bays x 2 sides x 5 amber slats + side frame)
+    for bx in (-10.,10.):
         for side in (-1.0, 1.0):
             # side louvre frame
-            add_box(bm_carbon, bx - 1.62, side * 6.62, 3.22, 0.14, 0.36, 1.62)
-            add_box(bm_carbon, bx + 1.62, side * 6.62, 3.22, 0.14, 0.36, 1.62)
+            add_box(bm_carbon, bx - 1.62, side * 6.62, 2.92, 0.14, 0.36, 2.36)
+            add_box(bm_carbon, bx + 1.62, side * 6.62, 2.92, 0.14, 0.36, 2.36)
             for k in range(5):
                 lz = 2.52 + k * 0.34
                 add_box(bm_amber, bx, side * 6.66, lz, 3.16, 0.34, 0.10, rot_euler=(side * 0.28, 0.0, 0.0))
@@ -504,13 +426,13 @@ def build_chassis_and_shop():
     for gy in (-3.9, 3.9):
         add_box(bm_carbon, 0.0, gy, 5.45, 22.4, 0.42, 0.48)
         for rx in (-10.0, -6.0, -2.0, 2.0, 6.0, 10.0):
-            add_box(bm_carbon, rx, gy * 1.12, 3.80, 0.34, 0.55, 3.40)
+            add_box(bm_carbon, rx, gy * 1.12, 2.90, 0.34, 0.55, 5.35)
     # Moving double gantry bridge spanning Y across X = -1.2..+1.2
     for gx in (-1.05, 1.05):
         add_box(bm_gantry, gx, 0.0, 6.35, 0.52, 8.80, 0.85, bevel=0.04)
     # End trucks & overhead hoist trolley
-    add_box(bm_gantry, 0.0, -4.15, 6.15, 3.10, 0.65, 0.72, bevel=0.03)
-    add_box(bm_gantry, 0.0, 4.15, 6.15, 3.10, 0.65, 0.72, bevel=0.03)
+    add_box(bm_gantry, 0.0, -4.15, 6.07, 3.10, 0.65, 0.88, bevel=0.03)
+    add_box(bm_gantry, 0.0, 4.15, 6.07, 3.10, 0.65, 0.88, bevel=0.03)
     add_box(bm_carbon, 0.0, 0.0, 7.05, 2.65, 2.15, 0.78, bevel=0.05)
     add_cyl(bm_gantry, 0.0, 0.0, 5.65, 0.55, 0.55, 1.85, segs=16, axis="Z")
     add_cyl(bm_cyan, 0.0, 0.0, 4.65, 0.62, 0.62, 0.22, segs=16, axis="Z")
@@ -518,10 +440,10 @@ def build_chassis_and_shop():
     # Additional carbon truss cross-struts to deliver rich skeletal industrial detail
     for sx in (-8.0, -4.0, 4.0, 8.0):
         for side in (-1.0, 1.0):
-            add_box(bm_carbon, sx, side * 4.9, 4.1, 0.20, 0.20, 2.8, rot_euler=(side * 0.42, 0.0, 0.0))
+            add_box(bm_carbon, sx, side * 4.75, 2.88, 0.20, 0.20, 5.68, rot_euler=(side * 0.3, 0.0, 0.0))
 
     create_mesh_obj("ArmoredKeelHull", bm_hull, mats["ti_hull"])
-    create_mesh_obj("TitaniumArchRibsAndFlanges", bm_ribs, mats["ti_ribs"])
+    create_mesh_obj("TitaniumDeckRibsAndFlanges", bm_ribs, mats["ti_ribs"])
     create_mesh_obj("DarkCarbonTrussAndRails", bm_carbon, mats["carbon"])
     create_mesh_obj("ExternalThermalLouvres", bm_amber, mats["amber"])
     create_mesh_obj("GantryToolBridgeAndCarousels", bm_gantry, mats["amber"])
@@ -538,6 +460,7 @@ def build_chassis_and_shop():
 # ---------------------------------------------------------------------------
 
 def export_embedded_gltf(out_path: Path):
+    fit_details()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmpdir:
         glb_path = Path(tmpdir) / "export.glb"
@@ -581,6 +504,7 @@ def export_embedded_gltf(out_path: Path):
     if doc.get("buffers"):
         doc["buffers"][0]["byteLength"] = len(bin_bytes)
         doc["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(bin_bytes).decode("ascii")
+    add_maps(doc)
     out_path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
 
 
@@ -602,6 +526,439 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_chassis_and_shop()
     export_embedded_gltf(parse_out_arg())
+
+
+
+# Fitted details for this edition. Paths use the same rest pose and
+# animation rig as the original. Dimensions in metres.
+import base64
+import json
+import struct
+import zlib
+import bmesh
+import bpy
+import numpy as np
+from math import acos, atan2, cos, pi, radians, sin, sqrt, tau
+from mathutils import Euler, Matrix, Vector as V
+
+UNIT,TILE,MAPSIZE=1.,2.45,72
+ORIGIN,X,Y,Z=[V(t) for t in ((0,0,0),(1,0,0),(0,1,0),(0,0,1))]
+metalshop={}
+rig=None
+batches={}
+pivots={None:ORIGIN}
+objects=[]
+
+
+def srgb(hexcode):
+    return tuple(((int(hexcode[i:i+2], 16)/255 + .055)/1.055)**2.4 for i in (0,2,4))
+
+
+def material(name, color, metallic, roughness, surface='brushed', *, coat=0., glow=None,
+             iridescent=0., glass=0., nap=0.):
+    """Physical base tints. Surface variation and microrelief are shared by stock type."""
+    metalshop[name] = (color, metallic, roughness, surface, coat, glow, iridescent, glass, nap)
+    return name
+
+
+def frame(axis, along=None):
+    w = V(axis).normalized()
+    if along is None:
+        along = Y if abs(w.dot(X)) > .91 else X
+    u = (V(along)-w*V(along).dot(w)).normalized()
+    return u, w.cross(u), w
+
+
+def sample(n, fn):
+    return [V(fn(i/n)) for i in range(n+1)]
+
+
+def bezier(a, b, c, d, n=14):
+    return sample(n, lambda t: V(a)*(1-t)**3 + V(b)*(3*t*(1-t)**2) + V(c)*(3*t*t*(1-t)) + V(d)*t**3)
+
+
+def loft(mat, sections, closed=False, caps=True, smooth=True, uv=None):
+    """Sweep closed polygonal sections with a continuous UV seam and planar end caps."""
+    vs, fs, tex, smooths = batches.setdefault((rig, mat), ([], [], [], []))
+    seq = [[V(x) for x in section] for section in sections]
+    n, r, start = len(seq[0]), len(seq), len(vs)
+    vs.extend(x for section in seq for x in section)
+    widths = [sum((row[(j+1)%n]-row[j]).length for j in range(n)) for row in seq]
+    widest = seq[widths.index(max(widths))]
+    arc = [0.]
+    for j in range(n):
+        arc.append(arc[-1]+(widest[(j+1)%n]-widest[j]).length)
+    height = [0.]
+    for i in range(r - (not closed)):
+        height.append(height[-1]+sum((a-b).length for a,b in zip(seq[i],seq[(i+1)%r]))/n)
+    scale = uv or TILE
+    uu = max(1, round(arc[-1]/scale)) / max(.00001,arc[-1])
+    vv = (max(1,round(height[-1]/scale))/height[-1] if closed else 1/scale)
+    for i in range(r - (not closed)):
+        lo, hi = start+i*n, start+(i+1)%r*n
+        for j in range(n):
+            k = (j+1)%n
+            fs.append((lo+j, lo+k, hi+k, hi+j))
+            tex.extend([(arc[j]*uu, height[i]*vv), (arc[j+1]*uu, height[i]*vv),
+                        (arc[j+1]*uu,height[i+1]*vv), (arc[j]*uu,height[i+1]*vv)])
+            smooths.append(smooth)
+    if caps and not closed:
+        for i, sign in ((0,-1), (r-1,1)):
+            u = (seq[i][1]-seq[i][0]).normalized()
+            v = u.cross(seq[i][-1]-seq[i][0]).normalized().cross(u)
+            fs.append(tuple(start+i*n+j for j in range(n)[::sign]))
+            tex.extend([(p.dot(u)/scale,p.dot(v)/scale) for p in seq[i][::sign]])
+            smooths.append(False)
+
+
+def turn(mat, pos, profile, n=32, axis=Z, *, closed=False, phase=0, scale=(1,1), smooth=True, along=None):
+    u,v,w = frame(axis,along)
+    ring = [u*(cos(tau*j/n+phase)*scale[0])+v*(sin(tau*j/n+phase)*scale[1]) for j in range(n)]
+    loft(mat, [[V(pos)+w*z+p*r for p in ring] for z,r in profile], closed, smooth=smooth)
+
+
+def rod(mat, a, b, r, n=10, end=None, bevel=0, smooth=True):
+    d = (V(b)-V(a)).length
+    other = r if end is None else end
+    e = min(bevel,r*.8,other*.8,d*.48)
+    contour = [(0,r-e),(e,r),(d-e,other),(d,other-e)] if e else [(0,r),(d,other)]
+    turn(mat, a, contour, n, V(b)-V(a),smooth=smooth)
+
+
+def tube(mat, pts, radius, n=8, ref=None, close=False):
+    pts = list(map(V,pts))
+    profiles = []
+    for j,p in enumerate(pts):
+        w = ((pts[(j+1)%len(pts)] if j<len(pts)-1 or close else p) -
+             (pts[j-1] if j or close else p)).normalized()
+        u,v,w = frame(w,ref)
+        ref = u
+        r = radius[j] if isinstance(radius,(list,tuple)) else radius
+        profiles.append([p+(u*cos(tau*i/n)+v*sin(tau*i/n))*r for i in range(n)])
+    loft(mat,profiles,closed=close)
+
+
+def block(mat, c, dims, bevel=0, rot=(0.,0.,0.)):
+    m = rot if isinstance(rot,Matrix) else Euler(rot).to_matrix()
+    x,y,z = [s/2 for s in dims]
+    e = min(x*.75,y*.75,z*.75,bevel)
+    def row(h,d,k):
+        a,b = x-d,y-d
+        pts = [(a,-b),(a,b),(-a,b),(-a,-b)] if not k else [
+            (a,-b+k),(a,b-k),(a-k,b),(-a+k,b),(-a,b-k),(-a,-b+k),(-a+k,-b),(a-k,-b)]
+        return [V(c)+m@V((u,v,h)) for u,v in pts]
+    rows = [row(-z,0,0),row(z,0,0)] if e==0 else [
+        row(-z,e,e*.42),row(-z+e,0,e),row(z-e,0,e),row(z,e,e*.42)]
+    loft(mat,rows,smooth=False)
+
+
+def mesh_objects():
+    """Build editor-friendly material batches with analytic UVs and crease-aware normals."""
+    for (parent,name),(vs,fs,tex,smooths) in batches.items():
+        label = (parent.name+' - ' if parent else '')+name
+        mesh = bpy.data.meshes.new(label)
+        mesh.from_pydata([(p-pivots[parent])*UNIT for p in vs],[],fs)
+        uv = mesh.uv_layers.new(name='Grain')
+        uv.data.foreach_set('uv',np.asarray(tex,dtype='f').reshape(-1))
+        mesh.polygons.foreach_set('use_smooth', np.array(smooths, dtype=bool))
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.normal_update()
+        for edge in bm.edges:
+            if edge.is_manifold and edge.calc_face_angle() > radians(51):
+                edge.smooth = False
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        ob = bpy.data.objects.new(label,mesh)
+        scene.collection.objects.link(ob)
+        ob.parent = parent
+        mat = bpy.data.materials.get(name)
+        if not mat:
+            mat = bpy.data.materials.new(name)
+            mat.use_nodes = True
+            mat.use_backface_culling = True
+            m = mat.node_tree.nodes['Principled BSDF']
+            tint,metal,rough = metalshop[name][:3]
+            m.inputs['Base Color'].default_value = (*srgb(tint),1)
+            m.inputs['Metallic'].default_value = metal
+            m.inputs['Roughness'].default_value = rough
+        mesh.materials.append(mat)
+        objects.append(ob)
+    print('Mesh triangles:',sum(len(o.data.loop_triangles) for o in objects))
+
+
+def png(rows):
+    """Encode an RGB8 texture without any non-Blender dependencies."""
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    n=len(rows)
+    raw=b''.join(b'\0'+a.tobytes() for a in np.clip(rows,0,255).astype('u1'))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+
+            chunk(b'IDAT',zlib.compress(raw,8))+chunk(b'IEND',b''))
+
+
+def stocks(kind):
+    """Bake seamless local grain, pigment loss, packed metal/roughness and tangent normals."""
+    n=MAPSIZE
+    rng=np.random.default_rng(sum(kind.encode())+207)
+    v,u=np.mgrid[:n,:n]/n
+    def noise(nx,ny):
+        g=rng.uniform(-1,1,(ny,nx))
+        i,j=(u*nx).astype(int),(v*ny).astype(int)
+        x,y=u*nx-i,v*ny-j
+        x,y=x*x*(3-2*x),y*y*(3-2*y)
+        return ((1-y)*((1-x)*g[j,i]+x*g[j,(i+1)%nx])+
+                y*((1-x)*g[(j+1)%ny,i]+x*g[(j+1)%ny,(i+1)%nx]))
+    cloud=noise(5,5)*.6+noise(10,10)*.25+noise(22,22)*.15
+    grain=noise(6,n//2)*.48+noise(3,n)*.52
+    grit=noise(n,n)
+    rough=cloud*.55+grain*.24+grit*.21
+    h=.3*grain+.08*grit+.14*cloud
+    albedo=225+17*cloud+16*grain+4*grit
+    if kind=='walnut':
+        whorl=np.sin(tau*(12*v+cloud*.93+.29*np.sin(2*tau*u)+.17*grain))
+        albedo=199+22*whorl+19*grain+22*cloud+6*grit
+        rough=whorl*.33+.43*grain+.20*grit
+        h=.4*whorl+.32*grain+.13*grit
+    elif kind=='enamel':
+        fleck=np.clip(grit*9-7.3,0,1)
+        albedo=231+15*cloud+7*grit+18*fleck
+        h=.31*cloud+.09*grit+.19*fleck
+        rough=.32*cloud+.11*grit+.2*fleck
+    elif kind=='hammered':
+        dimples=noise(21,21)+noise(42,42)*.38
+        verdigris=np.clip(-2*cloud-.28,0,1)
+        albedo=227+13*dimples-49*verdigris+11*grit
+        rough=.44*verdigris+.3*grit+.45*dimples
+        h=.64*dimples+.08*grit+.23*cloud
+    elif kind=='canvas':
+        warp=np.cos(tau*30*v)
+        weft=np.cos(tau*30*u)
+        weave=.5*(warp+weft)+.57*warp*weft
+        albedo=231+10*cloud+14*weave+8*grit
+        h=.38*weave+.13*grain
+        rough=.21*grit+.44*weave
+    elif kind=='ceramic':
+        rim=np.minimum(np.abs(u-.5),np.abs(v-.5))
+        edge=np.clip(1-rim*n*.67,0,1)
+        albedo=235-57*edge+16*cloud+8*grit
+        rough=.32*grit+.18*edge+.39*cloud
+        h=.04*grit+.11*cloud-.76*edge
+    elif kind=='glass':
+        albedo=248+6*cloud+grit
+        rough=cloud*.22+grit*.12
+        h=.12*cloud+.012*grit
+    dx=np.roll(h,1,axis=1)-np.roll(h,-1,axis=1)
+    dy=np.roll(h,-1,axis=0)-np.roll(h,1,axis=0)
+    norm=np.stack((dx,dy,np.ones_like(h)*2.1),axis=-1)
+    norm/=np.linalg.norm(norm,axis=-1,keepdims=True)
+    rgb=lambda a,b,c: np.stack((a,b,c),axis=-1)
+    one=np.ones_like(h)
+    # Preserve exact neutral grays in the tint map except for copper tarnish.
+    if kind=='hammered':
+        base=rgb(albedo-verdigris*34,albedo+verdigris*11,albedo+verdigris*6)
+    else:
+        base=rgb(albedo,albedo,albedo)
+    return [png(base),png(rgb(one*255,202+68*rough,248+7*grit)),png(127.5*(1+norm))]
+
+
+def add_maps(doc):
+    assets={}
+    def texture_set(kind):
+        if kind not in assets:
+            ids=[]
+            for suffix,pixels in zip(['tint','occlusion-roughness-metal','normal'],stocks(kind)):
+                i=len(doc.setdefault('images',[]))
+                doc['images'].append(dict(name=kind+' '+suffix,mimeType='image/png',
+                    uri='data:image/png;base64,'+base64.b64encode(pixels).decode()))
+                ids.append(len(doc.setdefault('textures',[])))
+                doc['textures'].append(dict(source=i))
+            assets[kind]=ids
+        return assets[kind]
+    used=set(doc.get('extensionsUsed',[]))
+    for mat in doc['materials']:
+        if mat.get("name") not in metalshop:
+            continue
+        color,metal,rough,kind,coat,glow,irid,glass,nap=metalshop[mat['name']]
+        base,mr,normal=texture_set(kind)
+        mat['pbrMetallicRoughness']=dict(baseColorFactor=[*srgb(color),1],
+            baseColorTexture={'index':base},metallicFactor=metal,
+            metallicRoughnessTexture={'index':mr},roughnessFactor=min(1.,rough*1.25))
+        mat['normalTexture']={'index':normal,'scale':{'glass':.1,'enamel':.22,'brushed':.32,
+            'hammered':.42,'ceramic':.32,'walnut':.38}.get(kind,.35)}
+        ex=mat.get('extensions',{})
+        if coat:
+            ex['KHR_materials_clearcoat']=dict(clearcoatFactor=coat,clearcoatRoughnessFactor=.18)
+        if irid:
+            ex['KHR_materials_iridescence']=dict(iridescenceFactor=irid,iridescenceIor=1.42,
+                iridescenceThicknessMinimum=160,iridescenceThicknessMaximum=430)
+        if glass:
+            ex['KHR_materials_transmission']=dict(transmissionFactor=glass)
+            ex['KHR_materials_ior']=dict(ior=1.51)
+        if nap:
+            ex['KHR_materials_sheen']=dict(sheenColorFactor=[v*nap for v in srgb(color)],sheenRoughnessFactor=.68)
+        if glow:
+            tint,strength=glow
+            mat['emissiveFactor']=list(srgb(tint))
+            ex['KHR_materials_emissive_strength']=dict(emissiveStrength=strength)
+        if ex:
+            mat['extensions']=ex
+            used.update(ex)
+    doc['extensionsUsed']=sorted(used)
+
+
+def fit_details():
+    global scene
+    scene=bpy.context.scene
+    scene.frame_set(scene.frame_start)
+    # Three north lights, sloped service panels and an open work bay.
+    orange=material('Flame enamel','eb5929',.27,.32,'enamel',coat=.54,glow=('bf361a',.095))
+    slate=material('Navy powdercoat','253755',.38,.42,'brushed',coat=.23,glow=('506f92',.048))
+    pale=material('Oxide primer','eddac1',.36,.36,'enamel',coat=.31)
+    graphite=material('Gunblue alloy','132238',.55,.37,glow=('466896',.047))
+    brass=material('Aluminium bronze','d98c42',.7,.28,coat=.3)
+    light=material('Task lights','ffe5aa',.08,.28,glow=('ffca6d',3.1))
+    led=material('State indicators','9ef5ff',.13,.36,glow=('65dfff',3.8))
+
+    def rail(mat,a,b,wide,deep=None):
+        line=V(b)-V(a)
+        block(mat,(V(a)+V(b))/2,(wide,deep or wide,line.length),
+              rot=line.to_track_quat('Z','X').to_matrix())
+
+    for s in (-1,1):
+        y=6.37*s
+        block(slate,(0,y,8.24),(23.6,.56,.76),.067)
+        block(orange,(0,y+s*.32,8.5),(23.55,.12,.24))
+        block(light,(0,y+s*.31,7.98),(22.97,.13,.083))
+        block(slate,(0,y,2.22),(23.42,.34,.33))
+        block(light,(0,y,2.36),(22.98,.38,.075))
+        for x in (-11.58,-3.86,3.86,11.58):
+            block(orange,(x,y,5.23),(.64,.67,7.1),.08)
+            block(slate,(x,y+.35*s,5.06),(.33,.08,4.38))
+            for k in (-1,1):
+                z=5.29+2.34*k
+                block(pale,(x,y+s*.35,z),(.56,.13,.33))
+                rod(graphite,(x,y+.36*s,z),(x,y+.49*s,z),.12,8)
+            for k in (-1,1):
+                end=x+k*1.79
+                if abs(end)>11.8: continue
+                rail(brass,(x,y,6.28),(end,y,8.22),.22)
+        # Continuous outer truss supporting the elevated rail running through the shop.
+        for x in (-10,-6,-2,2,6,10):
+            block(orange,(x,4.43*s,5.53),(1.28,.49,.63))
+            block(light,(x,4.7*s,5.54),(.86,.093,.16))
+            rail(slate,(x,4.32*s,5.52),(x,6.26*s,8.15),.24)
+            for k in (-1,1):
+                rail(orange,(x,4.31*s,4.18),(x+k,4.11*s,5.49),.21)
+    for j in range(3):
+        x0=-11.58+7.72*j
+        x=x0+3.86
+        slope=radians(16.7)
+        # A raised front truss and inset inspection cover follow each roof slope.
+        block(graphite,(x,0,9.56),(8.,12.47,.28),rot=(0,-slope,0))
+        for y in (-4.39,-1.47,1.47,4.39):
+            block(slate,(x,y,9.72),(7.57,2.77,.095),rot=(0,-slope,0))
+            for k in (-1,1):
+                block(brass,(x,y+1.18*k,9.79),(7.29,.113,.102),rot=(0,-slope,0))
+            block(pale,(x+.3,y,9.91),(5.12,1.59,.1),rot=(0,-slope,0))
+            for k in range(9):
+                d=(k-4)*.5
+                block(graphite,(x+.3+d,y,9.99+.3*d),(.26,1.33,.11),rot=(0,-slope,0))
+        for y in (-6.31,6.31):
+            block(orange,(x,y,9.62),(8.06,.49,.48),rot=(0,-slope,0))
+            block(slate,(x0+7.71,y,9.56),(.32,.4,2.6))
+            for dx in (1.98,3.92,5.86):
+                rail(slate,(x0+dx,y,8.35),(x0+dx,y,8.54+dx*.298),.21)
+                rail(pale,(x0+dx,y,8.4),(x0+dx+1.82,y,8.57+(dx+1.82)*.29),.14)
+        for y in (-4.,-2.,0.,2.,4.):
+            block(pale,(x0+7.69,y,9.49),(.13,.18,2.36))
+        block(orange,(x0+7.63,0,10.78),(.38,12.86,.43))
+        block(light,(x0+7.5,0,10.77),(.245,12.34,.19))
+        block(slate,(x0,0,8.41),(.44,12.88,.56))
+    # Endposts, radiant extractors with curved vanes and bolted housings.
+    for s in (-1,1):
+        ax=X*s
+        block(slate,(11.51*s,0,8.31),(.42,12.74,.57))
+        block(orange,(11.51*s,0,5.09),(.5,.4,6.64))
+        block(slate,(11.36*s,3.08,5.1),(.46,5.85,6.4),.12)
+        block(orange,(11.62*s,3.08,5.1),(.23,5.22,5.51),.08)
+        c=ax*11.63+Y*3.08+Z*5.1
+        rod(graphite,c,c+ax*.15,2.36,32)
+        turn(brass,c,[(.08,2.2),(.19,2.37),(.31,2.3),(.32,2.13),(.15,2.05)],36,ax,closed=True)
+        turn(pale,c,[(.11,.62),(.25,.71),(.31,.55)],20,ax)
+        rod(led,c+ax*.28,c+ax*.35,.31,16)
+        for i in range(10):
+            a=tau*i/10
+            p=Y*cos(a)+Z*sin(a)
+            q=ax.cross(p)
+            # Slightly twisted blades seated in the hub.
+            rows=[]
+            for r,w,bias,t in ((.5,.14,0,.02),(.9,.23,.07,.055),
+                               (1.65,.34,.03,.073),(1.99,.24,-.11,.025)):
+                rows.append([c+ax*(.246+h+k*t)+p*r+q*(k*w+bias)
+                             for k,h in ((-1,-.026),(-1,.026),(1,.026),(1,-.026))])
+            loft(pale if i in (1,5) else slate if i else orange,rows)
+            d=c+p*2.23
+            rod(light if i%2 else graphite,d+ax*.26,d+ax*.36,.086,6)
+        # Docking doors and threshold hazard paint.
+        for y in (-4.39,4.39):
+            block(slate,(11.94*s,y,.29),(.11,3.21,2.48))
+            for i in range(5):
+                block(orange,(11.973*s,y+(i-2)*.53,.37),(.053,.25,1.47),rot=(.31,0,0))
+            block(light,(11.984*s,y,1.38),(.032,2.92,.14))
+        for i in (-1,1):
+            block(orange,(11.674*s,-2.87+i*2.32,5.05),(.32,.21,6.56))
+        # The aisle is protected by a low picket and a sliding warning rail.
+        for j in range(7):
+            block(brass,((j-3)*3.7,5.98*s,2.71),(.098,.19,1.08))
+        block(brass,(0,5.98*s,3.19),(22.38,.21,.1))
+    # Flexible supply loops and a directional bar on each moving truck.
+    for s in (-1,1):
+        c=Y*4.4*s
+        block(slate,c+Z*6.12,(3.32,.36,.77),.06)
+        for j in range(7):
+            block(orange,c+X*(j-3)*.4+Y*.2*s+Z*6.12,(.21,.1,.7),rot=(0,-.36,0))
+        tube(orange,bezier(c+Z*6.49,c+Z*8.92,Y*2.4*s+Z*7.24,Y*s+Z*7.21),.105,9)
+        tube(graphite,bezier(c+X*.26+Z*6.49,c+X*.26+Z*8.35,
+                              Y*2.4*s+X*.26+Z*7.13,Y*s+X*.26+Z*7.13),.089,8)
+        for i in (-1,1):
+            b=X*1.16*i+Z*6.13+Y*4.62*s
+            rod(pale,b-Y*.2*s,b+Y*.08*s,.24,12)
+            rod(led,b+Y*.06*s,b+Y*.105*s,.142,10)
+    # Enamel berth numbers and recessed lower guard bars on both end doors.
+    for s in (-1,1):
+        for j,segments in enumerate(('abcedf','bcfg')):
+            for seg in segments:
+                u,v,w,h={'a':(0,.7,.87,.15),'b':(.39,.35,.16,.71),'c':(.39,-.35,.16,.71),
+                         'd':(0,-.7,.87,.15),'e':(-.39,-.35,.16,.71),'f':(-.39,.35,.16,.71),
+                         'g':(0,0,.87,.15)}[seg]
+                block(pale,(11.97*s,s*(u+j*1.24-.62),.78+.79*v),(.053,w,.82*h))
+        block(orange,(11.96*s,0,.09),(.076,4.29,.12))
+        for k in (-1,1):
+            for y in (-1.99,1.99):
+                rod(brass,(11.91*s,y,.36+k*.93),(11.988*s,y,.36+k*.93),.1,7)
+        for j in (-8.,0.,8.):
+            p=V((j,6.72*s,8.13))
+            block(orange,p,(1.45,.18,.67),.046)
+            for i in (-1,0,1):
+                block(pale,p+Y*.094*s+X*.32*i,(.16,.04,.49),rot=(0,.32,0))
+        for x in (-6.,-2.,2.,6.):
+            c=V((x,6.98*s,.58))
+            block(graphite,c,(1.32,.104,.54),.04)
+            for j in (-1,0,1):
+                block(led,c+Y*s*.063+X*.36*j,(.19,.04,.26))
+            for u in (-1,1):
+                block(orange,c+X*u*1.17-Y*.041*s,(.48,.18,.81),.04)
+                rod(graphite,c+X*1.17*u,c+X*1.17*u+Y*.127*s,.14,8)
+    # Bright seals are fitted to the lower edge of the roof clerestories.
+    for i in range(3):
+        x=-3.86+7.72*i
+        block(orange,(x,0,8.61),(.36,12.61,.28))
+        block(light,(x+.18,0,8.72),(.13,12.58,.083))
+
+    mesh_objects()
 
 
 if __name__ == "__main__":

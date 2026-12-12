@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 31,
-    "built": 5,
-    "open": 26
+    "built": 10,
+    "open": 21
   },
   "credits": [
     {
@@ -18,6 +18,23 @@
         {
           "id": "m005",
           "title": "Cryogenic Propellant Depot"
+        }
+      ]
+    },
+    {
+      "handle": "~loopfunder-team",
+      "modules": [
+        {
+          "id": "m007",
+          "title": "Solstice Solar Wing"
+        },
+        {
+          "id": "m015",
+          "title": "Lucent Algae Gallery"
+        },
+        {
+          "id": "m030",
+          "title": "Parallax Telescope Hall"
         }
       ]
     },
@@ -35,6 +52,24 @@
         {
           "id": "m010",
           "title": "Deep-Space Relay Array"
+        }
+      ]
+    },
+    {
+      "handle": "~studio-vet-alpha",
+      "modules": [
+        {
+          "id": "m011",
+          "title": "Water Reclamation Plant"
+        }
+      ]
+    },
+    {
+      "handle": "~kestrel-workshop",
+      "modules": [
+        {
+          "id": "m014",
+          "title": "Geological Core Archive"
         }
       ]
     }
@@ -62,7 +97,7 @@
         },
         "preview": "shots/parts/m001.jpg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m001/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m001/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -93,7 +128,7 @@
         },
         "preview": "shots/parts/m002.jpg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m002/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m002/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -124,7 +159,7 @@
         },
         "preview": "shots/parts/m003.jpg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m003/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m003/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -155,7 +190,7 @@
         },
         "preview": "thumbs/slot-m004.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m004/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m004/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -169,41 +204,42 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "5b40164cdfaeb7ae6662baf8abf14619e35bb39ab974db78b29b31a3671fe2fa",
-        "total_bytes": 843035
+        "bundle_sha256": "14ac5f8e4539dbb7a968794014dbcea8802e1c96c66354c4ae140b1483c2d090",
+        "total_bytes": 1735428
       },
       "geometry": {
-        "triangles": 7612,
-        "vertices": 12320,
-        "parts": 11,
-        "materials": 9,
-        "textures": 18,
-        "height_m": 13.87,
-        "surface_area_m2": 4857.39,
+        "triangles": 17872,
+        "vertices": 29358,
+        "parts": 18,
+        "materials": 16,
+        "textures": 24,
+        "height_m": 13.04,
+        "surface_area_m2": 7795.61,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2597,
-        "distinct_normals": 162,
-        "total_bytes": 843035,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.2751,
+        "distinct_normals": 724,
+        "total_bytes": 1735428,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.010000228881836,
+            -12,
             -2.0299999713897705,
-            -7.099999904632568
+            -7.10699987411499
           ],
           "max": [
-            12.010000228881836,
-            11.840001106262207,
-            7.099999904632568
+            12,
+            11.007940292358398,
+            7.10699987411499
           ],
           "extent": [
-            24.020000457763672,
-            13.870001077651978,
-            14.199999809265137
+            24,
+            13.037940263748169,
+            14.21399974822998
           ]
         },
-        "fingerprint_hash": "eadf39fb2950ed1aa831fd649b7e2c29ed7f6c339676ed4fcf77e72aa4ccd4d5"
+        "fingerprint_hash": "eea8d922cc4cdf2fd3378c0a846343ccd6695eb9f11abd46ed5b054694d3df57"
       }
     },
     {
@@ -228,7 +264,7 @@
         },
         "preview": "thumbs/slot-m005.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m005/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m005/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -242,41 +278,42 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "4b8b34647225c48a6aa93bb37503d882f405850111cb5a324f45039ad0d69e04",
-        "total_bytes": 956058
+        "bundle_sha256": "3dcce7094cc94630f9844b04263bddb74824e51bf5ca61c3d199517063908d4b",
+        "total_bytes": 1485647
       },
       "geometry": {
-        "triangles": 11560,
-        "vertices": 13773,
-        "parts": 11,
-        "materials": 10,
-        "textures": 21,
-        "height_m": 13.87,
-        "surface_area_m2": 4842.78,
+        "triangles": 17804,
+        "vertices": 23822,
+        "parts": 18,
+        "materials": 17,
+        "textures": 24,
+        "height_m": 12.69,
+        "surface_area_m2": 5618.93,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2919,
-        "distinct_normals": 556,
-        "total_bytes": 956058,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.1769,
+        "distinct_normals": 566,
+        "total_bytes": 1485647,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.089469909667969,
+            -12,
             -2.0299999713897705,
-            -7.019999980926514
+            -7.150000095367432
           ],
           "max": [
-            12.089469909667969,
-            11.840001106262207,
-            7.019999980926514
+            12,
+            10.65999984741211,
+            7.150000095367432
           ],
           "extent": [
-            24.178939819335938,
-            13.870001077651978,
-            14.039999961853027
+            24,
+            12.68999981880188,
+            14.300000190734863
           ]
         },
-        "fingerprint_hash": "ba993952f8c3dbf41ddcea7c2c699b92c0cd6c71e3e7d02e92290ccdc314f6ec"
+        "fingerprint_hash": "09d699ddeb77c9831236f0167b5bdd145396d9c77303dafb60b04a158af02dac"
       }
     },
     {
@@ -301,7 +338,7 @@
         },
         "preview": "thumbs/slot-m006.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m006/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m006/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -317,10 +354,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 36,
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
-      "preview": "thumbs/slot-m007.svg",
+      "built": true,
+      "builder": "~loopfunder-team",
+      "arrivedAt": "2026-12-03T22:11:00Z",
+      "preview": "shots/parts/m007.jpg",
       "detail": {
         "summary": "Stepped parabolic solar concentrator mirrors mounted above a pressurized heat-exchanger spine with copper cooling pipes.",
         "tier": "standard",
@@ -332,14 +369,57 @@
         },
         "preview": "thumbs/slot-m007.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m007/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m007/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m007/part.gltf",
+        "metaUrl": "parts/m007/part.json",
+        "title": "Solstice Solar Wing",
+        "note": "Three stepped parabolic mirrors share a pressurized spine. Copper returns curl around the heat exchangers below, and amber docking lamps mark the two flange faces at either end of the 24 m berth.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "58c994fe56c97e16b5c3856728a701393e7865193aa57789959daa613332e3dd",
+        "total_bytes": 2008476
+      },
+      "geometry": {
+        "triangles": 34480,
+        "vertices": 42644,
+        "parts": 131,
+        "materials": 13,
+        "textures": 15,
+        "height_m": 12.67,
+        "surface_area_m2": 3536.03,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.5888,
+        "distinct_normals": 1474,
+        "total_bytes": 2008476,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12,
+            -1.5600000619888306,
+            -5.710000038146973
+          ],
+          "max": [
+            12,
+            11.106049537658691,
+            5.710000038146973
+          ],
+          "extent": [
+            24,
+            12.666049599647522,
+            11.420000076293945
+          ]
+        },
+        "fingerprint_hash": "2bfdb4d58ed604a8e759d13893ceef812253e8be97f09114aab299b349d815e8"
+      }
     },
     {
       "id": "m008",
@@ -363,7 +443,7 @@
         },
         "preview": "thumbs/slot-m008.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m008/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m008/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -377,41 +457,42 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "1bfe411e85c1db750ff2196118f5f55976a06d412e789f725fa40bf5f6d8f0ef",
-        "total_bytes": 585918
+        "bundle_sha256": "519f1b55731a491e8e8ce12a6ea149a38543ab1ea8f128d48f479e74a4088d17",
+        "total_bytes": 1513852
       },
       "geometry": {
-        "triangles": 5848,
-        "vertices": 9216,
-        "parts": 9,
-        "materials": 9,
-        "textures": 13,
-        "height_m": 13.92,
-        "surface_area_m2": 4855.46,
+        "triangles": 17956,
+        "vertices": 26072,
+        "parts": 17,
+        "materials": 17,
+        "textures": 22,
+        "height_m": 14.1,
+        "surface_area_m2": 5379.87,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2357,
-        "distinct_normals": 110,
-        "total_bytes": 585918,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.2507,
+        "distinct_normals": 1277,
+        "total_bytes": 1513852,
         "file_count": 3,
         "bounds": {
           "min": [
             -12,
-            -2.069999933242798,
-            -7.019999980926514
+            -2.009999990463257,
+            -7.125999927520752
           ],
           "max": [
             12,
-            11.850000381469727,
-            7.019999980926514
+            12.094393730163574,
+            7.125999927520752
           ],
           "extent": [
             24,
-            13.920000314712524,
-            14.039999961853027
+            14.104393720626831,
+            14.251999855041504
           ]
         },
-        "fingerprint_hash": "9fd03df38c29f977ddd01bd4bb18168ff1e3d250f1c9a90711f0cfd58ca78dc3"
+        "fingerprint_hash": "267461adae295f14b407aa11e4631fbfc537e87a95e6470949791629b82e149e"
       }
     },
     {
@@ -436,7 +517,7 @@
         },
         "preview": "thumbs/slot-m009.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m009/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m009/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -450,41 +531,42 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "776b5312a91b02258effc50c53d33ba821532e9d8eae42d2e1d0b9dd990b49f8",
-        "total_bytes": 981151
+        "bundle_sha256": "c57679db6b3784dfd909215b232a3e20d75ac3a9974ceea1cd62c8873a92a0e4",
+        "total_bytes": 2051700
       },
       "geometry": {
-        "triangles": 12292,
-        "vertices": 16804,
-        "parts": 10,
-        "materials": 10,
-        "textures": 15,
-        "height_m": 13.92,
-        "surface_area_m2": 5040.6,
+        "triangles": 26544,
+        "vertices": 36519,
+        "parts": 21,
+        "materials": 20,
+        "textures": 24,
+        "height_m": 13.58,
+        "surface_area_m2": 7770.22,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2856,
-        "distinct_normals": 330,
-        "total_bytes": 981151,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.2534,
+        "distinct_normals": 1090,
+        "total_bytes": 2051700,
         "file_count": 3,
         "bounds": {
           "min": [
             -12,
-            -2.069999933242798,
-            -7.039999961853027
+            -2.009999990463257,
+            -7.182999610900879
           ],
           "max": [
             12,
-            11.850000381469727,
-            7.039999961853027
+            11.567999839782715,
+            7.182999610900879
           ],
           "extent": [
             24,
-            13.920000314712524,
-            14.079999923706055
+            13.577999830245972,
+            14.365999221801758
           ]
         },
-        "fingerprint_hash": "9913fdb7927a6f88eb8f9af6ce22552023b749339e9b46b643d6d4163c41d5c4"
+        "fingerprint_hash": "8b2c819b51b26384138dab077079c79b55970a4e72df5f503ae913d7e45a4cf4"
       }
     },
     {
@@ -509,7 +591,7 @@
         },
         "preview": "thumbs/slot-m010.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m010/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m010/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -523,41 +605,42 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "d9dd70dc52f81c9caeb8129b844c4921435abdcf960d939ab0a5befedd8f6ddc",
-        "total_bytes": 707481
+        "bundle_sha256": "d1a634417e04c3f33bd20ee28d470b3224d960ceb4fe376a9074faa80a304fa5",
+        "total_bytes": 1907221
       },
       "geometry": {
-        "triangles": 9140,
-        "vertices": 11384,
-        "parts": 8,
-        "materials": 8,
-        "textures": 13,
-        "height_m": 13.92,
-        "surface_area_m2": 4452.9,
+        "triangles": 26248,
+        "vertices": 33684,
+        "parts": 15,
+        "materials": 15,
+        "textures": 22,
+        "height_m": 13.6,
+        "surface_area_m2": 5641.96,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2466,
-        "distinct_normals": 887,
-        "total_bytes": 707481,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.1798,
+        "distinct_normals": 1743,
+        "total_bytes": 1907221,
         "file_count": 3,
         "bounds": {
           "min": [
             -12,
-            -2.069999933242798,
-            -7.019999980926514
+            -2.009999990463257,
+            -7.178999900817871
           ],
           "max": [
             12,
-            11.850000381469727,
-            7.019999980926514
+            11.593090057373047,
+            7.178999900817871
           ],
           "extent": [
             24,
-            13.920000314712524,
-            14.039999961853027
+            13.603090047836304,
+            14.357999801635742
           ]
         },
-        "fingerprint_hash": "249af0d30b6c57e9905b143348e6ff80999b0eff15709b11a7c11b2a15ab49d4"
+        "fingerprint_hash": "49ac82d92b247cbabb06896845e95f4a7c80bf8d4d8e397ba566212e20a9b322"
       }
     },
     {
@@ -567,10 +650,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 60,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~studio-vet-alpha",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m011.svg",
+      "preview": "shots/parts/m011.jpg",
       "detail": {
         "summary": "Industrial distillation berth with vertical filtration columns, brushed alloy piping, and deck-level service catwalk.",
         "tier": "starter",
@@ -582,14 +665,57 @@
         },
         "preview": "thumbs/slot-m011.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m011/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m011/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m011/part.gltf",
+        "metaUrl": "parts/m011/part.json",
+        "title": "Water Reclamation Plant",
+        "note": "Ring Station water reclamation berth: patinated copper vapour-compression still with ring gallery, twin polishing columns, brine concentrator sphere, brushed alloy headers, feed pumps, front service catwalk and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "8acd26a30fcdef62c9ec50eddacfcf0b4565b93dbff86ef3fb810edd9969f941",
+        "total_bytes": 1719152
+      },
+      "geometry": {
+        "triangles": 17998,
+        "vertices": 27209,
+        "parts": 15,
+        "materials": 15,
+        "textures": 24,
+        "height_m": 13.81,
+        "surface_area_m2": 3270.63,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.3291,
+        "distinct_normals": 1264,
+        "total_bytes": 1719152,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12,
+            -1.9749999046325684,
+            -7.11899995803833
+          ],
+          "max": [
+            12,
+            11.833999633789062,
+            7.11899995803833
+          ],
+          "extent": [
+            24,
+            13.80899953842163,
+            14.23799991607666
+          ]
+        },
+        "fingerprint_hash": "f7b5aa06dfd050829a8730668ea65bd64a08e66ce9401f1b5a147e1fe1e322c5"
+      }
     },
     {
       "id": "m012",
@@ -613,7 +739,7 @@
         },
         "preview": "thumbs/slot-m012.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m012/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m012/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -644,7 +770,7 @@
         },
         "preview": "thumbs/slot-m013.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m013/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m013/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -660,10 +786,10 @@
       "tier": "starter",
       "points": 6,
       "sector_angle_deg": 78,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~kestrel-workshop",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m014.svg",
+      "preview": "shots/parts/m014.jpg",
       "detail": {
         "summary": "Sample curation vault with external armored rock-core canisters, overhead rail hoist, and backlit specimen gallery.",
         "tier": "starter",
@@ -675,14 +801,57 @@
         },
         "preview": "thumbs/slot-m014.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m014/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m014/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m014/part.gltf",
+        "metaUrl": "parts/m014/part.json",
+        "title": "Geological Core Archive",
+        "note": "Armoured sample-curation vault with six banded rock-core canisters, an overhead A-frame rail hoist with trolley and hook, a backlit specimen gallery of glazed core sections, pressurised corridor and X = +/-12 m mating flanges.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "4.2.3",
+        "bundle_sha256": "c4c7c08895063d0e920ba8ed4160761575529088e800a6a26649e6817e12e1e2",
+        "total_bytes": 1924029
+      },
+      "geometry": {
+        "triangles": 17900,
+        "vertices": 22997,
+        "parts": 126,
+        "materials": 9,
+        "textures": 18,
+        "height_m": 12.24,
+        "surface_area_m2": 3957.52,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.1959,
+        "distinct_normals": 711,
+        "total_bytes": 1924029,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12,
+            -2.0999999046325684,
+            -6.994999885559082
+          ],
+          "max": [
+            12,
+            10.135499954223633,
+            6.994999885559082
+          ],
+          "extent": [
+            24,
+            12.235499858856201,
+            13.989999771118164
+          ]
+        },
+        "fingerprint_hash": "a9e6fd27239166af2e265bc0eefdbedc59f49196e7ec42022e9ae0e478a904b1"
+      }
     },
     {
       "id": "m015",
@@ -691,10 +860,10 @@
       "tier": "standard",
       "points": 12,
       "sector_angle_deg": 84,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m015.svg",
+      "preview": "shots/parts/m015.jpg",
       "detail": {
         "summary": "Twin banks of glowing emerald photobioreactor tubes beneath a ribbed steel sun-canopy and service walkway.",
         "tier": "standard",
@@ -706,14 +875,57 @@
         },
         "preview": "thumbs/slot-m015.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m015/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m015/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m015/part.gltf",
+        "metaUrl": "parts/m015/part.json",
+        "title": "Lucent Algae Gallery",
+        "note": "Ten luminous emerald cylinders stand in twin rows beneath the ribbed steel canopy. Amber beacons trace the service walkway, while dark enamel, worn copper collars and ceramic shades frame the green light.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "d45f40867b2251092adb6fd65fe1821a3747ba3c8dd730abbb2a6007beb93a91",
+        "total_bytes": 2089628
+      },
+      "geometry": {
+        "triangles": 32708,
+        "vertices": 42686,
+        "parts": 120,
+        "materials": 12,
+        "textures": 18,
+        "height_m": 13.4,
+        "surface_area_m2": 6857.12,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.4837,
+        "distinct_normals": 828,
+        "total_bytes": 2089628,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12,
+            -1.877211332321167,
+            -6.940000057220459
+          ],
+          "max": [
+            12,
+            11.520000457763672,
+            6.940000057220459
+          ],
+          "extent": [
+            24,
+            13.397211790084839,
+            13.880000114440918
+          ]
+        },
+        "fingerprint_hash": "eeb5f4d9335b071493d5d0ee95291db5bb3881c0db0da8b08d099bcca0789d48"
+      }
     },
     {
       "id": "m016",
@@ -737,7 +949,7 @@
         },
         "preview": "thumbs/slot-m016.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m016/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m016/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -768,7 +980,7 @@
         },
         "preview": "thumbs/slot-m017.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m017/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m017/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -799,7 +1011,7 @@
         },
         "preview": "thumbs/slot-m018.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m018/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m018/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -830,7 +1042,7 @@
         },
         "preview": "thumbs/slot-m019.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m019/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m019/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -861,7 +1073,7 @@
         },
         "preview": "thumbs/slot-m020.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m020/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m020/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -892,7 +1104,7 @@
         },
         "preview": "thumbs/slot-m021.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m021/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m021/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -923,7 +1135,7 @@
         },
         "preview": "thumbs/slot-m022.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m022/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m022/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -954,7 +1166,7 @@
         },
         "preview": "thumbs/slot-m023.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m023/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m023/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -985,7 +1197,7 @@
         },
         "preview": "thumbs/slot-m024.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m024/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m024/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1016,7 +1228,7 @@
         },
         "preview": "thumbs/slot-m025.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m025/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m025/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1047,7 +1259,7 @@
         },
         "preview": "thumbs/slot-m026.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m026/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m026/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1078,7 +1290,7 @@
         },
         "preview": "thumbs/slot-m027.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m027/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m027/part.gltf + part.json (<= 8 MiB)",
           "6,500–35,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1109,7 +1321,7 @@
         },
         "preview": "thumbs/slot-m028.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m028/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m028/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1140,7 +1352,7 @@
         },
         "preview": "thumbs/slot-m029.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m029/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m029/part.gltf + part.json (<= 8 MiB)",
           "3,000–18,000 triangles, >= 4 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
@@ -1156,10 +1368,10 @@
       "tier": "showcase",
       "points": 25,
       "sector_angle_deg": 174,
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
-      "preview": "thumbs/slot-m030.svg",
+      "preview": "shots/parts/m030.jpg",
       "detail": {
         "summary": "Long-baseline interferometry hall with twin optical domes, articulated laser link masts, and panoramic command deck.",
         "tier": "showcase",
@@ -1171,14 +1383,57 @@
         },
         "preview": "thumbs/slot-m030.svg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m030/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m030/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/m030/part.gltf",
+        "metaUrl": "parts/m030/part.json",
+        "title": "Parallax Telescope Hall",
+        "note": "Twin indigo telescopes look through retractable ivory domes. A curved command gallery overlooks the promenade between them. The two articulated link masts share a clear view above the rear truss.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "ae378fd7e31a4c6f5406c81a791136d0ec666bcd583de5c34ff9a4eb27538c20",
+        "total_bytes": 2059031
+      },
+      "geometry": {
+        "triangles": 50304,
+        "vertices": 60052,
+        "parts": 253,
+        "materials": 14,
+        "textures": 15,
+        "height_m": 13.25,
+        "surface_area_m2": 5415.93,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "floating_islands": 0,
+        "off_axis_area_share": 0.498,
+        "distinct_normals": 1852,
+        "total_bytes": 2059031,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12,
+            -1.8299999237060547,
+            -6.021999835968018
+          ],
+          "max": [
+            12,
+            11.420000076293945,
+            5.309999942779541
+          ],
+          "extent": [
+            24,
+            13.25,
+            11.331999778747559
+          ]
+        },
+        "fingerprint_hash": "280d1e99954645a9d25e2ea83e202ed4b0d01a8000cef37a0dd3a44a01119a88"
+      }
     },
     {
       "id": "m060",
@@ -1202,7 +1457,7 @@
         },
         "preview": "shots/parts/m060.jpg",
         "needs": [
-          "Embedded glTF 2.0 at parts/m060/part.gltf + part.json (<= 2 MiB)",
+          "Embedded glTF 2.0 at parts/m060/part.gltf + part.json (<= 8 MiB)",
           "7,000–65,000 triangles, >= 5 PBR materials",
           "Mating flanges spanning X = -12 m to +12 m inside 24 × 14 × 12 m envelope",
           "CC-BY-4.0 or CC0-1.0 licence · Terminator Crane Dock visual bar"

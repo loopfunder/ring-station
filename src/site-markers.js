@@ -17,13 +17,15 @@ export function createSiteMarkers() {
   }
 
   // tf: { x, z, rotY } of the berth. The viewer spins and pulses userData.beacon.
-  function gantry(tf, mat) {
+  function gantry(tf, mat, floorY = 0) {
     const g = new THREE.Group();
-    g.position.set(tf.x, 0, tf.z);
+    g.position.set(tf.x, floorY, tf.z);
     g.rotation.y = tf.rotY;
     for (const sx of [-11.5, 11.5]) {
       for (const sz of [-6.5, 6.5]) g.add(box(mat, 0.6, 11.5, 0.6, sx, 5.75, sz));
+      g.add(box(mat, .6, .6, 13.6, sx, 11.3, 0));
     }
+    g.add(box(mat, .44, 1.1, .44, 0, 12.25, 0));
     g.add(box(mat, 23.6, 0.7, 0.7, 0, 11.5, 0));
     const beacon = new THREE.Mesh(beaconBox, mat);
     beacon.position.set(0, 13.0, 0);
