@@ -187,7 +187,7 @@ def _make_glass_mat(name):
     bsdf.inputs["Base Color"].default_value = (0.08, 0.16, 0.24, 1.0)
     bsdf.inputs["Metallic"].default_value = 0.14
     bsdf.inputs["Roughness"].default_value = 0.06
-    bsdf.inputs["Alpha"].default_value = 0.22
+    bsdf.inputs["Alpha"].default_value = 0.28
     return mat
 
 
@@ -261,30 +261,6 @@ def add_prism_yz(bm, x0, x1, pts_yz):
     _finalize_shell(bm, part)
 
 
-def add_arch_segment_x(bm, x0, x1, y_rad, z_base, z_peak, thick_r, theta0, theta1, segs=12):
-    part = bmesh.new()
-    ring_out_0, ring_in_0, ring_out_1, ring_in_1 = [], [], [], []
-    rx_out, rz_out = y_rad, z_peak - z_base
-    rx_in, rz_in = y_rad - thick_r, rz_out - thick_r
-    for i in range(segs + 1):
-        t = theta0 + (theta1 - theta0) * (i / segs)
-        ct, st = math.cos(t), math.sin(t)
-        yo, zo = rx_out * ct, z_base + rz_out * st
-        yi, zi = rx_in * ct, z_base + rz_in * st
-        ring_out_0.append(part.verts.new((x0, yo, zo)))
-        ring_in_0.append(part.verts.new((x0, yi, zi)))
-        ring_out_1.append(part.verts.new((x1, yo, zo)))
-        ring_in_1.append(part.verts.new((x1, yi, zi)))
-    for i in range(segs):
-        part.faces.new([ring_out_0[i], ring_out_0[i + 1], ring_out_1[i + 1], ring_out_1[i]])
-        part.faces.new([ring_in_0[i + 1], ring_in_0[i], ring_in_1[i], ring_in_1[i + 1]])
-        part.faces.new([ring_in_0[i], ring_in_0[i + 1], ring_out_0[i + 1], ring_out_0[i]])
-        part.faces.new([ring_out_1[i], ring_out_1[i + 1], ring_in_1[i + 1], ring_in_1[i]])
-    part.faces.new([ring_out_0[0], ring_out_1[0], ring_in_1[0], ring_in_0[0]])
-    part.faces.new([ring_in_0[segs], ring_in_1[segs], ring_out_1[segs], ring_out_0[segs]])
-    _finalize_shell(bm, part)
-
-
 def create_mesh_obj(name, bm, mat):
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -297,8 +273,8 @@ def create_mesh_obj(name, bm, mat):
 
 def build_seed_vault():
     mats = {
-        "ti_hull": _make_textured_mat("BrushedTitaniumHull", "titanium", (0.56, 0.60, 0.66), 0.88, 0.34, "brushed", 201),
-        "ti_trim": _make_textured_mat("MachinedTitaniumTrim", "ti_trim", (0.72, 0.76, 0.82), 0.90, 0.28, "brushed", 211),
+        "ti_hull": _make_textured_mat("BrushedTitaniumHull", "titanium", (0.10, 0.35, 0.29), 0.53, 0.36, "brushed", 201),
+        "ti_trim": _make_textured_mat("MachinedTitaniumTrim", "ti_trim", (0.84, 0.78, 0.56), 0.48, 0.33, "brushed", 211),
         "carbon": _make_textured_mat("DarkCarbonTruss", "carbon", (0.14, 0.16, 0.19), 0.28, 0.54, "carbon", 223, use_normal=False),
         "copper": _make_textured_mat("CopperThermalBaffle", "copper", (0.68, 0.38, 0.18), 0.88, 0.30, "copper", 233),
         "deck": _make_textured_mat("CompositeConcourseDeck", "deck", (0.28, 0.30, 0.34), 0.35, 0.52, "deck", 241, use_normal=False),
@@ -314,7 +290,6 @@ def build_seed_vault():
     bm_copper = bmesh.new()
     bm_deck = bmesh.new()
     bm_foliage = bmesh.new()
-    bm_glass = bmesh.new()
     bm_cyan = bmesh.new()
     bm_warm = bmesh.new()
 
@@ -327,7 +302,7 @@ def build_seed_vault():
         (-6.88, 1.82), (-6.88, -0.35),
     ]
     add_prism_yz(bm_hull, -11.92, 11.92, keel_poly)
-    add_box(bm_trim, 0.0, 0.0, -1.78, 23.8, 8.8, 0.58)
+    add_box(bm_trim, 0.0, 0.0, -1.72, 23.8, 8.8, 0.58)
     for side in (-1.0, 1.0):
         add_box(bm_warm, 0.0, side * 6.92, -0.42, 22.6, 0.12, 0.36)
         add_box(bm_copper, 0.0, side * 6.72, 1.98, 23.8, 0.22, 0.24)
@@ -336,65 +311,14 @@ def build_seed_vault():
 
     # 2. Mating End Flanges (X = +-12.0)
     for sx in (-1.0, 1.0):
-        add_arch_segment_x(bm_trim, sx * 11.46 if sx > 0 else -12.0, 12.0 if sx > 0 else -11.46,
-                           6.92, 1.82, 11.85, 0.98, 0.0, math.pi, segs=18)
-        add_box(bm_trim, sx * 11.74, 0.0, 0.15, 0.52, 13.7, 3.32)
-        add_box(bm_carbon, sx * 11.90, 0.0, 0.35, 0.20, 4.90, 2.58)
+        add_box(bm_trim, sx * 11.68, 0.0, 0.15, 0.52, 13.7, 3.32)
+        add_box(bm_carbon, sx * 11.86, 0.0, 0.35, 0.16, 4.90, 2.58)
         for ly in (-2.68, 2.68):
             for lz in (1.45, -0.55):
                 add_box(bm_cyan, sx * 11.92, ly, lz, 0.16, 0.26, 0.32)
 
-    # 3. Seven Arched Ribs, Dorsal Double Spine & Canopy Glazing
-    for rx in (-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0):
-        x0, x1 = max(-12.0, rx - 0.26), min(12.0, rx + 0.26)
-        if abs(rx) < 11.5:
-            add_arch_segment_x(bm_trim, x0, x1, 6.92, 1.82, 11.85, 0.72, 0.0, math.pi, segs=16)
-        add_arch_segment_x(bm_carbon, x0 + 0.06, x1 - 0.06, 6.18, 1.82, 11.12, 0.34, 0.06, math.pi - 0.06, segs=14)
-        px = max(-11.78, min(11.78, rx))
-        for side in (-1.0, 1.0):
-            add_box(bm_trim, px, side * 6.88, 0.38, 0.44, 0.28, 2.88, bevel=0.03)
-
-    # Double dorsal titanium spine & copper rail
-    for dy in (-0.85, 0.85):
-        add_box(bm_trim, 0.0, dy, 11.68, 23.8, 0.34, 0.34)
-    add_box(bm_copper, 0.0, 0.0, 11.60, 23.8, 0.42, 0.22)
-
-    for theta_deg in (30, 56, 78, 102, 124, 150):
-        th = math.radians(theta_deg)
-        py, pz = 6.24 * math.cos(th), 1.82 + 9.20 * math.sin(th)
-        add_box(bm_carbon, 0.0, py, pz, 23.8, 0.20, 0.22, rot_euler=(th, 0.0, 0.0))
-    for theta_deg in (40, 140):
-        th = math.radians(theta_deg)
-        py, pz = 5.95 * math.cos(th), 1.82 + 8.90 * math.sin(th)
-        for bx in (-10.0, -6.0, -2.0, 2.0, 6.0, 10.0):
-            add_box(bm_warm, bx, py, pz, 3.30, 0.14, 0.16)
-
-    for i_bay in range(6):
-        bx0 = -11.65 + i_bay * 4.0
-        bx1 = bx0 + 3.30
-        n_seg = 10
-        part = bmesh.new()
-        th0, th1 = math.radians(19.0), math.radians(161.0)
-        r_y, r_z = 6.19, 9.16
-        r0, r1 = [], []
-        for s in range(n_seg + 1):
-            t = th0 + (th1 - th0) * (s / n_seg)
-            py, pz = r_y * math.cos(t), 1.82 + r_z * math.sin(t)
-            r0.append(part.verts.new((bx0, py, pz)))
-            r1.append(part.verts.new((bx1, py, pz)))
-        for s in range(n_seg):
-            part.faces.new([r0[s], r0[s + 1], r1[s + 1], r1[s]])
-        _apply_box_uv(part, 0.2)
-        vmap = {v: bm_glass.verts.new(v.co) for v in part.verts}
-        uv_s = part.loops.layers.uv.verify()
-        uv_d = bm_glass.loops.layers.uv.verify()
-        for f in part.faces:
-            nf = bm_glass.faces.new([vmap[v] for v in f.verts])
-            nf.smooth = True
-            for ls, ld in zip(f.loops, nf.loops):
-                ld[uv_d].uv = ls[uv_s].uv
-        part.free()
-
+    # 3. Glazing, crown lanterns and supporting scrolls are fitted as
+    # separate material batches once the bridge is assembled.
     # 4. Concourse Floor Deck & Six Armored Cryo-Seed Silos (3 per side at X={-6, 0, 6}, Y=+-3.2)
     add_box(bm_deck, 0.0, 0.0, 0.12, 23.3, 12.6, 0.24)
     for sx in (-6.0, 0.0, 6.0):
@@ -415,10 +339,10 @@ def build_seed_vault():
     # 5. Terraced Green Hydroponic Grow Beds between Silos (X in [-4.5..4.5], Y=+-3.5)
     for gx in (-3.0, 3.0):
         for gy in (-3.45, 3.45):
-            add_box(bm_carbon, gx, gy, 0.65, 2.65, 2.25, 0.80, bevel=0.04)
+            add_box(bm_carbon, gx, gy, 0.62, 2.65, 2.25, 0.80, bevel=0.04)
             add_box(bm_foliage, gx, gy, 1.25, 2.35, 1.95, 0.48)
-            add_box(bm_carbon, gx, gy, 1.75, 2.20, 1.45, 0.35)
-            add_box(bm_foliage, gx, gy, 2.08, 1.95, 1.20, 0.38)
+            add_box(bm_carbon, gx, gy, 1.64, 2.20, 1.45, 0.35)
+            add_box(bm_foliage, gx, gy, 1.98, 1.95, 1.20, 0.38)
             add_box(bm_warm, gx, gy, 2.65, 2.10, 0.32, 0.12)
 
     # 6. Elevated Central Longitudinal Mezzanine Viewing Bridge (Z = 5.35, Y in [-1.35, 1.35])
@@ -443,12 +367,12 @@ def build_seed_vault():
     create_mesh_obj("Part_copper", bm_copper, mats["copper"])
     create_mesh_obj("Part_deck", bm_deck, mats["deck"])
     create_mesh_obj("Part_foliage", bm_foliage, mats["foliage"])
-    create_mesh_obj("Part_glass", bm_glass, mats["glass"])
     create_mesh_obj("Part_cyan_beacon", bm_cyan, mats["cyan"])
     create_mesh_obj("Part_warm_light", bm_warm, mats["warm"])
 
 
 def export_embedded_gltf(out_path: Path):
+    fit_details()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmpdir:
         glb_path = Path(tmpdir) / "export.glb"
@@ -492,6 +416,13 @@ def export_embedded_gltf(out_path: Path):
     if doc.get("buffers"):
         doc["buffers"][0]["byteLength"] = len(bin_bytes)
         doc["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(bin_bytes).decode("ascii")
+    for mat in doc['materials']:
+        if mat['name']=='OrbitalCanopyGlazing':
+            mat['pbrMetallicRoughness']['baseColorFactor']=[.12,.49,.52,.28]
+            mat['emissiveFactor']=[.006,.044,.059]
+            mat['extensions']={'KHR_materials_clearcoat': {
+                'clearcoatFactor':.87,'clearcoatRoughnessFactor':.13}}
+    add_maps(doc)
     out_path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
 
 
@@ -510,6 +441,432 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_seed_vault()
     export_embedded_gltf(parse_out_arg())
+
+
+
+# Fitted details for this edition. Paths use the same rest pose and
+# animation rig as the original. Dimensions in metres.
+import base64
+import json
+import struct
+import zlib
+import bmesh
+import bpy
+import numpy as np
+from math import acos, atan2, cos, pi, radians, sin, sqrt, tau
+from mathutils import Euler, Matrix, Vector as V
+
+UNIT,TILE,MAPSIZE=1.,2.45,72
+ORIGIN,X,Y,Z=[V(t) for t in ((0,0,0),(1,0,0),(0,1,0),(0,0,1))]
+metalshop={}
+rig=None
+batches={}
+pivots={None:ORIGIN}
+objects=[]
+
+
+def srgb(hexcode):
+    return tuple(((int(hexcode[i:i+2], 16)/255 + .055)/1.055)**2.4 for i in (0,2,4))
+
+
+def material(name, color, metallic, roughness, surface='brushed', *, coat=0., glow=None,
+             iridescent=0., glass=0., nap=0.):
+    """Physical base tints. Surface variation and microrelief are shared by stock type."""
+    metalshop[name] = (color, metallic, roughness, surface, coat, glow, iridescent, glass, nap)
+    return name
+
+
+def frame(axis, along=None):
+    w = V(axis).normalized()
+    if along is None:
+        along = Y if abs(w.dot(X)) > .91 else X
+    u = (V(along)-w*V(along).dot(w)).normalized()
+    return u, w.cross(u), w
+
+
+def sample(n, fn):
+    return [V(fn(i/n)) for i in range(n+1)]
+
+
+def bezier(a, b, c, d, n=14):
+    return sample(n, lambda t: V(a)*(1-t)**3 + V(b)*(3*t*(1-t)**2) + V(c)*(3*t*t*(1-t)) + V(d)*t**3)
+
+
+def loft(mat, sections, closed=False, caps=True, smooth=True, uv=None):
+    """Sweep closed polygonal sections with a continuous UV seam and planar end caps."""
+    vs, fs, tex, smooths = batches.setdefault((rig, mat), ([], [], [], []))
+    seq = [[V(x) for x in section] for section in sections]
+    n, r, start = len(seq[0]), len(seq), len(vs)
+    vs.extend(x for section in seq for x in section)
+    widths = [sum((row[(j+1)%n]-row[j]).length for j in range(n)) for row in seq]
+    widest = seq[widths.index(max(widths))]
+    arc = [0.]
+    for j in range(n):
+        arc.append(arc[-1]+(widest[(j+1)%n]-widest[j]).length)
+    height = [0.]
+    for i in range(r - (not closed)):
+        height.append(height[-1]+sum((a-b).length for a,b in zip(seq[i],seq[(i+1)%r]))/n)
+    scale = uv or TILE
+    uu = max(1, round(arc[-1]/scale)) / max(.00001,arc[-1])
+    vv = (max(1,round(height[-1]/scale))/height[-1] if closed else 1/scale)
+    for i in range(r - (not closed)):
+        lo, hi = start+i*n, start+(i+1)%r*n
+        for j in range(n):
+            k = (j+1)%n
+            fs.append((lo+j, lo+k, hi+k, hi+j))
+            tex.extend([(arc[j]*uu, height[i]*vv), (arc[j+1]*uu, height[i]*vv),
+                        (arc[j+1]*uu,height[i+1]*vv), (arc[j]*uu,height[i+1]*vv)])
+            smooths.append(smooth)
+    if caps and not closed:
+        for i, sign in ((0,-1), (r-1,1)):
+            u = (seq[i][1]-seq[i][0]).normalized()
+            v = u.cross(seq[i][-1]-seq[i][0]).normalized().cross(u)
+            fs.append(tuple(start+i*n+j for j in range(n)[::sign]))
+            tex.extend([(p.dot(u)/scale,p.dot(v)/scale) for p in seq[i][::sign]])
+            smooths.append(False)
+
+
+def turn(mat, pos, profile, n=32, axis=Z, *, closed=False, phase=0, scale=(1,1), smooth=True, along=None):
+    u,v,w = frame(axis,along)
+    ring = [u*(cos(tau*j/n+phase)*scale[0])+v*(sin(tau*j/n+phase)*scale[1]) for j in range(n)]
+    loft(mat, [[V(pos)+w*z+p*r for p in ring] for z,r in profile], closed, smooth=smooth)
+
+
+def rod(mat, a, b, r, n=10, end=None, bevel=0, smooth=True):
+    d = (V(b)-V(a)).length
+    other = r if end is None else end
+    e = min(bevel,r*.8,other*.8,d*.48)
+    contour = [(0,r-e),(e,r),(d-e,other),(d,other-e)] if e else [(0,r),(d,other)]
+    turn(mat, a, contour, n, V(b)-V(a),smooth=smooth)
+
+
+def bead(mat, c, radii, n=16, rings=9, axis=Z, along=None):
+    x,y,z = radii if hasattr(radii,'__len__') else (radii,)*3
+    angles = [-pi*.5+pi*(j+.5)/rings for j in range(rings)]
+    turn(mat,c,[(z*sin(a),cos(a)) for a in angles],n,axis,scale=(x,y),along=along)
+
+
+def tube(mat, pts, radius, n=8, ref=None, close=False):
+    pts = list(map(V,pts))
+    profiles = []
+    for j,p in enumerate(pts):
+        w = ((pts[(j+1)%len(pts)] if j<len(pts)-1 or close else p) -
+             (pts[j-1] if j or close else p)).normalized()
+        u,v,w = frame(w,ref)
+        ref = u
+        r = radius[j] if isinstance(radius,(list,tuple)) else radius
+        profiles.append([p+(u*cos(tau*i/n)+v*sin(tau*i/n))*r for i in range(n)])
+    loft(mat,profiles,closed=close)
+
+
+def block(mat, c, dims, bevel=0, rot=(0.,0.,0.)):
+    m = rot if isinstance(rot,Matrix) else Euler(rot).to_matrix()
+    x,y,z = [s/2 for s in dims]
+    e = min(x*.75,y*.75,z*.75,bevel)
+    def row(h,d,k):
+        a,b = x-d,y-d
+        pts = [(a,-b),(a,b),(-a,b),(-a,-b)] if not k else [
+            (a,-b+k),(a,b-k),(a-k,b),(-a+k,b),(-a,b-k),(-a,-b+k),(-a+k,-b),(a-k,-b)]
+        return [V(c)+m@V((u,v,h)) for u,v in pts]
+    rows = [row(-z,0,0),row(z,0,0)] if e==0 else [
+        row(-z,e,e*.42),row(-z+e,0,e),row(z-e,0,e),row(z,e,e*.42)]
+    loft(mat,rows,smooth=False)
+
+
+def mesh_objects():
+    """Build editor-friendly material batches with analytic UVs and crease-aware normals."""
+    for (parent,name),(vs,fs,tex,smooths) in batches.items():
+        label = (parent.name+' - ' if parent else '')+name
+        mesh = bpy.data.meshes.new(label)
+        mesh.from_pydata([(p-pivots[parent])*UNIT for p in vs],[],fs)
+        uv = mesh.uv_layers.new(name='Grain')
+        uv.data.foreach_set('uv',np.asarray(tex,dtype='f').reshape(-1))
+        mesh.polygons.foreach_set('use_smooth', np.array(smooths, dtype=bool))
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.normal_update()
+        for edge in bm.edges:
+            if edge.is_manifold and edge.calc_face_angle() > radians(51):
+                edge.smooth = False
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        ob = bpy.data.objects.new(label,mesh)
+        scene.collection.objects.link(ob)
+        ob.parent = parent
+        mat = bpy.data.materials.get(name)
+        if not mat:
+            mat = bpy.data.materials.new(name)
+            mat.use_nodes = True
+            mat.use_backface_culling = True
+            m = mat.node_tree.nodes['Principled BSDF']
+            tint,metal,rough = metalshop[name][:3]
+            m.inputs['Base Color'].default_value = (*srgb(tint),1)
+            m.inputs['Metallic'].default_value = metal
+            m.inputs['Roughness'].default_value = rough
+        mesh.materials.append(mat)
+        objects.append(ob)
+    print('Mesh triangles:',sum(len(o.data.loop_triangles) for o in objects))
+
+
+def png(rows):
+    """Encode an RGB8 texture without any non-Blender dependencies."""
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    n=len(rows)
+    raw=b''.join(b'\0'+a.tobytes() for a in np.clip(rows,0,255).astype('u1'))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+
+            chunk(b'IDAT',zlib.compress(raw,8))+chunk(b'IEND',b''))
+
+
+def stocks(kind):
+    """Bake seamless local grain, pigment loss, packed metal/roughness and tangent normals."""
+    n=MAPSIZE
+    rng=np.random.default_rng(sum(kind.encode())+207)
+    v,u=np.mgrid[:n,:n]/n
+    def noise(nx,ny):
+        g=rng.uniform(-1,1,(ny,nx))
+        i,j=(u*nx).astype(int),(v*ny).astype(int)
+        x,y=u*nx-i,v*ny-j
+        x,y=x*x*(3-2*x),y*y*(3-2*y)
+        return ((1-y)*((1-x)*g[j,i]+x*g[j,(i+1)%nx])+
+                y*((1-x)*g[(j+1)%ny,i]+x*g[(j+1)%ny,(i+1)%nx]))
+    cloud=noise(5,5)*.6+noise(10,10)*.25+noise(22,22)*.15
+    grain=noise(6,n//2)*.48+noise(3,n)*.52
+    grit=noise(n,n)
+    rough=cloud*.55+grain*.24+grit*.21
+    h=.3*grain+.08*grit+.14*cloud
+    albedo=225+17*cloud+16*grain+4*grit
+    if kind=='walnut':
+        whorl=np.sin(tau*(12*v+cloud*.93+.29*np.sin(2*tau*u)+.17*grain))
+        albedo=199+22*whorl+19*grain+22*cloud+6*grit
+        rough=whorl*.33+.43*grain+.20*grit
+        h=.4*whorl+.32*grain+.13*grit
+    elif kind=='enamel':
+        fleck=np.clip(grit*9-7.3,0,1)
+        albedo=231+15*cloud+7*grit+18*fleck
+        h=.31*cloud+.09*grit+.19*fleck
+        rough=.32*cloud+.11*grit+.2*fleck
+    elif kind=='hammered':
+        dimples=noise(21,21)+noise(42,42)*.38
+        verdigris=np.clip(-2*cloud-.28,0,1)
+        albedo=227+13*dimples-49*verdigris+11*grit
+        rough=.44*verdigris+.3*grit+.45*dimples
+        h=.64*dimples+.08*grit+.23*cloud
+    elif kind=='canvas':
+        warp=np.cos(tau*30*v)
+        weft=np.cos(tau*30*u)
+        weave=.5*(warp+weft)+.57*warp*weft
+        albedo=231+10*cloud+14*weave+8*grit
+        h=.38*weave+.13*grain
+        rough=.21*grit+.44*weave
+    elif kind=='ceramic':
+        rim=np.minimum(np.abs(u-.5),np.abs(v-.5))
+        edge=np.clip(1-rim*n*.67,0,1)
+        albedo=235-57*edge+16*cloud+8*grit
+        rough=.32*grit+.18*edge+.39*cloud
+        h=.04*grit+.11*cloud-.76*edge
+    elif kind=='glass':
+        albedo=248+6*cloud+grit
+        rough=cloud*.22+grit*.12
+        h=.12*cloud+.012*grit
+    dx=np.roll(h,1,axis=1)-np.roll(h,-1,axis=1)
+    dy=np.roll(h,-1,axis=0)-np.roll(h,1,axis=0)
+    norm=np.stack((dx,dy,np.ones_like(h)*2.1),axis=-1)
+    norm/=np.linalg.norm(norm,axis=-1,keepdims=True)
+    rgb=lambda a,b,c: np.stack((a,b,c),axis=-1)
+    one=np.ones_like(h)
+    # Preserve exact neutral grays in the tint map except for copper tarnish.
+    if kind=='hammered':
+        base=rgb(albedo-verdigris*34,albedo+verdigris*11,albedo+verdigris*6)
+    else:
+        base=rgb(albedo,albedo,albedo)
+    return [png(base),png(rgb(one*255,202+68*rough,248+7*grit)),png(127.5*(1+norm))]
+
+
+def add_maps(doc):
+    assets={}
+    def texture_set(kind):
+        if kind not in assets:
+            ids=[]
+            for suffix,pixels in zip(['tint','occlusion-roughness-metal','normal'],stocks(kind)):
+                i=len(doc.setdefault('images',[]))
+                doc['images'].append(dict(name=kind+' '+suffix,mimeType='image/png',
+                    uri='data:image/png;base64,'+base64.b64encode(pixels).decode()))
+                ids.append(len(doc.setdefault('textures',[])))
+                doc['textures'].append(dict(source=i))
+            assets[kind]=ids
+        return assets[kind]
+    used=set(doc.get('extensionsUsed',[]))
+    for mat in doc['materials']:
+        if mat.get("name") not in metalshop:
+            continue
+        color,metal,rough,kind,coat,glow,irid,glass,nap=metalshop[mat['name']]
+        base,mr,normal=texture_set(kind)
+        mat['pbrMetallicRoughness']=dict(baseColorFactor=[*srgb(color),1],
+            baseColorTexture={'index':base},metallicFactor=metal,
+            metallicRoughnessTexture={'index':mr},roughnessFactor=min(1.,rough*1.25))
+        mat['normalTexture']={'index':normal,'scale':{'glass':.1,'enamel':.22,'brushed':.32,
+            'hammered':.42,'ceramic':.32,'walnut':.38}.get(kind,.35)}
+        ex=mat.get('extensions',{})
+        if coat:
+            ex['KHR_materials_clearcoat']=dict(clearcoatFactor=coat,clearcoatRoughnessFactor=.18)
+        if irid:
+            ex['KHR_materials_iridescence']=dict(iridescenceFactor=irid,iridescenceIor=1.42,
+                iridescenceThicknessMinimum=160,iridescenceThicknessMaximum=430)
+        if glass:
+            ex['KHR_materials_transmission']=dict(transmissionFactor=glass)
+            ex['KHR_materials_ior']=dict(ior=1.51)
+        if nap:
+            ex['KHR_materials_sheen']=dict(sheenColorFactor=[v*nap for v in srgb(color)],sheenRoughnessFactor=.68)
+        if glow:
+            tint,strength=glow
+            mat['emissiveFactor']=list(srgb(tint))
+            ex['KHR_materials_emissive_strength']=dict(emissiveStrength=strength)
+        if ex:
+            mat['extensions']=ex
+            used.update(ex)
+    doc['extensionsUsed']=sorted(used)
+
+
+def fit_details():
+    global scene
+    scene=bpy.context.scene
+    scene.frame_set(scene.frame_start)
+    # Shaped ribs and spaced clerestory panes for a trio of bell-shaped roofs.
+    pine=material('Bottle green','0d4b44',.4,.27,'enamel',coat=.56,glow=('31866f',.13))
+    cream=material('Ivory edging','eee0b6',.27,.39,'ceramic',coat=.28,glow=('ebd9b8',.051))
+    brass=material('Honed brass','d09b45',.65,.27,coat=.41,glow=('bc7a2c',.11))
+    dark=material('Blackened copper','263a39',.59,.35)
+    leaf=material('Camellia','47a546',.04,.54,'enamel',coat=.24,glow=('559b3a',.33))
+    lime=material('Verbena','a0d75b',.05,.48,'enamel',coat=.36,glow=('9ec34d',.27))
+    citrus=material('Mandarin','f38b2c',.05,.37,'enamel',coat=.23,glow=('fa631e',.47))
+    glow=material('Frosted bulbs','fff6cc',.12,.33,glow=('ffda94',2.65))
+    glass='OrbitalCanopyGlazing'
+    for k,cx in enumerate((-7.61,0.,7.61)):
+        c=X*cx
+        dz=4.91 if k==1 else 3.28
+        profile=[(6.18,1),(6.18+dz*.19,.955),(6.18+dz*.45,.82),
+                 (6.18+dz*.67,.56),(6.18+dz*.82,.29),(6.18+dz,.136)]
+        def surface(a,z,r):
+            factor=r*(1+.025*sin(5*a)**2)
+            return c+X*3.638*cos(a)*factor+Y*6.29*sin(a)*factor+Z*z
+        loft(glass,[[surface(tau*j/20,h,r) for j in range(20)] for h,r in profile],caps=False)
+        scale=(3.638,6.29)
+        turn(pine,c,[(5.76,.985),(5.81,1.026),(6.24,1.024),(6.31,.967),(5.84,.93)],
+             22,closed=True,scale=scale)
+        turn(brass,c,[(5.89,1.01),(5.92,1.042),(6.11,1.042),(6.14,1.01)],
+             22,closed=True,scale=scale)
+        for j in range(10):
+            a=tau*j/10
+            tube(cream if j%5 else brass,[surface(a,h,r) for h,r in profile],.127,6)
+        # Suspended crown, brass terminal and luminous glass bead.
+        apex=c+Z*(6.18+dz)
+        turn(pine,apex,[(-.31,.71),(-.09,.8),(.14,.67),(.35,.39)],16,scale=(1,1.29))
+        rod(brass,apex+Z*.26,apex+Z*.72,.39,12,end=.21)
+        bead(glow,apex+Z*.74,.278,8,5)
+        # Narrow crown galleries light the bridge beneath the glazing.
+        for j in range(6):
+            a=tau*(j+.5)/6
+            p=surface(a,5.96,.962)
+            rod(glow,p-Z*.39,p,.173,8)
+        # Four buttresses land directly on the outer hull rail.
+        for s in (-1,1):
+            m=Y*s
+            block(pine,c+m*6.29+Z*5.84,(6.37,.58,.54))
+            block(glow,c+m*6.56+Z*5.87,(5.75,.085,.115))
+            for j in (-1,1):
+                foot=c+X*j*2.64+m*6.35
+                rod(cream,foot+Z*1.66,foot+Z*5.95,.189,8)
+                rod(brass,foot+Z*2.88,foot+Z*3.27,.266,8)
+                tube(brass,bezier(foot+Z*4.14,foot+Z*5.42,
+                                   c+X*j*1.51+m*6.16+Z*5.63,c+m*6.16+Z*5.82,5),.095,5)
+                block(pine,foot+Z*1.88,(.66,.86,2.53))
+            # A low balcony protects each gallery pod.
+            block(cream,c+m*6.61+Z*.78,(5.56,.74,1.16))
+            block(pine,c+m*6.96+Z*.78,(5.27,.19,.9))
+            for j in range(6):
+                block(brass,c+m*7.05+Z*.78+X*(j-2.5)*.78,(.64,.087,.62))
+                block(glow,c+m*7.10+Z*.78+X*(j-2.5)*.78,(.42,.052,.33))
+
+    # Branching sculptural citrus trees occupy the four former block terraces.
+    for side in (-1,1):
+        m=Y*side
+        for direction in (-1,1):
+            b=X*3*direction+m*3.45
+            for s in (-1,1):
+                a=b+X*.94*s
+                rod(brass,a+Z*2.01,a+Z*2.67,.065,7)
+            # Curved leaves with an axial fold and a tapered edge.
+            def blade(base,d,length,width,pigment):
+                p=V(d).normalized()
+                q=Z.cross(p).normalized()
+                rows=[]
+                for t,w in ((0,.05),(.33,.81),(.62,1.),(.86,.65),(1,.04)):
+                    crest=.25*length*sin(pi*t)
+                    origin=base+p*(length*t)+Z*crest
+                    rows.append([origin+q*width*w*k+Z*h for k,h in
+                        ((0,.086*w),(1,.0),(0,-.035),(-1,.0))])
+                loft(pigment,rows,smooth=False)
+            for branch in range(3):
+                a=tau*branch/3+side*.4+direction*.7
+                p=X*cos(a)+Y*sin(a)
+                h=3.84+.52*branch
+                end=b+p*.76+Z*h
+                tube(dark,bezier(b+Z*2.,b+Z*3.12,b+p*.64+Z*3.32,end,7),
+                     [.101,.092,.09,.082,.078,.066,.058,.032],6)
+                for j in range(4):
+                    angle=tau*j/4+a
+                    d=X*cos(angle)+Y*sin(angle)+Z*(.28+.57*cos(angle*3+direction))
+                    blade(end,d,.71+.52*sin(4.51*j+branch)**2,.267,lime if j%3==1 else leaf)
+                bead(citrus,end-Z*.15,.197,7,4)
+        # The pods are banded individually so that each status slot stays visible.
+        for x in (-6.,0.,6.):
+            a=X*x+Y*3.2*side
+            rod(cream,a+Z*3.74,a+Z*4.04,1.42,14)
+            rod(brass,a+Z*5.04,a+Z*5.37,.39,12)
+            rod(glow,a+Z*5.23,a+Z*5.48,.22,10)
+            rod(pine,a+Z*4.82,a+Z*4.86,.72,10)
+            block(pine,X*x+m*2.09+Z*5.02,(.48,.44,.61))
+        # Brass joining strips across the gap between adjacent conservatories.
+        for x in (-3.805,3.805):
+            if side>0:
+                block(pine,X*x+Z*6.18,(.59,2.79,.56))
+            block(cream,X*x+m*1.23+Z*5.83,(.6,.32,.96))
+    # Slim end panels are stepped so that the bezel, numbers and dark enamel
+    # remain distinct even when the adjoining node is viewed at grazing angles.
+    for s in (-1,1):
+        panel=X*11.942*s
+        block(brass,panel+Z*.14,(.045,4.93,2.66))
+        block(pine,panel+Z*.14+X*.024*s,(.032,4.48,2.31))
+        for j,segments in enumerate(('abcdef','abcdefg')):
+            for seg in segments:
+                u,v,w,h={'a':(0,.74,1.1,.157),'b':(.47,.37,.163,.76),
+                         'c':(.47,-.37,.163,.76),'d':(0,-.74,1.1,.157),
+                         'e':(-.47,-.37,.163,.76),'f':(-.47,.37,.163,.76),
+                         'g':(0,0,1.1,.157)}[seg]
+                block(glow,(11.988*s,s*(u+1.5*j-.75),.14+v),(.024,w,h))
+        for j in (-1,1):
+            c=panel+Y*j*4.78+Z*.15
+            block(pine,c,(.045,3.18,2.29))
+            for k in (-1,0,1):
+                block(brass,c+X*.028*s+Y*.92*k,(.039,.78,1.91))
+                block(dark,c+X*.047*s+Y*.92*k,(.021,.61,1.56))
+                block(glow,c+X*.054*s+Y*.92*k,(.008,.21,.45))
+            # A pair of fluted clay urns at each end of the viewing deck.
+            f=X*10*s+Y*3.36*j+Z*.22
+            turn(brass,f,[(0,.74),(.28,.61),(1.39,.91),(1.55,.88)],10,smooth=False)
+            rod(pine,f+Z*1.46,f+Z*1.72,.97,12)
+            rod(dark,f+Z*1.64,f+Z*2.96,.122,7)
+            for k in range(7):
+                a=tau*k/7+j
+                v=X*cos(a)+Y*sin(a)
+                d=v+Z*(.78 if k%2 else -.58)
+                blade(f+Z*2.93,d,1.33,.36,leaf if k%2 else lime)
+            bead(citrus,f+Z*3.03,.27,7,4)
+
+    mesh_objects()
 
 
 if __name__ == "__main__":
