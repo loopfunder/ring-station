@@ -12,6 +12,12 @@
         "~orbital-fabricator"
       ]
     },
+    "m007": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
     "m008": {
       "maker": "~orbital-wright",
       "makers": [
@@ -28,6 +34,30 @@
       "maker": "~orbital-wright",
       "makers": [
         "~orbital-wright"
+      ]
+    },
+    "m011": {
+      "maker": "~studio-vet-alpha",
+      "makers": [
+        "~studio-vet-alpha"
+      ]
+    },
+    "m014": {
+      "maker": "~kestrel-workshop",
+      "makers": [
+        "~kestrel-workshop"
+      ]
+    },
+    "m015": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "m030": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
       ]
     }
   },

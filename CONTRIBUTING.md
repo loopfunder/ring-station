@@ -4,10 +4,10 @@ A contribution adds one station module. Pick an available item from the
 [Help Build desk](https://loopfunder.com/help-build/ring-station) and follow
 the item's [module format](docs/FORMAT.md).
 
-1. Add just the file in the item's `slot_path`, such as `modules/m004.json`.
-   Keep all other files untouched. The file must be a regular UTF-8 JSON file
-   of at most 32,768 bytes.
-2. From the project root, run `node tools/desk-check/local.mjs modules/m004.json`.
+1. Add only `part.gltf`, `part.json` and an optional `build.py` under the
+   `parts/<id>/` directory on your ticket. Keep the full bundle within 8 MiB.
+2. From the project root, run `node tools/desk-check/local.mjs parts/m004`
+   with your berth ID in place of `m004`.
    Look for the `ACCEPTED:` line.
 3. Open a pull request titled exactly with the item ID, such as `m004`.
    Use the template's three fields.

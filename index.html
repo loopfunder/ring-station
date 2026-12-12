@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ring Station — Curved Orbital Megastructure Built in Blender</title>
-  <meta name="description" content="A shared curved 3D orbital megastructure ring sculpted sector by sector in Blender as verified 2K PBR glTF 2.0 bundles.">
+  <meta name="description" content="Explore a collaborative orbital station built one Blender module at a time. Orbit the ring, inspect each model and meet the builders.">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -20,32 +20,36 @@
 
   <section class="hero">
     <div>
-      <p class="eyebrow">COLLABORATIVE ORBITAL MEGASTRUCTURE · 2K PBR BLENDER</p>
+      <p class="eyebrow">RING STATION · COLLABORATIVE 3D MODEL</p>
       <h1>One curved orbital ring, sculpted in Blender.</h1>
-      <p>Interlocking orbital habitat sectors arranged around a continuous rotating megastructure ring with a central zero-G hub, radial spokes, and copper-gold radiator wings. Every sector is sculpted in Blender as a 2K PBR glTF 2.0 bundle and verified automatically before docking.</p>
+      <p>Fly past the solar wings and the clinic, or pick a berth to inspect its construction. Each Blender module fits a 24-metre section of the ring. Download the glTF to see how its builder made it.</p>
       <p id="station-stats" class="stats">Loading orbital manifest…</p>
     </div>
     <picture>
       <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg">
-      <img class="hero-shot" src="https://pub-4c92e054dece478c92464da0cdbbdf61.r2.dev/worlds/ring-station/world.jpg" alt="Assembled orbital megastructure arc of Ring Station in deep space" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./shots/world.jpg'">
+      <img class="hero-shot" src="./shots/world.jpg" alt="Assembled orbital megastructure arc of Ring Station in deep space" loading="eager" decoding="async">
     </picture>
   </section>
 
   <main id="station-model" class="workspace">
     <div class="stage-card">
       <div class="controls">
-        <button id="view-m060" class="btn btn-primary" type="button">Focus docked sector</button>
-        <button id="view-overview" class="btn" type="button">Full ring overview</button>
-        <button id="fly-ring" class="btn" type="button">Fly along ring</button>
+        <button id="view-m060" class="btn btn-primary" type="button">Frame selection</button>
+        <button id="view-overview" class="btn" type="button">Full ring</button>
+        <button id="fly-ring" aria-pressed="false" class="btn" type="button">Fly along ring</button>
         <button id="sky-toggle" class="btn" type="button">Studio lighting</button>
       </div>
       <div class="stage-wrap">
         <div id="stage"></div>
         <div id="plate-layer"></div>
+        <div class="zoom-controls">
+          <button type="button" class="btn" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
       </div>
       <div id="replay-bar" class="replay-bar" hidden>
         <button id="replay-play" class="btn" type="button">Play build</button>
-        <input id="replay-range" type="range" min="0" max="4" value="4">
+        <input id="replay-range" aria-label="Modules docked" type="range" min="0" max="4" value="4">
         <span id="replay-caption"></span>
       </div>
     </div>

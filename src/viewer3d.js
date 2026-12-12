@@ -1,9 +1,9 @@
-import { buildScenery, tender } from './scenery.js';
+import { buildScenery, pressureLinks, radiatorWings, spindleDetails, tender } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
 import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
-import { BERTH_COUNT, berthTransform, overviewDistance, RING_RADIUS } from './ring-grid.js';
-import { declutterPlates } from './plate-layout.js';
+import { BERTH_COUNT, berthTransform, berthCamera, dockingProfile, overviewDistance, RING_RADIUS } from './ring-grid.js';
+import { declutterPlates, visiblePlate } from './plate-layout.js';
 import { createSiteMarkers } from './site-markers.js';
 import { earthTextureSize, earthUv, paintEarthRows } from './earth-texture.js';
 
@@ -158,8 +158,9 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
       uSunDir: { value: sunDir.clone().normalize() },
       uInnerColor: { value: new THREE.Color(inner ? 0x67c0ff : 0x3b8ff0) },
       uOuterColor: { value: new THREE.Color(inner ? 0x1e60b8 : 0x174494) },
-      uPower: { value: inner ? 3.2 : 2.6 },
-      uIntensity: { value: inner ? 0.85 : 1.15 },
+      uInner: { value: inner },
+      uPower: { value: inner ? 3.8 : 3.2 },
+      uIntensity: { value: inner ? .59 : .72 },
     },
     vertexShader: `
       varying vec3 vWorldNormal;
@@ -175,6 +176,7 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
       uniform vec3 uSunDir;
       uniform vec3 uInnerColor;
       uniform vec3 uOuterColor;
+      uniform bool uInner;
       uniform float uPower;
       uniform float uIntensity;
       varying vec3 vWorldNormal;
@@ -183,11 +185,14 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
         vec3 n = normalize(vWorldNormal);
         vec3 v = normalize(vViewDir);
         float ndv = abs(dot(n, v));
-        float fresnel = pow(clamp(1.0 - ndv, 0.0, 1.0), uPower);
+        // The far shell has its lowest density at the outer tangent.
+        float thickness = uInner ? 1.0 - ndv : ndv / .2718;
+        float fresnel = pow(clamp(thickness, 0.0, 1.0), uPower);
         float sunTerm = smoothstep(-0.32, 0.55, dot(n, uSunDir));
         vec3 col = mix(uOuterColor, uInnerColor, fresnel);
         float alpha = fresnel * (0.24 + 0.76 * sunTerm) * uIntensity;
         gl_FragColor = vec4(col * (0.65 + 0.85 * sunTerm), clamp(alpha, 0.0, 0.92));
+        #include <colorspace_fragment>
       }
     `,
     transparent: true,
@@ -200,8 +205,8 @@ function createAtmosphereLimbMaterial(sunDir, { inner = false } = {}) {
 export function createRingViewer({ container, plateLayer, onSelect, onFlyChange }) {
   const scene = new THREE.Scene();
   const shuttle = tender();
-  shuttle.rotation.y = .24;
-  const stillShuttle = window.matchMedia('(prefers-reduced-motion: reduce)');
+  shuttle.rotation.y = .172;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   scene.add(buildScenery(), shuttle);
   scene.background = new THREE.Color(0x03060c);
 
@@ -224,6 +229,8 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   // Calibrated warm solar key + cool Earth-albedo rim + subtle deep-space fill
   const hemi = new THREE.HemisphereLight(0xbcd9ff, 0x10233a, 0.42);
   scene.add(hemi);
+  const fill = new THREE.DirectionalLight(0xf2f6ff, .85);
+  scene.add(fill, fill.target);
 
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.85);
   sun.position.set(290, 225, 245);
@@ -275,6 +282,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
             ? mix(uMidColor, uTopColor, smoothstep(0.0, 0.7, y))
             : mix(uMidColor, uLowColor, smoothstep(0.0, 0.85, -y));
           gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
         }
       `,
       side: THREE.BackSide,
@@ -296,15 +304,21 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     [0.74, 0.83, 0.96],
     [1.0, 0.88, 0.72],
   ];
+  // Draw independent samples over the full sphere with a repeatable seed.
+  let seed = 48907;
+  const random = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
   for (let i = 0; i < starCount; i++) {
-    const u = ((i * 16807 + 123) % 2147483647) / 2147483647;
-    const v = (((i + 37) * 48271 + 457) % 2147483647) / 2147483647;
+    const u = random();
+    const v = random();
     const theta = u * Math.PI * 2;
     let phi = Math.acos(2 * v - 1);
     // Concentrate ~22% of faint stars along a tilted galactic dust band
     if (i % 5 === 0) {
       const bandTilt = 0.55 * Math.sin(theta + 0.8);
-      const spread = ((((i * 7919) % 1000) / 1000) - 0.5) * 0.24;
+      const spread = (random() - .5) * .24;
       phi = Math.PI * 0.5 + bandTilt + spread;
     }
     const rad = 1950 + (i % 9) * 115;
@@ -323,11 +337,11 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   const stars = new THREE.Points(
     starGeo,
     new THREE.PointsMaterial({
-      size: 4.8,
+      size: 16,
       map: starTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.95,
+      opacity: .64,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
@@ -336,7 +350,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
 
   // Curved Earth-horizon limb + layered Rayleigh atmospheric scattering glow below the orbital plane
   const earthGroup = new THREE.Group();
-  earthGroup.position.set(-140, -1045, -RING_RADIUS - 250);
+  earthGroup.position.set(-140, -1190, -RING_RADIUS - 250);
   // The texture covers the cap that faces the ring (see earth-texture.js), so the sphere gets
   // matching UVs.
   const earthGeo = new THREE.SphereGeometry(920, 96, 64);
@@ -367,20 +381,20 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     (tex) => {
       tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), caps.tier === 'desktop' ? 8 : 4);
       earthMat.map = tex;
-      earthMat.color.setHex(0xffffff);
+      earthMat.color.setHex(0xa3c1ec);
       earthMat.needsUpdate = true;
     },
   );
 
   const sunDir = sun.position.clone().normalize();
   const innerLimb = new THREE.Mesh(
-    new THREE.SphereGeometry(924, 64, 48),
+    new THREE.SphereGeometry(924, 96, 64),
     createAtmosphereLimbMaterial(sunDir, { inner: true }),
   );
   earthGroup.add(innerLimb);
 
   const outerAtmoHalo = new THREE.Mesh(
-    new THREE.SphereGeometry(968, 64, 48),
+    new THREE.SphereGeometry(956, 96, 64),
     createAtmosphereLimbMaterial(sunDir, { inner: false }),
   );
   earthGroup.add(outerAtmoHalo);
@@ -397,14 +411,6 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     emissive: 0x2a1606,
     emissiveIntensity: 0.28,
     envMapIntensity: 1.3,
-  });
-  const glassBandMat = new THREE.MeshStandardMaterial({
-    color: 0x8cc8e8,
-    metalness: 0.35,
-    roughness: 0.1,
-    transparent: true,
-    opacity: 0.24,
-    envMapIntensity: 1.5,
   });
   const warmGlowMat = new THREE.MeshStandardMaterial({ color: 0xffd592, emissive: 0xe69f38, emissiveIntensity: 1.3, roughness: 0.28 });
   const navCyanMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.25, roughness: 0.22 });
@@ -437,25 +443,12 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   hubGroup.add(beaconTop);
 
   // 6 counter-rotating copper-gold solar/thermal radiator wings radiating from central spindle
-  const radiatorGroup = new THREE.Group();
+  const radiatorGroup = radiatorWings(radiatorMat, darkTrussMat, accentMat, navCyanMat);
   radiatorGroup.position.y = 44;
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const arm = new THREE.Group();
-    arm.rotation.y = a;
-    const boom = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 96), darkTrussMat);
-    boom.position.z = 54;
-    arm.add(boom);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.35, 76), radiatorMat);
-    panel.position.z = 62;
-    panel.rotation.z = 0.22;
-    arm.add(panel);
-    radiatorGroup.add(arm);
-  }
   hubGroup.add(radiatorGroup);
 
-  // 6 massive double-chord radial elevator spokes spanning 230m from hub straight into the outer ring
-  const spokeLen = RING_RADIUS - 14;
+  // The inboard radius is 222.4 m. Stop inside its chord, clear of the modules.
+  const spokeLen = RING_RADIUS - 18;
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     const spoke = new THREE.Group();
@@ -474,59 +467,51 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     spoke.add(strip);
     hubGroup.add(spoke);
   }
+  hubGroup.add(spindleDetails());
   scene.add(hubGroup);
 
-  // Continuous Double-Chord Orbital Torus Keel, Curved Viewport Canopy Frame & Flanged Docking Bays
+  // Keep sightlines open through the mating flanges. The supporting chords
+  // sit below the deepest accepted module, with the amber guide between them.
   const ringCenterZ = -RING_RADIUS;
   for (const [r, tubeR, y, mat] of [
-    [RING_RADIUS - 7.6, 1.15, -2.0, hullMat],
-    [RING_RADIUS + 7.6, 1.15, -2.0, hullMat],
+    [RING_RADIUS - 7.6, 1.15, -3.4, hullMat],
+    [RING_RADIUS + 7.6, 1.15, -3.4, hullMat],
     [RING_RADIUS, 1.9, -4.4, darkTrussMat],
-    [RING_RADIUS - 7.8, 0.23, 11.2, accentMat],
-    [RING_RADIUS + 7.8, 0.23, 11.2, accentMat],
-    [RING_RADIUS, 0.35, -2.0, warmGlowMat],
+    [RING_RADIUS - 7.8, .22, -.85, accentMat],
+    [RING_RADIUS + 7.8, .22, -.85, accentMat],
+    [RING_RADIUS, .35, -3.2, warmGlowMat],
   ]) {
-    const torus = new THREE.Mesh(new THREE.TorusGeometry(r, tubeR, 10, 120), mat);
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(r, tubeR, 10, 240), mat);
     torus.rotation.x = Math.PI / 2;
     torus.position.set(0, y, ringCenterZ);
     scene.add(torus);
   }
 
-  // Translucent continuous pressurized skyport canopy ribbon along the ring arc
-  const canopy = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 7.6, 12, 120, Math.PI * 2), glassBandMat);
-  canopy.rotation.x = Math.PI / 2;
-  canopy.scale.set(1, 1, 0.42);
-  canopy.position.set(0, 7.2, ringCenterZ);
-  scene.add(canopy);
-
-  // 60 interlocking flanged structural docking bays around the full 360-degree torus
-  const bayGeo = new THREE.BoxGeometry(23.4, 0.65, 13.8);
-  const bulkheadGeo = new THREE.BoxGeometry(0.6, 12.6, 14.4);
-  const openMat = new THREE.MeshStandardMaterial({ color: 0x26313e, metalness: 0.65, roughness: 0.5, envMapIntensity: 0.9 });
-  const builtMat = new THREE.MeshStandardMaterial({ color: 0x4b5e75, metalness: 0.76, roughness: 0.32, envMapIntensity: 1.15 });
+  const profiles = new Map();
+  const bayGeo = new THREE.BoxGeometry(24.2, 1, 14.4);
+  const openMat = new THREE.MeshStandardMaterial({ color: 0x26313e, metalness: .65, roughness: .5, envMapIntensity: .9 });
+  const builtMat = new THREE.MeshStandardMaterial({ color: 0x4b5e75, metalness: .76, roughness: .32, envMapIntensity: 1.15 });
   const bayMeshes = new Map();
   for (let n = 1; n <= BERTH_COUNT; n++) {
     const id = `m${String(n).padStart(3, '0')}`;
     const tf = berthTransform(id);
+    const profile = dockingProfile();
     const pad = new THREE.Mesh(bayGeo, openMat);
-    pad.position.set(tf.x, -2.05, tf.z);
+    pad.position.set(tf.x, profile.padY, tf.z);
+    pad.scale.y = profile.padHeight;
     pad.rotation.y = tf.rotY;
     pad.receiveShadow = true;
     pad.userData = { id, kind: 'bay' };
     scene.add(pad);
     bayMeshes.set(id, pad);
-
-    // Structural bulkhead ribs framing each sector's mating flange
-    const rib = new THREE.Mesh(bulkheadGeo, darkTrussMat);
-    const ribAngle = tf.angle - Math.PI / BERTH_COUNT;
-    rib.position.set(Math.sin(ribAngle) * RING_RADIUS, 4.4, ringCenterZ + Math.cos(ribAngle) * RING_RADIUS);
-    rib.rotation.y = ribAngle;
-    scene.add(rib);
+    profiles.set(id, profile);
   }
 
   const moduleGroups = new Map();
+  let links = null;
   const plates = new Map();
   let focusedId = null;
+  let fitSelection = false;
 
   // Docked modules stream in and out of GPU memory by distance; far ones show a plain hull block.
   const streamer = createPieceStreamer({
@@ -550,8 +535,20 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   function setFlyMode(next) {
     const val = Boolean(next);
     if (flyMode === val) return flyMode;
+    if (flyMode) {
+      // Convert the actual flight pose to orbit coordinates so Stop and
+      // the first drag continue right here, even partway into the approach.
+      target.copy(smoothLookAt);
+      const offset = camera.position.clone().sub(target);
+      sphRadius = Math.max(1, offset.length());
+      sphTheta = Math.atan2(offset.x, offset.z);
+      sphPhi = Math.acos(THREE.MathUtils.clamp(offset.y / sphRadius, -1, 1));
+    }
     flyMode = val;
     if (flyMode) {
+      streamer.setPinned([]);
+      overviewMode = false;
+      fitSelection = false;
       // Begin smoothly along the hero/current arc
       const curAngle = Math.atan2(target.x, target.z - ringCenterZ);
       flyAngle = Number.isFinite(curAngle) ? curAngle - 0.14 : 0;
@@ -561,7 +558,7 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   }
 
   // Orbital overview framing the full megastructure & curved Earth horizon
-  const MAX_ORBIT_RADIUS = 900;
+  const MAX_ORBIT_RADIUS = 1600;
   const overviewRadius = () => Math.min(MAX_ORBIT_RADIUS, overviewDistance(camera.aspect, camera.fov, 1.04));
   const target = new THREE.Vector3(0, -10, -RING_RADIUS);
   let overviewMode = true;
@@ -619,34 +616,87 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     if (overviewMode) sphRadius = overviewRadius();
+    else if (fitSelection && focusedId) {
+      sphRadius = berthCamera(profiles.get(focusedId), camera.aspect, camera.fov).distance;
+    }
+    for (const info of plates.values()) info.size = null;
   }
   resize();
-  window.addEventListener('resize', resize);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(container);
+  else window.addEventListener('resize', resize);
 
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    overviewMode = false;
-    setFlyMode(false);
-    lastX = e.clientX;
-    lastY = e.clientY;
-  });
-  window.addEventListener('pointerup', () => { dragging = false; });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    sphTheta -= (e.clientX - lastX) * 0.0055;
-    sphPhi = THREE.MathUtils.clamp(sphPhi - (e.clientY - lastY) * 0.0048, 0.18, Math.PI * 0.48);
-    lastX = e.clientX;
-    lastY = e.clientY;
-  });
-  renderer.domElement.addEventListener('wheel', (e) => {
-    e.preventDefault();
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', '3D ring. Drag or use arrow keys to orbit. Use plus and minus to zoom. Home reframes the selection.');
+  let drag = null;
+
+  function zoom(factor) {
     setFlyMode(false);
     overviewMode = false;
-    sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 26, MAX_ORBIT_RADIUS);
+    fitSelection = false;
+    sphRadius = THREE.MathUtils.clamp(sphRadius * factor, 23, MAX_ORBIT_RADIUS);
+  }
+
+  function turn(dx, dy) {
+    setFlyMode(false);
+    overviewMode = false;
+    fitSelection = false;
+    sphTheta -= dx;
+    sphPhi = THREE.MathUtils.clamp(sphPhi - dy, .18, Math.PI * .48);
+  }
+
+  const picker = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function pick(e) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height);
+    picker.setFromCamera(pointer, camera);
+    const visible = [...moduleGroups.values()].filter((g) => g.visible);
+    const [hit] = picker.intersectObjects(visible, true);
+    let parent = hit?.object;
+    while (parent && !parent.userData.berthId) parent = parent.parent;
+    if (parent) onSelect?.(parent.userData.berthId);
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    turn(dx * .0055, dy * .0048);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moved) pick(event);
+    drag = null;
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('wheel', (event) => {
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    zoom(Math.exp(THREE.MathUtils.clamp(event.deltaY * .0012, -1, 1)));
   }, { passive: false });
+  canvas.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    switch (event.key) {
+      case 'ArrowLeft': turn(.14, 0); break;
+      case 'ArrowRight': turn(-.14, 0); break;
+      case 'ArrowUp': turn(0, .10); break;
+      case 'ArrowDown': turn(0, -.10); break;
+      case '+': case '=': zoom(.82); break;
+      case '-': zoom(1 / .82); break;
+      case 'Home': if (focusedId) onSelect?.(focusedId); else return; break;
+      default: return;
+    }
+    event.preventDefault();
+  });
 
   const plateProj = new THREE.Vector3();
   function updatePlates() {
@@ -658,20 +708,36 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       const p = plateProj.copy(info.pos).project(camera);
       const visible = info.group.visible && p.z >= -1 && p.z <= 1;
       if (!visible) { info.el.style.display = 'none'; continue; }
+      const compact = !fitSelection && !flyMode && sphRadius > 185;
+      if (info.compact !== compact) {
+        info.el.classList.toggle('is-compact', compact);
+        info.compact = compact;
+        info.size = null;
+      }
       if (!info.size) {
         info.el.style.display = '';
         info.size = [info.el.offsetWidth || 160, info.el.offsetHeight || 40];
       }
       info.x = Math.round((p.x * 0.5 + 0.5) * w);
       info.y = Math.round((-p.y * 0.5 + 0.5) * h);
-      shown.push({ id, x: info.x, y: info.y, w: info.size[0], h: info.size[1], depth: p.z, pinned: id === focusedId });
+      const pinned = id === focusedId && !flyMode;
+      // Reserve the upper margin for the focused maker. Neighbouring
+      // plates stay anchored to their own geometry.
+      if (pinned && fitSelection) info.y = info.size[1] + 12;
+      else if (compact) info.y -= 10;
+      const label = visiblePlate({
+        id, x: info.x, y: info.y, w: info.size[0], h: info.size[1], depth: p.z, pinned,
+      }, w, h);
+      if (!label) { info.el.style.display = 'none'; continue; }
+      info.el.classList.toggle('is-current', pinned);
+      shown.push(label);
     }
     const keep = declutterPlates(shown);
     for (const s of shown) {
       const info = plates.get(s.id);
       const on = keep.has(s.id);
       info.el.style.display = on ? '' : 'none';
-      if (on) info.el.style.transform = `translate(${info.x}px, ${info.y}px) translate(-50%, -100%)`;
+      if (on) info.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -100%)`;
     }
   }
 
@@ -680,10 +746,6 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
   const gantryMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9, roughness: 0.35 });
   // Gantries share their geometry, so removing one never leaves GPU memory behind.
   const markers = createSiteMarkers();
-  function makeGantry(tf) {
-    return markers.gantry(tf, gantryMat);
-  }
-
   function applyLightingMode(isStudio) {
     studioMode = Boolean(isStudio);
     if (studioMode) {
@@ -721,16 +783,30 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
     }
   }
 
+  let onScreen = true;
+  if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+    }, { rootMargin: '220px' });
+    observer.observe(container);
+  }
+
   function animate(now) {
     requestAnimationFrame(animate);
+    if (!onScreen || document.hidden) { lastFrameMs = now; return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) * 0.001));
     lastFrameMs = now;
-    const tSec = now * 0.001;
-    if (!stillShuttle.matches) shuttle.rotation.y += dt * .021;
-    radiatorGroup.rotation.y = tSec * 0.06;
-    earthMesh.rotation.y = tSec * 0.004;
+    const tSec = reducedMotion.matches ? 0 : now * .001;
+    if (!reducedMotion.matches) {
+      shuttle.rotation.y += dt * .021;
+      radiatorGroup.rotation.y += dt * .06;
+      earthMesh.rotation.y += dt * .004;
+    }
     if (flyMode) flyAngle = (flyAngle + dt * 0.075) % (Math.PI * 2);
     applyCamera(dt);
+    fill.position.copy(camera.position);
+    fill.target.position.copy(smoothLookAt);
+    fill.intensity = studioMode ? .32 : overviewMode ? .25 : .85;
     for (const g of gantryGroups.values()) {
       g.userData.beacon.rotation.y = tSec * 1.8;
       const s = 0.8 + 0.35 * Math.sin(tSec * 4.0);
@@ -747,35 +823,51 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       for (const item of items) {
         if (!item.built || !item.part?.gltfUrl || moduleGroups.has(item.id)) continue;
         const bay = bayMeshes.get(item.id);
-        if (bay) bay.material = builtMat;
+        const profile = dockingProfile(item.geometry?.bounds);
+        profiles.set(item.id, profile);
+        if (bay) {
+          bay.material = builtMat;
+          bay.position.y = profile.padY;
+          bay.scale.y = profile.padHeight;
+        }
         const tf = berthTransform(item.id);
         const holder = new THREE.Group();
+        holder.userData.berthId = item.id;
         holder.position.set(tf.x, 0, tf.z);
         holder.rotation.y = tf.rotY;
         scene.add(holder);
         moduleGroups.set(item.id, holder);
-        const height = item.geometry?.height_m ?? 8;
+        const center = new THREE.Vector3(...profile.center)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), tf.rotY).add(holder.position);
         streamer.add({
           id: item.id,
           url: item.part.gltfUrl,
           holder,
-          center: [tf.x, height * 0.5, tf.z],
-          radius: 14,
-          proxySize: [22.6, Math.max(3, height * 0.9), 12.4],
+          center: center.toArray(),
+          radius: Math.hypot(...profile.half),
+          proxySize: profile.half.map((v) => v * 2),
+          proxyCenter: profile.center,
         });
 
         const plate = document.createElement('button');
         plate.type = 'button';
         plate.className = 'plate';
+        plate.dataset.berthId = item.id;
         const b = document.createElement('strong');
         b.textContent = `${item.id.toUpperCase()} · ${item.part.title}`;
         const s = document.createElement('span');
         s.textContent = `by ${item.builder || '~ring-seed'}`;
+        plate.title = b.textContent + ' ' + s.textContent;
+        plate.setAttribute('aria-label', plate.title);
         plate.append(b, s);
-        plate.addEventListener('click', () => { this.focusBerth(item.id); onSelect?.(item.id); });
+        plate.addEventListener('click', () => onSelect?.(item.id));
         plateLayer.appendChild(plate);
-        plates.set(item.id, { el: plate, group: holder, pos: new THREE.Vector3(tf.x, height + 2, tf.z) });
+        const pos = center.clone();
+        pos.y += profile.half[1] + 1.6;
+        plates.set(item.id, { el: plate, group: holder, pos });
       }
+      links ??= pressureLinks(items);
+      scene.add(links.root);
       streamer.update(viewFromCamera(camera, target), { force: true });
       await streamer.settle();
     },
@@ -785,14 +877,19 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       focusedId = id;
       streamer.setPinned(moduleGroups.has(id) ? [id] : []);
       const tf = berthTransform(id);
-      target.set(tf.x, 4.2, tf.z);
-      sphRadius = 66;
-      sphTheta = tf.rotY - 0.69;
-      sphPhi = 1.04;
+      fitSelection = true;
+      const profile = profiles.get(id) ?? dockingProfile();
+      const pose = berthCamera(profile, camera.aspect, camera.fov);
+      target.set(...profile.center).applyAxisAngle(new THREE.Vector3(0, 1, 0), tf.rotY)
+        .add(new THREE.Vector3(tf.x, 0, tf.z));
+      sphRadius = pose.distance;
+      sphTheta = tf.rotY + pose.theta;
+      sphPhi = pose.polar;
     },
     focusOverview() {
       setFlyMode(false);
       streamer.setPinned([]);
+      fitSelection = false;
       overviewMode = true;
       focusedId = null;
       target.set(0, -10, -RING_RADIUS);
@@ -808,7 +905,9 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       return setFlyMode(!flyMode);
     },
     setFlyMode,
+    zoom,
     setVisibleIds(idSet) {
+      links?.setVisibleIds(idSet);
       for (const [id, g] of moduleGroups.entries()) g.visible = idSet.has(id);
     },
     setLiveConstruction(liveMap) {
@@ -819,7 +918,8 @@ export function createRingViewer({ container, plateLayer, onSelect, onFlyChange 
       for (const id of active.keys()) {
         if (moduleGroups.has(id) || gantryGroups.has(id)) continue;
         const tf = berthTransform(id);
-        const g = makeGantry(tf);
+        const deck = profiles.get(id) ?? dockingProfile();
+        const g = markers.gantry(tf, gantryMat, deck.padY + deck.padHeight / 2);
         scene.add(g);
         gantryGroups.set(id, g);
       }
